@@ -1,6 +1,6 @@
 # Every file
 
-The 1031 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1038 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -62,6 +62,7 @@ Knows nothing about Blender: numbers, text, files, settings.
 | `flou_film.py` | Le flou de mouvement d'une image filmée : la moyenne de ce qui se passe pendant que l'obturateur est ouvert, d'après le mouvement trouvé entre les images (image_entre.py) |
 | `flow.py` | Intervalles « Enchaînés » : le mouvement traverse les dessins clés au lieu de s'arrêter sur chacun |
 | `flybar_icones.py` | Les icônes de la barre flottante du dessin |
+| `fract_table.py` | La table des effets de la famille « Fractales » : mêmes colonnes que fx_table.py, rangées par groupes à replier |
 | `fusion_modes.py` | Les modes de fusion d'After |
 | `fx_feu_fluide.py` | Le fluide de l'effet Feu : l'air, la chaleur, la fumée et les braises, avancés pas à pas sur des grilles |
 | `fx_feu_foyer.py` | Ce qui brûle dans l'effet Feu : un foyer posé sur le calque, ou la forme du calque |
@@ -302,6 +303,12 @@ The comp, its layers, the effects, the render.
 | `footage.py` | Importer images, vidéos, séquences et sons comme des calques (fichier ou glisser-déposer) |
 | `formats.py` | Les documents que le kit sait ouvrir, par extension, et ce qu'on apprend d'un fichier sans l'ouvrir dans Blender |
 | `formes_coupe.py` | Couper un calque en ses formes, ses lettres ou ses lignes |
+| `fract_3d.py` | Les fractales en volume : un rayon part de l'œil et avance, à chaque pas, de la distance qui le sépare de la forme |
+| `fract_bruit.py` | Le bruit fractal complet : des couches de bruit de plus en plus fines, chacune tournée, décalée et pliée comme on veut |
+| `fract_cercles.py` | Les fractales de cercles : chaque point se retourne dans un cercle (le dedans passe dehors), se replie, et recommence |
+| `fract_ensembles.py` | Les fractales qui comptent combien de tours il faut pour s'échapper, ou pour arriver : Mandelbrot, Julia et leurs cousines, Newton, Lyapounov |
+| `fract_figures.py` | Les fractales géométriques : une figure se copie dans ses propres coins, encore et encore |
+| `fract_noeuds.py` | Ce que les fractales partagent : des tours de calcul dans une matière, des nombres complexes, la fenêtre sur le dessin, les palettes, le relief et la sortie |
 | `fusion.py` | Les modes de fusion d'After, dans la vue et au rendu |
 | `fusion_ecran.py` | Les modes de fusion d'After, dans la vue : l'écran posé devant la caméra, et la petite scène à part de chaque calque d'effets |
 | `fusion_menage.py` | Les scènes de passage d'un rendu (fusion.py, filmed.py) : les vider, et tout enlever quand il est fini |

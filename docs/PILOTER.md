@@ -228,7 +228,7 @@ o.name = "Card"
 | pre-compose | `O.comp(do="NEW", name="Inside")`: the selected layers go into a separate comp, placed where they were |
 | close comp tabs | `O.comp_tabs(do="OTHERS", name="Shot 3")`: `"CLOSE"`, `"OTHERS"`, `"RIGHT"` or `"ALL"`. No comp is deleted; `O.open_comp(name="Shot 5")` brings its tab back |
 | undo a pre-compose | `O.unprecompose()`, with the placed comp selected |
-| give an older comp the corrected render | `O.comp_correct()`: clean edges in transparent exports, adjustment layers right to the frame. Only works on a comp made before the version after 0.8.9; its picture may change a little |
+| give an older comp the corrected render | `O.comp_correct()`: clean edges in transparent exports, adjustment layers right to the frame. Only works on a comp made before 0.9.0; its picture may change a little |
 | show a 3D scene in the comp | `O.decor(do="PLACE", scene="Set")`: the scene has its own camera |
 | animate an object of that scene | `q = bpy.data.objects["Boat"]; q.location.x = 2; q.keyframe_insert("location", frame=25)`, then `O.decor_objet(do="ANIM")` to see its keyframes in the timeline |
 | write an expression on it | `with bpy.context.temp_override(object=q): O.expr_text(path="location", text="[Math.sin(time * 3), 0, 0]")`: in meters; `"rotation_euler"`, three angles in degrees; `"scale"`, in %. A layer follows it in the picture with `thisComp.layer("Boat").toComp([0, 0, 0])`. From the version after 0.8.9 |
@@ -255,6 +255,7 @@ o.name = "Card"
 | blend a layer into its background | `O.fx_add(kind="bord")`, then `o["fx1_carte"] = fond; o.update_tag()`: `fond` is the image or video behind |
 | see a layer through a window in the rain | `O.fx_add(kind="pluie")` on an image, a video or an effects layer: `quantite` and `taille` set the drops, `coulures` and `nappe` the trickles and the sheet of water, `buee` and `traces` the fog and the wipe marks, `flou` the background blur. `incline` is the tilt of the glass (90: upright, 30: a windshield), `vent` and `face` the side and head wind, `biais` the angle it is seen from, `essuie` the wiper sweeps per minute, after 0.8.9 |
 | set a layer on fire | `O.fx_add(kind="feu")` on a shape, a text or an image, then `O.feu()`: the flames are a real fluid, calculated once for the whole comp and written as images next to the project. `source` says what burns (0: a hearth, 1: the outline of the layer, 2: its whole surface), `x`, `y` and `taille` place the hearth, `couche` puts the fire in front (0), behind (1) or instead of the layer (2). `intensite`, `vie` (height), `turbulence` and `vent` accept keyframes and need `O.feu()` again, as does a layer that moves differently. The colors, `eclat`, `halo`, `fumee`, `braises` and `opacite` are live, after 0.8.9 |
+| draw a fractal | `O.fx_add(kind="fractale")` (Mandelbrot and Julia), `"newton"`, `"lyapunov"`, `"fracgeo"` (Sierpinski, Koch, tree…), `"apollon"` (circles), `"frac3d"` (volumes) or `"bruit"` (full fractal noise), on a shape, a text or an image. `zoom` counts doublings: a key at 0 and one at 15 zoom at a steady pace. `fractale`: `formule` (0 to 9), `lieu` (0: the whole fractal, 1: the point `re`, `im`, 2 to 7: known places), `julia` (1: one Julia shape, chosen by `graines` or `cr`, `ci`), `couleurs`, `danse` to make it move. `fracgeo`, `apollon`, `frac3d`: `figure`, and `etapes` accepts halves. `bruit`: `genre`, `etapes`, `evolution`, `boucle` (seconds of a perfect loop). Everywhere: `palette` (0: your colors `a` to `d`), `densite`, `evolution`, `vitesse`. Settings that are lists need `fx.rebuild(o)` after writing the property by hand, after 0.8.9 |
 | replace a font everywhere | `O.font_swap(old="Bfont", filepath="/path/New.ttf")`; `O.fonts_found()` looks on this computer for the missing ones |
 | snap keyframes to the playhead, reverse them | the selected keyframes (`k.select_control_point = True` on the selected layers), then `O.keys_here(mode="FIRST")`: `LAST` brings the last one there, `BLOCK` moves everything together. `O.keys_flip(mode="ALL")` plays it all backwards, `LAYER` each layer in place |
 | make an exit from the entrance, stagger keyframes, paste an easing | the selected keyframes, then `O.keys_exit(mode="ALL")` at the playhead (`LAYER`: first in, first out; `finish_here=True`: it ends there). `O.keys_cascade(step=3, order="CENTER", curve=0)`: `TOP`, `BOTTOM`, `EDGES`, `RANDOM` with `seed`. `O.keys_copy()`, select other keyframes, then `O.keys_paste_part(do="EASE")` or `VALUE` |
@@ -341,12 +342,12 @@ The same day, on Linux with 0.8.7 in preparation: show a 3D scene, animate one o
 
 The same day, on Linux with 0.8.7 in preparation: sound fades, crossfade, and exporting the sound only.
 
-On December 30, 2026, on Linux, for the version after 0.8.9: cleaning a voice, shaping its tone, bringing the original back, without a window. Recording from a simulated microphone, with a window.
+On December 30, 2026, on Linux, for 0.9.0: cleaning a voice, shaping its tone, bringing the original back, without a window. Recording from a simulated microphone, with a window.
 
 The same day, on Linux, for the same version: set the strength and the zone of an effect, an expression on a 3D object and a layer that follows it, a CSV table read by a text, correct an older comp, without a window.
 
 On December 31, 2026, on Linux, for the same version: `nemo.montage` and `nemo.film` with an image, a trimmed video and a sound, without a window.
 
-On January 1, 2027, on Linux, for the version after: pausing the view and showing what goes past the frame, with a window.
+On January 1, 2027, on Linux: pausing the view and showing what goes past the frame, with a window.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265 and WebM.

@@ -1,6 +1,6 @@
 """L'unité de chaque réglage d'effet et son nom dans le volet : des %, des °, des px, et un curseur quand la valeur va d'un bout à l'autre.
 Rien ne change dans les fichiers : la valeur rangée reste le même nombre."""
-from . import fx_feu_table, fx_table_090
+from . import fract_table, fx_feu_table, fx_table_090
 from .fx_table import CHOICE, F, FX
 
 # famille → (genre de Blender, bornes du curseur). « p » : de 0 à 100 % ; « s » : des deux côtés de zéro ; « q » : un pourcentage qui peut dépasser 100, « d » : le même des deux côtés de zéro ; « a » : un angle ; « x » : des pixels
@@ -22,7 +22,7 @@ OWN = {("ondes", "fin"): "x", ("trim", "decal"): "a", ("bend", "force"): "a", ("
        ("haze", "vitesse"): "q", ("ondes", "vitesse"): "q", ("reseau", "vitesse"): "q", ("caustic", "vitesse"): "q", ("grains", "herite"): "d", ("grains", "etire"): "q", ("grains", "tempo"): "q", ("grains", "etaille"): "q", ("grains", "eelan"): "q",
        ("spectrum", "ligne"): "", ("mosaic", "h"): "", ("mosaic", "v"): "", ("bright", "lum"): "", ("bright", "con"): "", **{("bw", k): "d" for k in "rjvcbm"},
        ("croise", "epais"): "q", ("croise", "ondule"): "q", ("croise", "relief"): "q", ("croise", "taille"): "x", ("craie", "taille"): "x", ("craie", "traits"): "q", **{(k, "contour"): "x" for k in ("croise", "craie")}, **{(k, "tenue"): "" for k in ("croise", "craie")}, **{("pluie", k): f for f, L in (("q", "nappe refraction reflets face vitesse"), ("p", "quantite"), ("d", "vent"), ("a", "incline biais")) for k in L.split()}, ("pluie", "essuie"): "",
-       ("ecrire", "suite"): "p", **{("frappe", k): "q" for k in "epais haut ecart".split()}, **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}, ("ecrire", "pause"): "q", ("ecrire", "doux"): "p", **fx_table_090.UNITES, **fx_feu_table.UNITES}
+       ("ecrire", "suite"): "p", **{("frappe", k): "q" for k in "epais haut ecart".split()}, **{("boite", k): "x" for k in "mx my lmin rond pointe hpos trait tlong tecart ox oy oflou tremb trembt".split()}, ("boite", "hrot"): "a", ("boite", "incline"): "a", ("boite", "couvre"): "q", ("boite", "depasse"): "q", **{("souligne", k): "q" for k in "epais ecart debord tiret vide haut onde marge mini".split()}, ("ecrire", "pause"): "q", ("ecrire", "doux"): "p", **fx_table_090.UNITES, **fx_feu_table.UNITES, **fract_table.UNITES}
 # noms raccourcis : le titre de la carte dit déjà de quoi on parle
 SHORT = {**fx_feu_table.COURTS, ("tint", "noir"): "Noirs", ("tint", "blanc"): "Blancs", ("tint", "total"): "Niveau", ("disp", "x"): "Horizontal", ("disp", "y"): "Vertical", ("warp", "dh"): "Horizontale", ("warp", "dv"): "Verticale",
          **{(k, "fin"): "Avancement" for k in ("wipe", "radial", "stores", "gwipe", "blocks", "cards", "brule", "page", "encre", "poussiere")}, **{(k, "doux"): "Bord doux" for k in ("wipe", "radial", "stores", "gwipe", "blocks")},
