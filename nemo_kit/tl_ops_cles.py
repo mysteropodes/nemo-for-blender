@@ -1,7 +1,7 @@
 """Commandes de la timeline : les images clés. Lisser, changer de forme, copier, décaler, aligner, aller de l'une à l'autre"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty
-from . import cles_vers, decor_objets, drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
+from . import tete_butee, cles_vers, decor_objets, drawings, gestes_cles, marques_calque, tl_data, tl_keys, traj, traj_cles
 from .reperes import T
 from .tl_ops_base import UNDO, _Keyed, free, influence, opaque
 
@@ -171,7 +171,10 @@ class AK_OT_keys_jump(_Keyed, bpy.types.Operator):
         X = [x for x in stops(context, decor_objets.choisis(context) or t.layers(context)) if (x > f + tl_keys.BY_FRAME if self.next else x < f - tl_keys.BY_FRAME)]
         if not X:
             return {"CANCELLED"}
-        sc.frame_set(round(min(X) if self.next else max(X)))
+        f = tete_butee.tient(sc, round(min(X) if self.next else max(X)))
+        if f == sc.frame_current:                       # la clé voisine est avant le début de la compo, et on y est déjà
+            return {"CANCELLED"}
+        sc.frame_set(f)
         return {"FINISHED"}
 
 
@@ -184,7 +187,7 @@ class AK_OT_tl_go(_Keyed, bpy.types.Operator):
     def execute(self, context):
         sc = context.scene
         a, b = T().work_span(sc)
-        sc.frame_set({"NO": sc.frame_current + self.by, "START": sc.frame_start, "END": sc.frame_end, "WORK_IN": a, "WORK_OUT": b}[self.end])
+        sc.frame_set(tete_butee.tient(sc, {"NO": sc.frame_current + self.by, "START": sc.frame_start, "END": sc.frame_end, "WORK_IN": a, "WORK_OUT": b}[self.end]))
         return {"FINISHED"}
 
 

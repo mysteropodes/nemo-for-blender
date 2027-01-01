@@ -1,6 +1,6 @@
 """La tête de lecture qu'on tire : c'est le geste de Blender (son, images par seconde), et avec Maj elle saute de clé en bord de calque, en marqueur et en bout de zone de travail"""
 import bpy
-from . import tempo
+from . import tempo, tete_butee
 from .tl_ops_cles import stops
 from .units import T, in_timeline
 
@@ -32,16 +32,20 @@ class AK_OT_head(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def snap(self, context, event):
-        if event.shift or tempo.holds(context.scene):
-            f = nearest(context, event.mouse_region_x, event.shift)
-            if f != context.scene.frame_current:
-                context.scene.frame_set(f)
+        """L'aimant et la butée du début → vrai si l'un des deux a choisi l'image, à la place du geste de Blender"""
+        s, aimant = context.scene, event.shift or tempo.holds(context.scene)
+        vise = nearest(context, event.mouse_region_x, event.shift) if aimant else round(context.region.view2d.region_to_view(event.mouse_region_x, 0)[0])
+        f = tete_butee.tient(s, vise)
+        if not aimant and f == vise:
+            return False
+        if f != s.frame_current:
+            s.frame_set(f)
+        return True
 
     def modal(self, context, event):
         if event.type in {"LEFTMOUSE", "ESC", "RIGHTMOUSE"}:
             return {"FINISHED", "PASS_THROUGH"}         # le geste de Blender se termine sur le même événement
-        if (event.shift or tempo.holds(context.scene)) and event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"}:
-            self.snap(context, event)
+        if event.type in {"MOUSEMOVE", "LEFT_SHIFT", "RIGHT_SHIFT"} and self.snap(context, event):
             return {"RUNNING_MODAL"}
         return {"PASS_THROUGH"}
 

@@ -172,6 +172,7 @@ l t_expr_actif
 l t_expr_juste
 l t_expr_3d
 l t_expr_absent
+l t_tete_debut
 l t_expr_sur
 l t_expr_effets
 p t_effets2 rendus

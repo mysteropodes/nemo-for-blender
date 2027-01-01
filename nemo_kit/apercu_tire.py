@@ -1,6 +1,6 @@
 """L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, voir
+from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, tete_butee, voir
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
@@ -55,7 +55,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
             f = nearest(context, event.mouse_region_x, event.shift)
         else:
             f = round(context.region.view2d.region_to_view(event.mouse_region_x, 0)[0])
-        return f if context.preferences.edit.use_negative_frames else max(0, f)
+        return tete_butee.tient(s, f)
 
     def plan(self, s):
         """Ce qui est gardé. Une image calculée en route fait tout relire : en attendant, ce qu'on savait depuis l'appui reste vrai, le geste ne change pas la compo.

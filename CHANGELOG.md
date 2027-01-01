@@ -49,6 +49,7 @@
 **Fixed**
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
 - **A duplicated text keeps its own color**: with a variable font or animated letters, a copy (duplicated, pasted, or in a duplicated comp) kept showing the color of the original, whatever color was chosen for it.
+- **The playhead stops at the start of the comp**: Page Up, J, I and the numbered markers could take it to a negative timecode. To go there on purpose, check *Allow Negative Frames* in Blender's preferences, *Animation* section.
 - **Project panel**: with an enlarged interface, at 129 % for example, the filters no longer cover the search field.
 - **A guided lesson no longer stops by itself** when a panel is closed during the first seconds of a step.
 - **The two guided lessons on 3D no longer stop with an error in Chinese.** *Reported by ROTO0504.*

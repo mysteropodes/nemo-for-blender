@@ -1,6 +1,6 @@
 # Every file
 
-The 1024 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1025 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -594,6 +594,7 @@ The comp, its layers, the effects, the render.
 | `temps_contenu.py` | Le temps d'un dossier : ce que son contenu en reçoit |
 | `temps_lecture.py` | Le temps d'un dossier : lire quelle image de son contenu il montre |
 | `temps_video.py` | Le temps lu dans une vidéo ou un son : sa propriété, et sa valeur à une image |
+| `tete_butee.py` | La butée de la tête de lecture : elle ne va pas avant le début de la compo, sinon le timecode devient négatif |
 | `text_cadre.py` | Le cadre d'un texte dont les nœuds placent les lettres : posé sur un tracé, ou à plusieurs styles |
 | `text_lu.py` | Les réglages d'un animateur de texte : lesquels, et leur valeur |
 | `text_noeuds.py` | Les nœuds qui découpent un texte en lettres |

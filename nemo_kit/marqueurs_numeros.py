@@ -3,7 +3,7 @@ Dans la vue, 1, 2 et 3 restent les outils de caméra ; la souris sur la timeline
 Sur un clavier français, la touche du 4 écrit « ' » : tant qu'il n'y a pas de marqueur 4, elle garde son raccourci (zones de sécurité)."""
 import bpy
 from bpy.props import EnumProperty, IntProperty
-from . import marques, petites_touches, touches_base
+from . import tete_butee, marques, petites_touches, touches_base
 from .units import T, comp_view, in_timeline
 
 KEYS = "ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"
@@ -44,7 +44,7 @@ class AK_OT_marker_n(bpy.types.Operator):
             if m is None:
                 self.report({"INFO"}, f"Pas de marqueur {self.n} : Maj + {self.n} le pose")
                 return {"CANCELLED"}
-            sc.frame_set(m.frame)
+            sc.frame_set(tete_butee.tient(sc, m.frame))
         T().redraw()
         return {"FINISHED"}
 

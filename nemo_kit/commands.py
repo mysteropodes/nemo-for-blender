@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import BoolProperty, FloatProperty, StringProperty
-from . import curves, fx_pile, matieres_copie, parents_passages, temps_video, video_branche
+from . import tete_butee, curves, fx_pile, matieres_copie, parents_passages, temps_video, video_branche
 from .fx import rebuild
 from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
@@ -92,7 +92,7 @@ class AK_OT_goto(bpy.types.Operator):
     def execute(self, context):
         o = context.object
         T().here(context, o)
-        context.scene.frame_set(T().span_of(o, context.scene)[int(self.out)] + T().late(o, T().BAR))
+        context.scene.frame_set(tete_butee.tient(context.scene, T().span_of(o, context.scene)[int(self.out)] + T().late(o, T().BAR)))
         return {"FINISHED"}
 
 
