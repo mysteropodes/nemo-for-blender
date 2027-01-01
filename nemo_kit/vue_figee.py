@@ -62,13 +62,12 @@ def _prend(scene, at):
     if not apercu_image.possible():
         apercu_image.reveille(at)
         return False
-    autour = None
+    autour, ou, taille = None, hors_cadre.a_peindre(scene, at[2], at[3]), (at[2].width, at[2].height)
+    if ou:                                              # à part : pendant que le moteur de l'aperçu tient la compo, Blender ne la dessine plus
+        with apercu_image.ailleurs(scene, at, False):
+            autour = hors_cadre_garde.prend(scene, at, taille), *ou, taille
     with apercu_image.ailleurs(scene, at, False):
         q = apercu_image.prend(scene, at, scene.frame_current, scene.eevee.taa_samples or 16)
-        ou = q and hors_cadre.a_peindre(scene, at[2], at[3])
-        if ou:
-            taille = at[2].width, at[2].height
-            autour = hors_cadre_garde.prend(scene, at, taille), *ou, taille
     if q is None:
         return False
     for k in list(_images)[:max(0, len(_images) + 1 - GARDEES)]:

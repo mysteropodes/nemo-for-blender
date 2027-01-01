@@ -103,7 +103,7 @@ def _change_moteur(self, context):
     _change(self, context)
 
 
-REGLAGES = {"apercu_moteur": BoolProperty(name="Calculer avec le moteur 2D", default=True, update=_change_moteur, description="Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender"),
+REGLAGES = {"apercu_moteur": BoolProperty(name="Calculer avec le moteur 2D", default=True, update=_change_moteur, description="Les compos en 2D et les modèles 3D importés se calculent plusieurs fois plus vite. Ce que nos moteurs ne savent pas dessiner reste à Blender"),
             "apercu": BoolProperty(name="Aperçu en mémoire", default=False, update=_change, description="Garder les images de la compo sur la carte graphique : la lecture va à la vraie vitesse, avec le son, et la barre verte montre ce qui est prêt"),
             "apercu_memoire": IntProperty(name="Mémoire de l'aperçu (Mo)", default=0, min=0, max=32768, soft_max=8192, step=128, update=_change, description="0 : réglée d'après cette machine. Au-delà, les images les plus loin de la tête de lecture partent d'abord"),
             **apercu_range_ui.REGLAGES}

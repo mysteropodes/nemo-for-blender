@@ -10,7 +10,7 @@ import tomllib
 import zipfile
 
 FICHE, REPRIS = "blender_manifest.toml", ("wheels/", "moteurs/")
-SOURCES = "moteur", "moteur_2d", "moteur_rive"
+SOURCES = "moteur", "moteur_2d", "moteur_3d", "moteur_rive"
 
 
 def git(*mots):
