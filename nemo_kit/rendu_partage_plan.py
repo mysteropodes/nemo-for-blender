@@ -52,14 +52,18 @@ class Plan:
         t = time.monotonic() if t is None else t
         self.tient[m].discard(f)
         self.par[f] = m
-        d = max(0.0, t - self.debut.get(m, t))
-        self.temps[m] = d if m not in self.temps else self.temps[m] * .7 + d * .3
+        if m in self.debut:                             # sinon elle est partie entre-temps : rien à mesurer
+            d = max(0.0, t - self.debut[m])
+            self.temps[m] = d if m not in self.temps else self.temps[m] * .7 + d * .3
         self.debut[m] = t
         return True
 
-    def lache(self, m):
-        """Cette machine n'est plus là : ce qu'on attendait d'elle redevient libre, ce qu'elle a déjà donné reste → combien d'images sont à refaire"""
-        F = sorted(self.tient.pop(m, ()))
+    def lache(self, m, sauf=()):
+        """Cette machine n'est plus là : ce qu'on attendait d'elle redevient libre, ce qu'elle a déjà donné reste → combien d'images sont à refaire. sauf : ses images arrivées, encore à vérifier"""
+        T = self.tient.pop(m, set())
+        F = sorted(T.difference(sauf))
+        if T.intersection(sauf):
+            self.tient[m] = T.intersection(sauf)
         self.debut.pop(m, None)
         self.temps.pop(m, None)
         for f in F:

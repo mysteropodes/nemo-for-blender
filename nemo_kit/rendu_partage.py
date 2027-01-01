@@ -203,7 +203,7 @@ class Commun(fond.Lot):
     def _presents(self, s):
         if s is not self.s:                             # un autre partage : les numéros n'y désignent plus les mêmes personnes
             for n in list(self.gens):
-                self._renvoie(n, "parti")
+                self._renvoie(n, "parti", tout=True)
             self.gens, self.s = {}, s
         P_ = prets(s)
         for n in [n for n, g in self.gens.items() if n not in P_ and g["etat"] in {"envoi", "pret"}]:
@@ -224,17 +224,19 @@ class Commun(fond.Lot):
         for k, (_nom, f) in enumerate(lit(os.path.join(self.d, LISTE)) or ()):
             s.envoie({"t": "peinte", "r": self.r, "k": k}, Lecture(f), a=n)
 
-    def _renvoie(self, n, etat):
-        """On n'attend plus rien de cette machine"""
-        g, s = self.gens[n], self.s
-        if g["etat"] not in {"envoi", "pret"}:
+    def _renvoie(self, n, etat, tout=False):
+        """On n'attend plus rien de cette machine. Ses images arrivées seront encore vérifiées, sauf « tout » : elles sont jetées aussi"""
+        g, s = self.gens.get(n, {"etat": ""}), self.s
+        if g["etat"] in {"envoi", "pret"}:
+            if s is not None and s is PS.ouverte() and n in s.gens:
+                s.fil.envoie(n, {"t": "rendu_fin", "r": self.r})
+            g["etat"] = etat
+        elif not tout:
             return
-        if s is not None and s is PS.ouverte() and n in s.gens:
-            s.fil.envoie(n, {"t": "rendu_fin", "r": self.r})
-        g["etat"] = etat
-        self.examen = {f: q for f, q in self.examen.items() if q[0] != n}
+        if tout:
+            self.examen = {f: q for f, q in self.examen.items() if q[0] != n}
         if self.plan:
-            self.plan.lache(n)
+            self.plan.lache(n, [f for f, q in self.examen.items() if q[0] == n])
 
     def _distribue(self):
         s, L = PS.ouverte(), [n for n, g in self.gens.items() if g["etat"] == "pret"]
@@ -266,7 +268,8 @@ class Commun(fond.Lot):
 
     def _examinees(self):
         for f, (n, t, q) in [(f, x) for f, x in self.examen.items() if x[2].done()]:
-            del self.examen[f]
+            if self.examen.pop(f, None) is None:        # jetée à l'instant, avec une autre image refusée de la même machine
+                continue
             e = q.exception()
             if e is None:
                 self.plan.recue(n, f, t)
@@ -274,7 +277,7 @@ class Commun(fond.Lot):
                 self._rate(e)
             else:
                 print("Nemo Kit, rendu à plusieurs : image refusée :", e)
-                self._renvoie(n, "refus")
+                self._renvoie(n, "refus", tout=True)
 
 
 # ---------------------------------------------------------------- ce que disent les autres machines

@@ -14,7 +14,7 @@ for g in range(1500):
                 if p.recue(m, f, t) != du: faute.append(("comptée à tort", f))
                 if du and f in donnees: faute.append(("deux fois", f))
                 if du: donnees[f] = m
-        elif k > .97: p.lache(m)
+        elif k > .97: p.lache(m, [f for f in p.tient.get(m, ()) if h.random() < .3])
         S = [f for x, y in p.libres for f in range(x, y + 1)] + [f for v in p.tient.values() for f in v] + list(p.par)
         if not len(S) == len(set(S)) == p.total: faute.append(("perdue ou en double", g, t))
         if t > 20000: faute.append(("sans fin", g)); break
@@ -25,6 +25,19 @@ for f in (0, 1): p.recue("a", f, f + 1)
 ok("qui s'en va garde ce qu'il a donné", p.lache("a") == 1 and p.par == {0: "a", 1: "a"} and p.libres[0] == (2, 2) and not p.recue("a", 2, 9), (p.par, p.libres))
 for f in (3, 4, 5): p.recue("b", f, (f - 2) * .1)
 q = p.confie("b", 1, 1); ok("le trou se bouche d'abord", q == (2, 2), q); q = p.confie("b", 1, 1); ok("rapide, il en reçoit davantage", q[1] - q[0] > 30, q)
+p = P.Plan(0, 9); p.confie("a", 1, 0); ok("qui s'en va : une image arrivée, encore à vérifier, n'est pas confiée à un autre", p.lache("a", [1, 7]) == 2 and p.confie("b", 1, 0) == (0, 0) and p.recue("a", 1, 5) and p.par == {1: "a"}, (p.par, p.tient, p.libres))
+p.confie("a", 1, 9); p.recue("a", 2, 10); ok("  et sa vitesse n'en est pas faussée", p.temps["a"] == 1, p.temps)
+from concurrent.futures import Future
+from bl_ext.user_default.nemo_kit import rendu_partage as RP
+def jugee(e=None): q = Future(); q.set_exception(e) if e else q.set_result(None); return q
+def sert(etat, *J):
+    """Une machine « a » qui a envoyé ces images, et ce qu'il en reste une fois vérifiées"""
+    l = RP.Commun.__new__(RP.Commun); l.plan = P.Plan(0, 9); l.s, l.gens = None, {"a": {"etat": "pret"}}; l.plan.confie("a", 1, 0); l.examen = {f: ("a", 1.0, jugee(e)) for f, e in enumerate(J)}
+    if etat: l._renvoie("a", etat)
+    l._examinees(); return l
+M = I.Mauvaise("non"); l = sert("", M, M, None); ok("deux images refusées d'un coup : la machine ne sert plus, tout est à refaire", l.gens["a"]["etat"] == "refus" and not l.plan.par and l.plan.reste() == 10 and not l.examen, (l.gens, l.plan.par, l.plan.libres))
+l = sert("parti", None, None); ok("elle part : ses images arrivées comptent une fois vérifiées", sorted(l.plan.par) == [0, 1] and l.plan.reste() == 8, (l.plan.par, l.plan.libres))
+l = sert("parti", None, M); ok("  une mauvaise est quand même à refaire", sorted(l.plan.par) == [0] and l.plan.reste() == 9 and not l.plan.tient.get("a"), (l.plan.par, l.plan.libres, l.plan.tient))
 def png(w=8, h=4, bits=8, sorte=6, plus=b"", points=None):
     L = [(b"IHDR", struct.pack(">IIBBBBB", w, h, bits, sorte, 0, 0, 0)), (b"tEXt", b"File\0/maison/secret"), (b"gAMA", struct.pack(">I", 45455)), (b"IDAT", zlib.compress(points if points is not None else (b"\1" + bytes(w * 4)) * h)), (b"IEND", b"")]
     return I.SIGNE + b"".join(struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d)) for t, d in L) + plus
