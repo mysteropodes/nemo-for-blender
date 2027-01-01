@@ -26,3 +26,4 @@ out/
 # The 2D engine: built from moteur_2d/ for each system, only the Mac one is kept here
 nemo_kit/moteurs/nemo_2d_linux_x64.so
 nemo_kit/moteurs/nemo_2d_windows_x64.dll
+moteur_3d/target/
