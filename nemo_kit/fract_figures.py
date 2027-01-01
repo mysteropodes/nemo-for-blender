@@ -114,9 +114,9 @@ def arbre(F, x, y):
         near = d.under(t[0])
         new = pose(net, X / k_, Y / k_, q[2] / k_)
         return {"P": new, "T": pose(net, t[0].most(d), t[1] + (rang - t[1]) * near, 0)}
-    out = tours(net, ETAPES + 1, {"P": ("VECTOR", pose(net, x * 1.5, y * 1.5 - 1.25, 1)), "T": ("VECTOR", pose(net, 99, 0, 0))}, step)
+    out = tours(net, ETAPES + 1, {"P": ("VECTOR", pose(net, x * 1.75, y * 1.75 - 1.4, 1)), "T": ("VECTOR", pose(net, 99, 0, 0))}, step)
     t = lit(net, out["T"])
-    return t[0] / 1.5, t[1] * .09 + .3
+    return t[0] / 1.75, t[1] * .09 + .3
 
 
 def fracgeo(F):

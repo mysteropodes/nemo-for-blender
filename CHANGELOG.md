@@ -49,7 +49,7 @@
   - *Circle Fractal*: bubbles, lace and nebula.
   - *3D Fractal*: Mandelbrot bulb and box, Menger sponge, pyramid, Julia in 3D, temple, lit and turning.
   - *Full Fractal Noise*: ten kinds of noise, every sub-detail setting, a perfect loop, and a blend with the layer. The *Clouds* effect stays as it was.
-  Ten color palettes, or your own four colors. Everything is live, with keyframes, and a project opened without the kit renders the same.
+  Nine color palettes, or your own four colors. Everything is live, with keyframes, and a project opened without the kit renders the same.
   Good to know: zooming works down to about 2 to the power of 17 on Mandelbrot and Julia with a power of 2, and about 2 to the power of 12 on the others; beyond that the picture breaks into squares. *3D Fractal* and the *Very Fine* detail are heavy. These effects are not available on effects layers.
 - **3D models in a comp**: drop a `.glb`, `.gltf`, `.fbx` or `.obj` file on the comp, or *Import*, *3D Model*. The model becomes a layer: move it, turn it, give it keyframes, an opacity, a blend mode, effects, one of the ready-made looks. If the file has animations, the *3D Model* panel picks one, sets its speed and makes it loop. The project keeps the model: no need to hold on to the file.
   Good to know: a model cannot take a matte or be one; pre-compose it first, then give the matte to that comp. In a comp that shows a 3D scene, import the model into that scene.
