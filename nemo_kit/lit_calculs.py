@@ -8,6 +8,18 @@ PX = 100.0                                              # pixels de la compo pou
 PLUS, DOUX = 2048, 256                                  # points de côté, au plus, d'une matière sans image ; bien moins quand rien n'y est fin
 FINE, TIRAGE = 4, 8                                     # lectures par point et par côté : pour un bord net, pour ce que Blender tire au hasard à chaque échantillon
 
+PLANCHE = .75 * 8192 ** 2                               # la carte range toutes les images d'un dessin sur une planche de 8192 points de côté ; au-delà, elle en oublie sans le dire
+
+
+def tient(images, points):
+    """Lève Refus si ces images ne tiennent pas ensemble sur la planche. images : [(calcul, rang de sa place ou None)] ; points : de l'écran, pour une unité de chaque place"""
+    n = 0.0
+    for c, k in images:
+        fin = c.w / max(c.matrice[0] * c.w, 1e-6) / max(points[k], 1e-6) if k is not None else 1.0      # points de l'image par point de l'écran : le moteur en prend une réduction
+        n += c.w * c.h / 4 ** max(0, round(math.log2(max(fin, 1e-6))))
+    if n > PLANCHE:
+        refus.non("trop de grandes images à la fois pour la carte graphique")
+
 
 def carre(taille):
     """Une image entière, droite, sur tous ses pixels"""
@@ -28,7 +40,6 @@ class Calcul:
         if self.maille is None and (any(r.places for r in R) or q.uv is None and any("e.uv" in r.code for r in R)):
             refus.non("sa surface porte une valeur que l'essai n'a pas gardée", self.o)
         self.images = [c for r in R for c in r.images if c != "avant"]
-        x0, y0, x1, y1 = q.cadre
         self.photo = bool(self.images) and self.maille is None      # une image droite se lit exactement sur ses pixels
         if self.photo:
             _images, self.w, self.h, _i, _t, self.matrice = habit._cadre()
@@ -45,7 +56,7 @@ class Calcul:
 
     def _taille(self, k):
         """La taille de l'image pour k points par unité du calque"""
-        x0, y0, x1, y1 = self.habit.morceau.cadre
+        x0, y0, x1, y1 = self.habit.morceau.image
         l, h = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
         k = min(k, self.plus / max(l, h))
         self.w, self.h = max(8, int(np.ceil(l * k))), max(8, int(np.ceil(h * k)))
@@ -79,7 +90,7 @@ class Calcul:
             ou, uv, porte = self.maille.triangles([p for r in (self.recette.avant, self.recette) if r for p in r.places])
             P = (ou - (e, f)) / (a, d)
         S = np.zeros((len(P), LARGE), np.float32)
-        S[:, 0:2], S[:, 2:4], S[:, 4:6], S[:, 6:8] = P, uv, (ou - (x0, y0)) / (max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)), ou
+        S[:, 0:2], S[:, 2:4], S[:, 4:6], S[:, 6:8] = P, uv, (ou - (x0, y0)) / (max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)), q.chez(ou)
         S[:, 8:8 + porte.shape[1]], S[:, 20] = porte, 1
         return S
 

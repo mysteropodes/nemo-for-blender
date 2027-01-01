@@ -131,7 +131,7 @@ class Habit:
     def _cadre(self):
         """→ (images lues, largeur, hauteur, I et t : de ses pixels au calque, la même chose en six nombres). Un calque image se lit sur ses propres pixels"""
         from mathutils import Matrix
-        x0, y0, x1, y1 = self.morceau.cadre
+        x0, y0, x1, y1 = self.morceau.image
         images = []
         for s in (self.couleur, *self.varies):
             _contient(s, lambda n: n.type == "TEX_IMAGE" and not images.append(n) and False)
@@ -155,7 +155,7 @@ class Habit:
         j, i = np.meshgrid(np.arange(w) + .5, np.arange(h)[::-1] + .5)      # première ligne en haut
         ou = np.stack([j, i], -1) @ I.T + t
         z = np.zeros((h, w, 1))
-        P = Points(np.concatenate([ou, z], -1), None if uv is None else np.concatenate([ou @ uv[:, :2].T + uv[:, 2], z], -1),
+        P = Points(np.concatenate([self.morceau.chez(ou), z], -1), None if uv is None else np.concatenate([ou @ uv[:, :2].T + uv[:, 2], z], -1),
                    np.concatenate([(ou - (x0, y0)) / (max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)), z], -1))
         if images and uv is not None:                   # exactement au milieu de chaque pixel
             P.uv = np.concatenate([np.stack([j / w, i / h], -1), z], -1)
