@@ -52,6 +52,7 @@ def make(scene, c, now=True):
     """Donne au dossier son contrôle, au centre de la compo comme le point d'ancrage d'une précomp. now=False : on en crée beaucoup, les liens se font après"""
     o = ctl(c)
     if o is None:
+        c[KEY] = 0                                      # pendant un dessin Blender refuse d'écrire : autant le savoir avant de fabriquer quoi que ce soit
         o = bpy.data.objects.new(c.name, bpy.data.meshes.new(c.name))
         o[KEY], c[KEY] = 1, o
         o.lock_scale[2] = True

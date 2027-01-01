@@ -1015,3 +1015,7 @@ p t_sans_kit fractales_plates
 p t_sans_kit fractales_volume
 f t_fractales_ecran
 l t_tout_garde
+f t_usage_ecran 1
+f t_usage_ecran 2
+f t_usage_ecran 3
+f t_usage_ecran 4

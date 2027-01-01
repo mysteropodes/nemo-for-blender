@@ -36,8 +36,17 @@ def scan(scene, k=None, eyes=False):
     else:
         for c in scene.collection.children_recursive:
             if c.get("ak_dossier") and dossier.ctl(c) is None:
-                precomp.make(scene, c, False)
+                try:
+                    precomp.make(scene, c, False)
+                except AttributeError:                  # Blender dessine, rien ne peut changer : ce dossier attend le prochain passage
+                    nodes = _menes(nodes)
+                    break
     return prune(nodes, eyes or filmed_(k))
+
+
+def _menes(ns):
+    """L'arbre sans les dossiers qui n'ont pas de contrôle"""
+    return [n if n[0] == "OBJ" else ["COLL", n[1], _menes(n[2])] for n in ns if n[0] == "OBJ" or dossier.ctl(n[1]) is not None]
 
 
 def every(nodes):
