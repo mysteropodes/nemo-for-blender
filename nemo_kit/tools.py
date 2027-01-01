@@ -7,7 +7,7 @@ import bpy.utils.previews
 from bpy.props import EnumProperty
 from bpy_extras.view3d_utils import region_2d_to_origin_3d, region_2d_to_vector_3d, location_3d_to_region_2d
 from mathutils import Matrix, Vector
-from . import fond_contour, lasso_main, masques, paint, pen, pinceau_garde, reperes, temps_contenu
+from . import fond_contour, hors_saisie, lasso_main, masques, paint, pen, pinceau_garde, reperes, temps_contenu
 from .aplats import flat_material
 from .cadres import box
 from .comp import comp_camera, place_camera
@@ -376,6 +376,7 @@ def register():
     W = bpy.types.WindowManager
     W.ak_shape = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SHAPES])
     W.ak_solid = EnumProperty(items=[(k, TOOLS[k][0], "") for k in SOLIDS])
+    hors_saisie.quitte[:] = [leave]
     for c in classes:
         bpy.utils.register_class(c)
     bpy.app.handlers.save_pre.append(_saving)

@@ -1,7 +1,7 @@
 """Copier, couper et coller des calques ou des dossiers, d'une compo à l'autre. Avec des images clés choisies, ce sont elles qu'on copie ; avec un effet ou une propriété, voir fx_clip.py."""
 import bpy
 from bpy.props import EnumProperty
-from . import anchor, decor_marques, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, keylabels, precomp
+from . import anchor, decor_marques, dossier, dossiers_lus, drawings, folders, folders_ops, fx_clip, graph_edit, hors_saisie, keylabels, precomp
 from .comp_copie import loose
 from .reperes import T, in_comp
 
@@ -85,6 +85,7 @@ def paste(context, at_head=False):
     return len(made)
 
 
+@hors_saisie.finit()
 class AK_OT_press(bpy.types.Operator):
     "Copier, couper ou coller des calques"
     bl_idname = "nemo_kit.press"
@@ -100,7 +101,7 @@ class AK_OT_press(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and not context.scene.ak_2d
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context) and not context.scene.ak_2d
 
     def execute(self, context):
         t = T()

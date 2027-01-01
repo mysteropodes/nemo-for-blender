@@ -179,6 +179,8 @@ l t_expr_juste
 l t_expr_3d
 l t_expr_absent
 l t_tete_debut
+l t_hors_saisie
+f t_hors_saisie_ecran
 f t_tete_debut_ecran
 l t_expr_sur
 l t_expr_effets

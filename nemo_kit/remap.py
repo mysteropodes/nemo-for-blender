@@ -2,7 +2,7 @@
 quelle que soit la cadence de la compo, et se règle : remappage temporel, image figée, étirement, lecture à l'envers."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty
-from . import dossier, folder_time, marques_calque, modele3d_temps, physique_notes, sound, temps_lecture
+from . import dossier, folder_time, hors_saisie, marques_calque, modele3d_temps, physique_notes, sound, temps_lecture
 from .fx_noeuds import image_node
 from .reperes import T
 from .temps_video import PATH, adopt, now, source, whole
@@ -153,6 +153,7 @@ DO = [("REMAP", "Activer le remappage temporel", "Animer le temps lu dans la vid
       ("FREEZE", "Figer l'image", "Garder l'image affichée pendant toute la durée du calque ou du dossier")]
 
 
+@hors_saisie.finit()
 class AK_OT_time(bpy.types.Operator):
     "Temps du calque"
     bl_idname = "nemo_kit.time"
@@ -166,7 +167,7 @@ class AK_OT_time(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
+        return bool(T()) and hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         t, sc = T(), context.scene

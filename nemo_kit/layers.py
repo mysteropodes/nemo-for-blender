@@ -2,7 +2,7 @@
 import bpy
 from bpy.props import EnumProperty, FloatVectorProperty
 from mathutils import Vector
-from . import ancre, cadres, parents_commandes, parents_lus, reperes
+from . import ancre, cadres, hors_saisie, parents_commandes, parents_lus, reperes
 from .aplats import color_source, flat_material
 from .comp import deepen, size_units
 from .empile import add_layer, sync_stack
@@ -115,6 +115,7 @@ class AK_OT_group(bpy.types.Operator):
         return {"FINISHED"}
 
 
+@hors_saisie.finit()
 class AK_OT_arrange(bpy.types.Operator):
     "Placer les calques sélectionnés"
     bl_idname = "nemo_kit.arrange"
@@ -126,7 +127,7 @@ class AK_OT_arrange(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and bool(context.selected_objects)
+        return hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         if self.action == "ANCHOR":

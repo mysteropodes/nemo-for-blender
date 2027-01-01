@@ -4,7 +4,7 @@ vraiment la surface du calque, le long de leur contour : le bord reste net à to
 import json
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
-from . import dossier, mattes_halos, mattes_lettres
+from . import dossier, hors_saisie, mattes_halos, mattes_lettres
 from .caches import DRAWN, groups, live, plain, target
 from .fx_dosage_lu import dessinees
 from .fx_noeuds import image_node
@@ -131,6 +131,7 @@ class AK_Matte(bpy.types.PropertyGroup):
     vu: BoolProperty(name="Montrer ce masque", description="Éteint, le masque garde son tracé et ne découpe plus rien", default=True, update=_changed)
 
 
+@hors_saisie.finit()
 class AK_OT_track_matte(bpy.types.Operator):
     "Cache par un autre calque"
     bl_idname = "nemo_kit.track_matte"
@@ -151,7 +152,7 @@ class AK_OT_track_matte(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT"
+        return bool(T()) and hors_saisie.libre(context)
 
     def layers(self, context):
         o = bpy.data.objects.get(self.layer)

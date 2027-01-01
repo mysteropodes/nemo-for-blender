@@ -1,7 +1,7 @@
 """Commandes de la timeline : calques, propriétés affichées, parent, marqueurs, zone de travail. Les clés sont dans tl_ops_cles.py"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatVectorProperty, IntProperty, StringProperty
-from . import attache, caches, decor_marques, dossier, folders, folders_ops, machine, marques, nommer, precomp, reperes, son_fondu, temps_contenu, tl_data, tl_keys, traj, decor_objets
+from . import attache, caches, decor_marques, dossier, folders, folders_ops, hors_saisie, machine, marques, nommer, precomp, reperes, son_fondu, temps_contenu, tl_data, tl_keys, traj, decor_objets
 from .comp_lien import title
 from .tl_ops_base import UNDO, _Keyed, free, opaque, prefs, say, tops
 from .tl_ops_cles import (AK_MT_keys_kind, AK_OT_divide, AK_OT_ease, AK_OT_key_here, AK_OT_keys_align, AK_OT_keys_copy, AK_OT_keys_jump, AK_OT_keys_kind, AK_OT_keys_menu, AK_OT_keys_nudge, AK_OT_keys_paste, AK_OT_keys_speed,
@@ -102,6 +102,7 @@ def erase_layers(self, context):
     return {"FINISHED"}
 
 
+@hors_saisie.finit(dessin=False)
 class AK_OT_erase(_Keyed, bpy.types.Operator):
     "Effacer les clés choisies, ou à défaut les calques et les dossiers choisis"
     bl_idname, bl_label, bl_options = "nemo_kit.erase", "Supprimer", UNDO
@@ -110,6 +111,7 @@ class AK_OT_erase(_Keyed, bpy.types.Operator):
         return folders_ops.delete(self, context)
 
 
+@hors_saisie.finit(dessin=False)
 class AK_OT_layer_split(_Keyed, bpy.types.Operator):
     "Couper le calque en deux à la tête de lecture"
     bl_idname, bl_label, bl_options = "nemo_kit.layer_split", "Scinder le calque", UNDO

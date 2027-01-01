@@ -1,7 +1,7 @@
 """Animer l'ordre des calques : le menu et les commandes de la propriété « Index ». Le calcul du rang est dans index.py"""
 import bpy
 from bpy.props import EnumProperty
-from . import dossier
+from . import dossier, hors_saisie
 from .index import KEY, PATH, Plan, able, key, keyed, sync
 from .reperes import T, in_comp
 
@@ -25,6 +25,7 @@ DO = (("ANIM", "Animer l'ordre", "Ajoute la propriété Index, avec une premièr
       ("OFF", "Ne plus animer l'ordre", "Retire la propriété Index et ses clés : seule la liste décide"))
 
 
+@hors_saisie.finit()
 class AK_OT_index(bpy.types.Operator):
     "Faire passer un calque devant ou derrière les autres en cours de route"
     bl_idname = "nemo_kit.index"
@@ -38,7 +39,7 @@ class AK_OT_index(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT" and bool(context.selected_objects)
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         t, s = T(), context.scene

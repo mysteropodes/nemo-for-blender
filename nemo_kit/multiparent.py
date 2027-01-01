@@ -5,7 +5,7 @@ retient où le calque se trouvait par rapport à lui ; le support mélange les a
 Les clés de Position, Rotation et Échelle ne sont jamais touchées, et le rendu marche sans Nemo Kit."""
 import bpy
 from bpy.props import EnumProperty, FloatProperty, IntProperty, StringProperty
-from . import units
+from . import hors_saisie, units
 from .parents_commandes import add, before_set, channel, pass_to, refuse, relink, remove, set_value, show
 from .parents_lus import ALL, EPS, FLAG, HEAD, MOST, POS, SIZE, TURN, flags, hook, label, main, number, nums, on, path, paths, reaches, value, words
 from .parents_passages import _remember, now, settle
@@ -24,6 +24,7 @@ DO = (("ADD", "Ajouter un parent", "Le calque suit ce parent en plus des autres.
       ("SHOW", "Afficher les influences", "Montre une ligne par parent dans la timeline"))
 
 
+@hors_saisie.finit()
 class AK_OT_parents(bpy.types.Operator):
     "Plusieurs parents pour un calque"
     bl_idname = "nemo_kit.parents"
@@ -43,7 +44,7 @@ class AK_OT_parents(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT"
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context)
 
     def invoke(self, context, event):
         if self.do in {"ADD", "PASS"} and not self.name:

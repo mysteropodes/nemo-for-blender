@@ -10,12 +10,12 @@ import bpy
 import numpy as np
 from bpy.props import BoolProperty, EnumProperty, StringProperty
 from mathutils import Matrix
-from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, index, jeu, machine, mattes_image, pen_points, pixels, precomp, svg2d, svg_trace as tr, tl_vue
+from . import bench, caches, comp, comp_lien, comp_lu, dossier, dossiers_lus, film_marques, fx_pile, fx_table, hors_saisie, index, jeu, machine, mattes_image, pen_points, pixels, precomp, svg2d, svg_trace as tr, tl_vue
 from .couleurs import hexa, srgb
 from .comp import PX
 from .fusion_modes import NAMES
 from .fusion_ordre import special
-from .reperes import T
+from .reperes import T, in_comp
 from .svg_bits import BLEND, HEAD, disp, group, lin, num, span
 from .svg_look import Look
 from .svg_read import pieces
@@ -384,6 +384,7 @@ def told(*D):
     return ". ".join(out)
 
 
+@hors_saisie.finit()
 class AK_OT_svg(bench.Op, bpy.types.Operator):
     "Exporter l'image courante en dessin vectoriel : un groupe par calque, avec courbes, contours et dégradés"
     bl_idname = "nemo_kit.svg"
@@ -401,6 +402,10 @@ class AK_OT_svg(bench.Op, bpy.types.Operator):
     filepath: StringProperty(subtype="FILE_PATH")
     filter_glob: StringProperty(default="*.svg", options={"HIDDEN"})
     check_existing: BoolProperty(default=True, options={"HIDDEN"})
+
+    @classmethod
+    def poll(cls, context):
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context)
 
     @classmethod
     def description(cls, _c, p):
