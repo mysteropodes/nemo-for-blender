@@ -12,9 +12,9 @@
 
 **The power of Blender, the simplicity of a motion design app.** Comps, layers, keys and effects, with the names, places and shortcuts you already know.
 
-In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.9.0).
+In Blender the extension is called **Nemo Kit** (id `nemo_kit`, version 0.8.9).
 
-> **Version 0.9.0 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
+> **Version 0.8.9 is out for Mac, Windows and Linux**: [download it](../../releases/latest) · [What is new](CHANGELOG.md)
 
 ## Who it is for
 
@@ -36,14 +36,13 @@ You need **Blender 5.2 or later**, and nothing else, on a Mac with Apple silicon
 ## What you get
 
 - **Animation**: layer timeline with its expression row, comps inside comps, folders that act as precomps and can be time-remapped, several parents per layer, graph editor, motion paths, separate dimensions, `P` `S` `R` `T` `U` and most of the shortcuts you know.
-- **Editing**: a sandbox where your edits lie side by side, link with arrows and become a film, with the usual trimming tools, transitions and a library of free sounds.
 - **Design**: shapes and pen, several masks per layer, track mattes, an animated duplicator, more than a hundred effects, text animators, particles, 3D layers and a camera. Your own 3D scene plays inside the comp, and its objects pass in front of your layers.
 - **2D drawing**: frame by frame, with pencils and inks for animation, brushes you can tune, onion skin set drawing by drawing, sets of drawings you swap, automatic in-betweens, color on its own layer, lip-sync, drawing in a 3D space, and a pins rig called Shapper.
-- **Files**: `.ai`, `.svg` and `.psd` with their layers, `.fla` with its scenes and symbols, 3D models (`.glb`, `.fbx`, `.obj`) with their animation, images, videos and sounds, a Figma frame by its link. Motion tracking, smooth slow motion. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, to SVG, and to Rive. A `.riv` file plays as a layer, on the three systems.
+- **Files**: `.ai`, `.svg` and `.psd` with their layers, `.fla` with its scenes and symbols, images, videos and sounds, a Figma frame by its link. Motion tracking, smooth slow motion. Export to MP4, ProRes, PNG and GIF, one by one or in a render queue, to SVG, and to Rive. A `.riv` file plays as a layer, on the three systems.
 - **A project panel** that sorts your media into folders, with color labels, thumbnails and search, and finds missing files.
 - **Expressions**, in JavaScript, with 25 ready-made ones and a line of explanation for each word of the language. **`.jsx` scripts** too, though not every script runs.
 
-**Guided tours** inside Blender teach you all this: 58 short lessons, in the **Help** menu of a comp.
+**Guided tours** inside Blender teach you all this: 30 short lessons, in the **Help** menu of a comp.
 
 **Projects open without Nemo Kit too**: a saved file plays and renders in plain Blender. [What to know about it](docs/INSTALL.md#opening-a-project-without-nemo-kit).
 
