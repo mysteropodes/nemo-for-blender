@@ -6,6 +6,7 @@ import threading
 import bpy
 from . import rangement
 from .decor_marques import modele
+from .eclairage import est
 from .moteur_3d import Moteur, bibliotheque
 
 NOM = " · 3D 1"                                         # dans la clé de chaque image d'une compo qui montre un modèle : à changer si ses images changent
@@ -13,7 +14,8 @@ _la = {"moteur": None, "taille": None, "magasin": None, "ouverts": None, "en_cou
 
 
 def montre(scene):
-    return any(modele(o) for o in scene.objects)
+    """Un modèle, ou un calque qu'une lampe éclaire"""
+    return any(modele(o) or est(o) for o in scene.objects)
 
 
 def nom(scene):
@@ -96,7 +98,7 @@ def accepte():
 
 def ouvre(compo, m2):
     """Une série d'images commence : ses modèles se mêlent d'eux-mêmes à ses calques"""
-    if not compo.modeles:
+    if not compo.modeles and not compo.eclaires:
         return
     from .modele3d_moteur import Modeles
     from .modele3d_pieces import Magasin

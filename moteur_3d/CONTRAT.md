@@ -24,10 +24,12 @@ Appels en C, depuis `nemo_kit/moteur_3d.py`. Tous les nombres sont en petit-bout
 
 - `vue`, 208 octets : projection × vue, profondeur de -1 à 1 (16) ; l'œil et 1, ou la direction vers lui et 0 quand la caméra est sans perspective (4) ; le tour de l'ambiance (3 × 4) ; sa lumière moyenne (4 × 4) ; sa force, le nombre de lampes, celui de plans et un vide (4).
 - `places`, 128 octets par objet : sa place (16) ; celle de ses normales (3 × 4) ; le rang de son premier os, 1 s'il en a, 1 s'il est retourné ; son opacité.
-- `quoi`, quatre entiers par objet : forme, matière, sorte, 1 s'il fait de l'ombre. Sorte 0 : plein ; 2 : ne fait que de l'ombre ; 3 et plus : à moitié effacé. Les objets d'une même sorte à moitié effacée se suivent, et seul leur devant se voit ; les sortes se dessinent dans l'ordre reçu, du plus loin au plus proche.
+- `quoi`, quatre entiers par objet : forme, matière, sorte, 1 s'il fait de l'ombre. Sorte 0 : plein ; 1 : ne se voit pas, sert à `nm3_lumiere` ; 2 : ne fait que de l'ombre ; 3 et plus : à moitié effacé. Les objets d'une même sorte à moitié effacée se suivent, et seul leur devant se voit ; les sortes se dessinent dans l'ordre reçu, du plus loin au plus proche.
 - `os` : une matrice chacun, de la pose de repos à celle du moment.
 - `lampes`, 96 octets : place et genre (0 soleil, 1 tout autour, 2 cône) ; direction vers la lampe et rayon ; droite et portée ; couleur et part des reflets ; cône et distances de l'ombre ; rang de sa première ombre (-1 : aucune).
 - `ombres` : une matrice par ombre, du monde à ce que voit la lampe ; six de suite pour une lampe qui éclaire tout autour.
 - `plans` : ceux des calques à plat, du plus loin au plus proche, normale et distance.
 
 `nm3_tranche(m, rang, morceau, sortie)` : ce morceau de l'image (x, y, largeur, hauteur, depuis le haut), entre le plan de ce rang et le suivant ; -1 : derrière tous. Sortie : rouge, vert, bleu déjà multipliés par l'opacité, en sRGB, puis l'opacité, un octet chacun.
+
+`nm3_lumiere(m, objet, trop, morceau, sortie)` : ce que reçoit de lumière l'objet de ce rang, lui seul, pour un calque à plat que dessine le moteur 2D. Un carré blanc à la place du calque, dont les trois premiers nombres des places d'image portent la couleur du calque (linéaire). Sortie : par combien multiplier sa couleur à l'écran (mode « Produit ») ; avec `trop`, ce qui dépasse 1, pour le mode « Densité couleur - ».

@@ -211,7 +211,12 @@ class Ecrans:
                 self.magasin.jette(m3, cle)
             e = o.evaluated_get(dg)
             try:
-                f, L = self.magasin.forme(m3, cle, lambda: mailles.Forme(e.to_mesh()))
+                me = e.to_mesh()
+                vide = not len(me.loops)                # un texte que seuls ses effets remplissent, et que le moteur 2D remplit lui-même
+                M2 = self.compo.formes_de(o) if vide else ()
+                if vide and not M2:
+                    continue
+                f, L = self.magasin.forme(m3, cle, lambda: mailles.Rempli(M2, self.compo.niveau(o)) if vide else mailles.Forme(me))
             finally:
                 e.to_mesh_clear()
             M = np.array(o.matrix_world)

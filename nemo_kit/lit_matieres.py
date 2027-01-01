@@ -249,6 +249,10 @@ def _prises(o, m):
     if b.type == "BSDF_PRINCIPLED":
         return *refus.matiere(o, m), False
     amont = [q.links[0].from_node if q.is_linked else None for q in b.inputs if q.type == "SHADER"]
+    if b.type == "MIX_SHADER" and refus.kit("eclairage").est(o) and amont[1] and amont[1].type == "ADD_SHADER":      # un contour éclairé (eclairage.nuance)
+        L = [q.links[0].from_node if q.is_linked else None for q in amont[1].inputs]
+        if [n and n.type for n in L] == ["EMISSION", "BSDF_DIFFUSE"] and amont[0] and amont[0].type == "BSDF_TRANSPARENT":
+            return L[0].inputs[0], b.inputs[0], False
     e, clair = next((n for n in amont if n and n.type == "EMISSION"), None), next((n for n in amont if n and n.type == "BSDF_TRANSPARENT"), None)
     if e is None or clair is None or clair.inputs[0].is_linked or tuple(clair.inputs[0].default_value)[:3] != (1, 1, 1):
         refus.non("matière particulière", o)

@@ -9,6 +9,8 @@ const OMBRE: u32 = 2048;
 pub const POINT: u64 = 48;
 /// la taille, en mémoire, d'un réglage de passe : la plus petite que toutes les cartes acceptent
 const CRAN: u64 = 256;
+/// La sorte d'un objet qui ne sert qu'à `lumiere`
+const RECOIT: u32 = 1;
 
 struct Maille {
     points: Buffer,
@@ -37,7 +39,7 @@ pub struct Scene<'a> {
     /// la structure Vue du nuanceur ; les lumières de l'ambiance y sont laissées vides
     pub vue: [f32; 52],
     pub places: &'a [Place],
-    /// la forme, la matière, la sorte (0 : plein ; 2 : ne fait que de l'ombre ; 3 et plus : à moitié effacé, un numéro par matière de chaque calque) et si l'objet fait de l'ombre
+    /// la forme, la matière, la sorte (0 : plein ; 1 : reçoit la lumière pour un calque à plat ; 2 : ne fait que de l'ombre ; 3 et plus : à moitié effacé, un numéro par matière de chaque calque) et si l'objet fait de l'ombre
     pub quoi: &'a [[u32; 4]],
     pub os: &'a [f32],
     pub lampes: &'a [f32],
@@ -188,7 +190,7 @@ impl Moteur {
         let sam = |i, k: usize| BindGroupEntry { binding: i, resource: BindingResource::Sampler(&self.samplers[k]) };
         let g = q.c.create_bind_group(&BindGroupDescriptor { label: None, layout: &self.t.prises[0], entries: &[ent(0, 0), ent(1, 1), ent(2, 2), img(3, &self.ciel.vue), img(4, &self.table), sam(5, 0), sam(6, 1), ent(7, 3), ent(8, 4), ent(9, 5), img(10, &self.reflets)] });
         if n > 0 {
-            let passes: Vec<([f32; 16], i32)> = s.ombres.chunks_exact(16).map(|m| (m.try_into().unwrap(), 0)).collect();
+            let passes: Vec<([f32; 16], [i32; 2])> = s.ombres.chunks_exact(16).map(|m| (m.try_into().unwrap(), [0, 0])).collect();
             let gp = self.passes(&passes);
             let mut e = q.c.create_command_encoder(&Default::default());
             for i in 0..n {
@@ -196,7 +198,7 @@ impl Moteur {
                 p.set_bind_group(0, &g, &[]);
                 p.set_bind_group(2, &gp, &[(u64::from(i) * CRAN) as u32]);
                 for (rang, x) in s.quoi.iter().enumerate().filter(|(_, x)| x[3] > 0) {
-                    let trouee = self.matieres.get(&x[1]).is_some_and(|m| m.trouee);
+                    let trouee = f32::from_bits(s.places[rang].os[3]) < 1.0 || self.matieres.get(&x[1]).is_some_and(|m| m.trouee);
                     p.set_pipeline(if trouee { &self.t.ombre_trouee } else { &self.t.ombre });
                     self.objet(&mut p, rang, x);
                 }
@@ -206,13 +208,13 @@ impl Moteur {
         self.scene = Some((g, s.quoi.to_vec(), s.vue[..16].try_into().unwrap()));
     }
 
-    /// Les réglages de chaque passe : sa matrice, et le rang de sa tranche
-    fn passes(&self, x: &[([f32; 16], i32)]) -> BindGroup {
+    /// Les réglages de chaque passe : sa matrice, le rang de sa tranche, et ce qu'on en veut
+    fn passes(&self, x: &[([f32; 16], [i32; 2])]) -> BindGroup {
         let mut o = vec![0u8; x.len() * CRAN as usize];
         for (i, (m, rang)) in x.iter().enumerate() {
             let d = i * CRAN as usize;
             o[d..d + 64].copy_from_slice(octets(m));
-            o[d + 64..d + 68].copy_from_slice(&rang.to_ne_bytes());
+            o[d + 64..d + 72].copy_from_slice(octets(rang));
         }
         let b = self.q.tampon(&o, BufferUsages::UNIFORM);
         self.q.c.create_bind_group(&BindGroupDescriptor { label: None, layout: &self.t.prises[2], entries: &[BindGroupEntry { binding: 0, resource: BindingResource::Buffer(BufferBinding { buffer: &b, offset: 0, size: BufferSize::new(80) }) }] })
@@ -243,7 +245,7 @@ impl Moteur {
                     self.objet(p, i + k, x);
                 }
             }
-            if quoi[i][2] != 2 {
+            if !matches!(quoi[i][2], RECOIT | 2) {
                 p.set_pipeline(&self.t.voile);
                 for (k, x) in quoi[i..fin].iter().enumerate().filter(|(_, x)| x[2] > 2 || voile(x)) {
                     self.objet(p, i + k, x);
@@ -255,6 +257,15 @@ impl Moteur {
 
     /// Une tranche, sur un fond transparent. ou : le morceau de l'image à rendre (x, y, largeur, hauteur), depuis le haut
     pub fn tranche(&mut self, rang: i32, ou: [u32; 4], sortie: &mut [u8]) -> Result<(), String> {
+        self.rend([rang, 0], None, ou, sortie)
+    }
+
+    /// Ce que cet objet reçoit de lumière, lui seul : jusqu'à sa pleine couleur, ou ce qui la dépasse
+    pub fn lumiere(&mut self, objet: u32, trop: bool, ou: [u32; 4], sortie: &mut [u8]) -> Result<(), String> {
+        self.rend([0, 1 + i32::from(trop)], Some(objet as usize), ou, sortie)
+    }
+
+    fn rend(&mut self, rang: [i32; 2], seul: Option<usize>, ou: [u32; 4], sortie: &mut [u8]) -> Result<(), String> {
         let (g, quoi, projection) = self.scene.as_ref().ok_or("rien n'est prêt")?;
         let [x, y, l, h] = ou;
         if l == 0 || h == 0 || x + l > self.taille.width || y + h > self.taille.height || sortie.len() != (l * h * 4) as usize {
@@ -274,7 +285,13 @@ impl Moteur {
             p.set_bind_group(0, g, &[]);
             p.set_bind_group(2, &gp, &[0]);
             p.set_bind_group(3, &self.groupe_ombre, &[]);
-            self.objets(&mut p, quoi);
+            match seul {
+                None => self.objets(&mut p, quoi),
+                Some(i) => {
+                    p.set_pipeline(&self.t.plein);
+                    self.objet(&mut p, i, quoi.get(i).ok_or("cet objet n'existe pas")?);
+                }
+            }
         }
         let pas = (l * 4).next_multiple_of(256);
         let but = TexelCopyBufferInfo { buffer: &self.retour, layout: TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(pas), rows_per_image: None } };

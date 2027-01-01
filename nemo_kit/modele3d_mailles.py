@@ -59,6 +59,44 @@ class Forme:
         return True
 
 
+def _dedans(p, T):
+    """Ce point est-il dans ce tracé ?"""
+    a, b = T, np.roll(T, -1, 0)
+    k = (a[:, 1] > p[1]) != (b[:, 1] > p[1])
+    a, b = a[k], b[k]
+    return bool((p[0] < a[:, 0] + (p[1] - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])).sum() & 1)
+
+
+def ilots(traces):
+    """Chaque tracé plein, avec les trous qu'il contient : un « o » et son milieu, chaque lettre à part"""
+    B = [(x.min(0), x.max(0)) for x in traces]
+    dans = [[j for j, t in enumerate(traces) if j != i and (B[j][0] <= x[0]).all() and (x[0] <= B[j][1]).all() and _dedans(x[0], t)] for i, x in enumerate(traces)]
+    pleins = {i: [traces[i]] for i, L in enumerate(dans) if not len(L) % 2}
+    for i, L in enumerate(dans):
+        if len(L) % 2:                                  # un trou : dans le plein le plus profond de ceux qui le contiennent
+            k = max((j for j in L if j in pleins), key=lambda j: len(dans[j]), default=None)
+            if k is not None:
+                pleins[k].append(traces[i])
+    return pleins.values()
+
+
+class Rempli:
+    """Le dedans de tracés à plat, tels que les dessine le moteur 2D"""
+
+    def __init__(self, morceaux, z):
+        from mathutils.geometry import tessellate_polygon
+        P, T, n = [], [], 0
+        for L in (L for q in morceaux for L in ilots([x for x in np.split(np.asarray(q.points, np.float64).reshape(-1, 2), np.cumsum(q.tailles)[:-1]) if len(x) > 2])):
+            p = [np.c_[x, np.full(len(x), z)] for x in L]
+            T.append(np.array(tessellate_polygon([x.tolist() for x in p]), np.uint32).reshape(-1, 3) + n)
+            P += p
+            n += sum(len(x) for x in p)
+        P, T = np.concatenate(P or [np.zeros((1, 3))]), T or [np.zeros((0, 3), np.uint32)]
+        self.points = np.zeros(len(P), POINT)
+        self.points["p"], self.points["n"], self.points["poids"][:, 0] = P, (0, 0, 1), 65535
+        self.morceaux, self.boite = [(0, np.concatenate(T))], boite(P)
+
+
 def boite(p):
     """Les huit coins de ce qui contient ces points"""
     if not len(p):

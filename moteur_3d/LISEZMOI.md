@@ -5,6 +5,7 @@ Montrer les modèles importés (.glb, .gltf, .fbx, .obj) dans l'aperçu sans att
 - `src/` : la bibliothèque, en Rust avec wgpu (Vulkan, Metal, DirectX 12). `moteur.rs` garde ce qui a été envoyé et dessine ; `modele.wgsl` est ce que calcule la carte ; `tuyaux.rs` les façons de dessiner ; `ciel.rs` prépare l'image d'ambiance ; `carte.rs` ouvre la carte graphique.
 - Les formes, les images et l'ambiance partent une fois. À chaque image : la caméra, la place des objets, leurs os, les lampes. C'est la carte graphique qui plie les personnages : Blender n'a plus à recalculer leurs points.
 - L'image est coupée en tranches par les calques à plat : ce qui est derrière un calque, puis ce qui est devant. Le moteur 2D les mêle à la pile.
+- Un calque à plat éclairé par une lampe reste au moteur 2D : il y est multiplié par une image de la lumière qu'il reçoit, ombres comprises (`modele3d_eclaires.py`).
 - Les formules de lumière suivent celles d'EEVEE (Blender 5.2, GPL) : lumière moyenne de l'ambiance, reflets flous par niveaux, soleil tiré de l'image, reflets des lampes (`reflets.bin`, sa table), ombres plus douces loin de ce qui les fait.
 - Le côté Blender est dans `../nemo_kit/` : `apercu_modele3d.py` ouvre le moteur, `modele3d_moteur.py` mène une série d'images, `modele3d_pieces.py` lit les modèles, `modele3d_mailles.py` leurs formes et leurs os, `modele3d_matieres.py` leurs matières, `modele3d_lumieres.py` l'ambiance et les lampes, `moteur_3d.py` appelle la bibliothèque.
 - `CONTRAT.md` : ce que les deux côtés s'envoient.
@@ -16,11 +17,11 @@ cp target/release/libnemo_3d.dylib ../nemo_kit/moteurs/nemo_3d_macos_arm64.dylib
 blender --python mesure.py -- <dossier d'images>      # le kit installé : le temps d'une image par Blender, puis par le moteur, et l'écart
 ```
 
-L'essai du kit est `tests/t_apercu_modele3d.py`.
+Les essais du kit sont `tests/t_apercu_modele3d.py` et `tests/t_apercu_eclaire.py`.
 
 ## Ce que Blender garde
 
-Verre, vernis, velours et peau ; les matières faites d'autres nœuds que ceux d'un fichier importé ; les effets, les modes de fusion et les caches posés sur un modèle ; un modèle dans une compo posée dans une autre ; les calques à plat éclairés par les lampes ; les lampes en rectangle ; l'image d'ambiance visible derrière les calques ; le lancer de rayons.
+Verre, vernis, velours et peau ; les matières faites d'autres nœuds que ceux d'un fichier importé ; les effets, les modes de fusion et les caches posés sur un modèle ; un modèle dans une compo posée dans une autre ; un calque éclairé qui a une lueur, une ombre de couleur, ou qui est à la fois à moitié effacé et plus éclairé que sa pleine couleur ; un calque éclairé avec un calque d'effets ou un dossier d'un bloc ; les lampes en rectangle ; l'image d'ambiance visible derrière les calques ; le lancer de rayons.
 
 ## Les écarts connus
 

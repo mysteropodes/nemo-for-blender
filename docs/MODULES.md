@@ -1,6 +1,6 @@
 # Every file
 
-The 1032 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1033 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -473,6 +473,7 @@ The comp, its layers, the effects, the render.
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modele3d.py` | Un modèle 3D (.glb, .gltf, .fbx, .obj) posé dans une compo comme un calque |
 | `modele3d_copie.py` | Le dossier que dessine le calque d'un modèle 3D (modele3d.py) : le trouver, en donner une copie à un calque dont l'animation part à un autre moment, et jeter ceux qui ne servent plus |
+| `modele3d_eclaires.py` | Les calques à plat qu'une lampe éclaire (eclairage.py), dans l'aperçu : le moteur 2D les dessine dans leur pleine couleur, puis les multiplie par une image de la lumière qu'ils reçoivent |
 | `modele3d_lumieres.py` | Ce qui éclaire les modèles 3D importés, pour le moteur 3D de l'aperçu : l'image d'ambiance, le soleil qu'elle contient, les lampes de la compo, et d'où chacune regarde pour trouver ses ombres |
 | `modele3d_mailles.py` | Les formes des modèles 3D importés, pour le moteur 3D de l'aperçu |
 | `modele3d_matieres.py` | Lire les matières des modèles 3D importés, pour le moteur 3D de l'aperçu : celles que fabrique un fichier .glb, .fbx ou .obj |

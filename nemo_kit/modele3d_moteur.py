@@ -3,12 +3,14 @@ Le moteur 2D garde les calques ; les modèles lui arrivent en images transparent
 L'export, lui, reste à Blender, comme toute compo où quelque chose n'est pas reconnu."""
 import numpy as np
 import bpy
-from . import modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
+from . import modele3d_eclaires as eclaires, modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
 from .reperes import TRANCHE
-from .moteur_3d import EFFACE, OMBRE, PLACE, PLEIN, VUE
+from .moteur_3d import EFFACE, OMBRE, PLACE, PLEIN, RECOIT, VUE
 
 NOM = "NEMO 3D · aperçu"
 PREMIER = 2_000_000                                     # numéros des images dans le moteur 2D, loin de ceux des formes et de tranches_3d.py
+
+LUMIERES = 1000                                         # le premier numéro, parmi elles, de celles qui éclairent un calque
 
 
 def accepte(scene, o):
@@ -33,7 +35,7 @@ class Modeles:
 
     def __init__(self, compo, m2, m3, magasin):
         self.compo, self.m, self.m3, self.magasin = compo, m2, m3, magasin
-        self.temps, self.avant, self.faites = {"passages": 0}, None, {}
+        self.temps, self.avant, self.faites, self.forts = {"passages": 0}, None, {}, {}
         s = compo.scene
         if s.eevee.use_raytracing:
             refus.non("le lancer de rayons est allumé")
@@ -49,6 +51,7 @@ class Modeles:
             bpy.app.handlers.frame_change_post.append(self._note)
             self._voit(s.frame_current_final)
             self.ombres = pieces.Ecrans(compo, magasin) if self._ombres() else None     # None : personne ne porte d'ombre
+            self.eclaires = eclaires.Eclaires(compo, magasin)
             compo.tranches = self
             self.avance()
         except BaseException:
@@ -129,7 +132,7 @@ class Modeles:
 
     def _eclaire(self, devant):
         """→ (la force de l'ambiance, les lampes et leurs ombres)"""
-        s, w, L = self.compo.scene, self.compo.scene.world, lumieres.Lampes(np.array(self.boites), devant)
+        s, w, L = self.compo.scene, self.compo.scene.world, lumieres.Lampes(np.array(self.boites + self.recoivent), devant)
         force = self.ambiance.force()
         ciel = self.magasin.ciel(self.m3, self.ambiance, w.sun_threshold / force if w and force > 0 and w.sun_threshold > 0 else 1e30)
         if force > 0 and ciel[4:7].sum() > 1e-4:
@@ -157,30 +160,45 @@ class Modeles:
 
     def mele(self, calques, _z, _bas=None, _haut=None):
         """Ces calques, avec les modèles à leur place"""
-        if not self.quoi:
+        recus = self.eclaires.places(self.m3) if self.compo.eclaires else []
+        if not self.quoi and not recus:
             return calques
         vue = self._vue()
-        B = np.array(self.boites)
+        B = np.array(self.boites).reshape(-1, 8, 3)
         plans, fins = self._plans()
-        if len(plans):                                  # un calque qui n'est devant aucun modèle, ni derrière, ne coupe rien
+        if len(plans) and len(B):                          # un calque qui n'est devant aucun modèle, ni derrière, ne coupe rien
             a, b = place_3d.des_calques(lambda n: self.compo.cadre(self.m, n), calques), np.array([self._rectangle(x[None]) for x in B])
             sert = [place_3d.se_touchent(a[d:f], b) for d, f in zip(np.r_[0, fins[:-1]].astype(int), fins)]
             plans, fins = plans[sert], fins[sert]
-        devant = np.einsum("bij,pj->bpi", np.concatenate([B, np.ones((*B.shape[:2], 1))], 2), plans) > 0 if len(plans) else np.zeros((len(B), 0, 8), bool)
+        devant = np.einsum("bij,pj->bpi", np.concatenate([B, np.ones((*B.shape[:2], 1))], 2), plans) > 0 if len(plans) and len(B) else np.zeros((len(B), 0, 8), bool)
         ici = [self._rangs(x) for x in devant]
-        self._envoie(vue, plans)
-        out, avant = [], 0
+        self._envoie(vue, plans if len(B) else plans[:0], recus)
+        coupes = []
         for n, rang in enumerate(sorted(set().union(*ici))):
-            fin = int(fins[rang]) if rang >= 0 else 0
-            out.append(calques[avant:fin])
-            avant = fin
             r = self._rectangle(B[[rang in q for q in ici]])
             ou = self._morceau(r)
             if ou:
-                out.append(self._image(n, rang, ou, calques.dtype))
-        out.append(calques[avant:])
+                coupes.append((int(fins[rang]) if rang >= 0 else 0, self._image(n, (rang, ou), ou, lambda r=rang, ou=ou: self.m3.tranche(r, *ou), calques.dtype)))
+        ouvrent, ferment = self.eclaires.lignes(calques, lambda n: self._lumiere(n, calques.dtype), lambda n: self.forts.get(n, 0)) if recus else ([], [])
         self.avant = self.ce
-        return np.concatenate(out)
+        L = sorted([*ferment, *coupes, *ouvrent], key=lambda x: x[0])         # au même endroit : un calque se ferme, le modèle passe, le calque suivant s'ouvre
+        return np.insert(calques, np.repeat([d for d, _q in L], [len(q) for _d, q in L]), np.concatenate([q for _d, q in L])) if L else calques
+
+    def _lumiere(self, n, sorte):
+        """Les lignes qui éclairent ce calque : une image de ce qu'il reçoit, une autre quand cela dépasse sa pleine couleur"""
+        ou = self._morceau(self._rectangle(self.recoivent[n][None]))
+        if ou is None:
+            return None
+        rang, out = self.premier + n, []
+        for trop in (False, True):
+            if trop and not self.forts.get(n):
+                break
+            def rend(trop=trop):
+                p = self.m3.lumiere(rang, trop, *ou)
+                self.forts[n] = 1 / (1 - min(254, p[..., :3].max()) / 255) if trop else float(p[..., :3].max() == 255)
+                return p
+            out.append(eclaires.pose(self._image(LUMIERES + 2 * n + trop, ou, ou, rend, sorte), trop))
+        return out
 
     @staticmethod
     def _rangs(devant):
@@ -204,14 +222,16 @@ class Modeles:
         x0, y0, x1, y1 = int(x0), int(y0), int(np.ceil(x1)), int(np.ceil(y1))
         return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
 
-    def _envoie(self, vue, plans):
+    def _envoie(self, vue, plans, recus):
         """Donne au moteur tout ce qui change ; ce : de quoi savoir que rien n'a bougé"""
-        places, quoi, devant = list(self.places), list(self.quoi), []
+        places, quoi, devant = self.places, self.quoi, []
         if self.ombres:
             for forme, matiere, M, opacite, b in self.ombres.objets(self.m3):
-                self.places, self.quoi = places, quoi
                 self._ajoute(forme, matiere, M, OMBRE, True, opacite)
                 devant.append(b)
+        self.premier, self.recoivent = len(places), [b for *_q, b in recus]
+        for forme, matiere, M, _b in recus:
+            self._ajoute(forme, matiere, M, RECOIT, False, 1.0)
         force, lampes, ombres = self._eclaire(devant)
         vue["force"] = force, len(lampes), len(plans), 0
         os_ = np.concatenate([q for q, _n in self.os]).transpose(0, 2, 1) if self.os else np.zeros((0, 4, 4))
@@ -221,13 +241,13 @@ class Modeles:
             self.faites.clear()
             self.m3.prepare(*T)
 
-    def _image(self, n, rang, ou, sorte):
-        """Cette tranche, dans le moteur 2D, comme une image posée sur un rectangle"""
-        if self.faites.get(n) != (rang, ou):
+    def _image(self, n, cle, ou, rend, sorte):
+        """Ce que rend le moteur 3D, dans le moteur 2D, comme une image posée sur un rectangle"""
+        if self.faites.get(n) != cle:
             x, y, l, h = ou
             self.m.forme(PREMIER + n, [4], np.array([(x, y), (x + l, y), (x + l, y + h), (x, y + h)], np.float32))
-            self.m.peinture(PREMIER + n, self.m3.tranche(rang, *ou), (1, 0, 0, 1, x, y))
-            self.faites[n] = rang, ou
+            self.m.peinture(PREMIER + n, rend(), (1, 0, 0, 1, x, y))
+            self.faites[n] = cle
             self.temps["passages"] += 1
         p = np.zeros(1, sorte)
         p["forme"] = p["peinture"] = PREMIER + n

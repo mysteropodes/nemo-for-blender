@@ -13,7 +13,7 @@ PLATS = {"MESH", "CURVE", "FONT"}
 # les seules propriétés animées que l'essai relit d'une image à l'autre
 PLACES = {"location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale", "delta_location", "delta_rotation_euler", "delta_scale", "hide_render", "hide_viewport"}       # lues d'un coup pour tous les calques
 SUIVIES = {*PLACES,
-           '["ak_opacite"]', '["ak_trans"]', '["ak_rendu"]', '["ak_visible"]'}
+           '["ak_opacite"]', '["ak_ambiance"]', '["ak_trans"]', '["ak_rendu"]', '["ak_visible"]'}
 # les réglages d'une matière unie : tout autre éclat changerait la couleur
 ETEINTS = ("Metallic", "Subsurface Weight", "Transmission Weight", "Coat Weight", "Sheen Weight", "Specular IOR Level", "Thin Film Thickness")
 EPAISSEUR = 1e-4                                        # au-delà, la forme n'est pas à plat
@@ -145,7 +145,10 @@ def matiere(o, m):
     b = lien[0].from_node if lien else None
     if b is None or b.type != "BSDF_PRINCIPLED" or s.inputs["Displacement"].is_linked or s.inputs["Volume"].is_linked:
         non("matière particulière", o)
+    allume = eclairee(o, b)
     for n in (*ETEINTS, "Base Color", "Emission Strength", "Normal"):
+        if allume and n in {"Base Color", "Emission Strength"}:
+            continue
         e = b.inputs.get(n)
         if e is None:
             continue
@@ -155,6 +158,15 @@ def matiere(o, m):
             non(f"matière particulière ({n})", o)
     e = b.inputs["Emission Color"]
     return e, b.inputs["Alpha"]
+
+
+def eclairee(o, b):
+    """Cette matière partage-t-elle sa couleur entre l'ambiance et les lampes, comme le fait eclairage.branche ?"""
+    k = kit("eclairage")
+    L = [b.inputs[n].links[0].from_node if b.inputs[n].is_linked else None for n in ("Base Color", "Emission Strength")]
+    if all(n is not None and n.name.startswith(k.TAG) for n in L) == k.est(o):
+        return k.est(o)
+    return non("éclairé d'une façon particulière", o)
 
 
 CALCULS = {"MULTIPLY": lambda a, b: a * b, "SUBTRACT": lambda a, b: a - b, "ADD": lambda a, b: a + b, "DIVIDE": lambda a, b: a / b if b else 0.0}

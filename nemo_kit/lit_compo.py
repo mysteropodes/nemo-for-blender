@@ -31,6 +31,9 @@ class Compo:
             refus.calque(scene, o, masques)
             for x in lit_masques.sources(o):
                 lit_masques.verifie(o, x)
+        self.eclaires = {o for o in self.calques_kit if refus.kit("eclairage").est(o)}     # leur lumière vient du moteur 3D (modele3d_eclaires.py)
+        if self.eclaires and modeles is None:
+            refus.non("un calque éclairé par une lampe")
         self.largeur, self.hauteur = r.resolution_x, r.resolution_y
         self.fond = (*refus.kit("comp").get_background(scene), 0.0 if r.film_transparent else 1.0)
         self.objets, self._morceaux, self._numeros, self._attente, self._images, self._blocs = [], {}, {}, {}, [], {}
@@ -54,7 +57,7 @@ class Compo:
             with lit_formes.Montre(tous):
                 for o in tous:
                     self._releve(o)
-                if self.decor is None and not self.modeles:      # une scène 3D a besoin des vraies lettres : elles y font de l'ombre
+                if self.decor is None and not self.modeles and not self.eclaires:      # une scène 3D a besoin des vraies lettres : elles y font de l'ombre
                     self._textes = lit_lettres.prends([o for o in self.calques_kit if o not in caches])
             self._vivants = [o for o in self.calques_kit if refus.courbes(o.data) or any(m.show_viewport for m in o.modifiers)]
             self._dormaient = set()
@@ -428,6 +431,9 @@ class Compo:
         q = self.tout[ordre]
         self.calques[:len(q)] = q
         return self.calques[:len(q)]
+
+    def niveau(self, o):
+        return next((q.z for q in self._morceaux[o]), 0.0)
 
     def hauteur_de(self, j):
         """De combien la surface de ce calque est devant son origine, dans son repère"""

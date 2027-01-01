@@ -141,3 +141,13 @@ pub unsafe extern "C" fn nm3_tranche(m: *mut Moteur, rang: i32, ou: *const [u32;
         (*m).tranche(rang, q, from_raw_parts_mut(sortie, q[2] as usize * q[3] as usize * 4))
     })
 }
+
+/// # Safety
+/// `sortie` : 4 octets par point du morceau demandé.
+#[no_mangle]
+pub unsafe extern "C" fn nm3_lumiere(m: *mut Moteur, objet: u32, trop: u32, ou: *const [u32; 4], sortie: *mut u8) -> i32 {
+    garde(|| {
+        let q = *ou;
+        (*m).lumiere(objet, trop != 0, q, from_raw_parts_mut(sortie, q[2] as usize * q[3] as usize * 4))
+    })
+}

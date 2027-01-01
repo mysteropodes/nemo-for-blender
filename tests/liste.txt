@@ -619,6 +619,7 @@ f fusion_quitte lecture
 f apercu_moteur lourd
 f apercu_moteur formes
 f apercu_modele3d
+f apercu_eclaire
 f apercu_medias
 f apercu_faux 1/8
 f apercu_faux 2/8

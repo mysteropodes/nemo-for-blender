@@ -8,13 +8,13 @@ from .moteur_2d import Erreur
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm3_ouvre", P, (U, U)), ("nm3_ferme", None, (P,)), ("nm3_erreur", U, (P, U)), ("nm3_carte", U, (P, P, U)), ("nm3_maille", C.c_int32, (P, U, U, P, U, P)),
           ("nm3_image", C.c_int32, (P, U, U, U, P, U)), ("nm3_matiere", C.c_int32, (P, U, P, P)), ("nm3_oublie", C.c_int32, (P, U)), ("nm3_ciel", C.c_int32, (P, U, U, P, F, P)),
-          ("nm3_prepare", C.c_int32, (P, P, P, P, P, P, P, P, P)), ("nm3_tranche", C.c_int32, (P, C.c_int32, P, P)))
+          ("nm3_prepare", C.c_int32, (P, P, P, P, P, P, P, P, P)), ("nm3_tranche", C.c_int32, (P, C.c_int32, P, P)), ("nm3_lumiere", C.c_int32, (P, U, U, P, P)))
 POINT = np.dtype([("p", "<f4", 3), ("n", "<f4", 3), ("uv", "<f4", 2), ("qui", "<u2", 4), ("poids", "<u2", 4)])
 PLACE = np.dtype([("matrice", "<f4", (4, 4)), ("normale", "<f4", (3, 4)), ("os", "<u4", 3), ("opacite", "<f4")])
 LAMPE = np.dtype([(n, "<f4", 4) for n in ("place", "axe", "droite", "couleur", "cone", "ombre")])
 MATIERE = np.dtype([("couleur", "<f4", 4), ("emission", "<f4", 4), ("reste", "<f4", 4), ("images", "<u4"), ("devant", "<u4"), ("seuil", "<f4"), ("vide", "<u4"), ("prises", "<f4", (6, 8))])
 VUE = np.dtype([("projection", "<f4", (4, 4)), ("oeil", "<f4", 4), ("tour", "<f4", (3, 4)), ("sh", "<f4", (4, 4)), ("force", "<f4", 4)])
-PLEIN, OMBRE, EFFACE = 0, 2, 3                          # la sorte d'un objet : plein, seulement une ombre, à moitié effacé (un numéro par matière de chaque calque)
+PLEIN, RECOIT, OMBRE, EFFACE = range(4)                 # la sorte d'un objet : plein, pour lumiere() seulement, seulement une ombre, à moitié effacé (un numéro par matière de chaque calque)
 assert (POINT.itemsize, PLACE.itemsize, LAMPE.itemsize, MATIERE.itemsize, VUE.itemsize) == (48, 128, 96, 256, 208)
 
 
@@ -90,6 +90,12 @@ class Moteur:
         """Ce morceau de l'image, entre le plan de ce rang et le suivant. Rang -1 : derrière tous les plans"""
         ou, out = np.array((x, y, largeur, hauteur), np.uint32), np.empty((hauteur, largeur, 4), np.uint8)
         self._verifie(self._b.nm3_tranche(self._m, rang, ou.ctypes.data, out.ctypes.data))
+        return out
+
+    def lumiere(self, objet, trop, x, y, largeur, hauteur):
+        """Ce que l'objet de ce rang reçoit de lumière dans ce morceau de l'image. trop : plutôt ce qui dépasse sa pleine couleur, pour le mode « Densité couleur - »"""
+        ou, out = np.array((x, y, largeur, hauteur), np.uint32), np.empty((hauteur, largeur, 4), np.uint8)
+        self._verifie(self._b.nm3_lumiere(self._m, objet, trop, ou.ctypes.data, out.ctypes.data))
         return out
 
     def ferme(self):

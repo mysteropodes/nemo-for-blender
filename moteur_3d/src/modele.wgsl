@@ -200,7 +200,7 @@ struct Peint { @location(0) couleur: vec4f, @builtin(sample_mask) garde: u32 }
 /// Les points de ce morceau de l'image qui sont dans la tranche demandée : devant ce plan-là, et derrière tous les suivants
 fn dedans(p: vec3f) -> u32 {
     let n = i32(vue.force.z);
-    if (n == 0) { return 15u; }
+    if (n == 0 || passe.rang.y > 0) { return 15u; }
     let dx = dpdx(p); let dy = dpdy(p);
     var coins = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125), vec2f(-0.375, 0.125), vec2f(0.125, 0.375));
     var out = 0u;
@@ -225,9 +225,26 @@ fn troue(x: f32) -> u32 {
     if (m == 0u || (matiere.quoi.y > 0u && devant == (places[s.rang].os.z > 0u))) { discard; }
     return m;
 }
+/// Un seuil par point, bien mêlé à ses voisins : ce qui est transparent n'arrête qu'une part de la lumière, le carré de son opacité dans EEVEE (mesuré)
+fn grain(p: vec2u) -> f32 {
+    var t = array<f32, 16>(0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+    return (t[(p.y & 3u) * 4u + (p.x & 3u)] + 0.5) / 16.0;
+}
 @fragment fn ombre_trouee(s: Sort) {
     let x = opacite(s.uv); let seuil = bitcast<f32>(matiere.quoi.z);
-    if (x < select(0.5, seuil, seuil >= 0.0)) { discard; }
+    let a = select(x, step(seuil, x), seuil >= 0.0) * bitcast<f32>(places[s.rang].os.w);
+    if (a * a < grain(vec2u(s.position.xy))) { discard; }
+}
+
+fn ecran(c: vec3f) -> vec3f { return select(1.055 * pow(max(c, vec3f(0.0)), vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); }
+
+/// Par combien cette lumière multiplie, à l'écran, la couleur d'un calque. Au-delà de 1 : de quoi la diviser, comme le mode « Densité couleur - ».
+/// Le calque est d'un autre moteur, qui multiplie des couleurs d'écran ; sa couleur, rangée dans la matière, rend le compte juste
+fn gain(lumiere: vec3f) -> vec3f {
+    let c = max(matiere.prises[0].a.xyz, vec3f(0.001));
+    let g = ecran(c * lumiere) / ecran(c);
+    let vu = select(min(g, vec3f(1.0)), 1.0 - 1.0 / max(g, vec3f(1.0)), passe.rang.y == 2);
+    return select(pow((vu + 0.055) / 1.055, vec3f(2.4)), vu / 12.92, vu <= vec3f(0.04045));
 }
 
 @fragment fn teinte(s: Sort, @builtin(front_facing) vers_nous: bool) -> Peint {
@@ -282,6 +299,7 @@ fn troue(x: f32) -> u32 {
         let vu = reflet_rond(n, v, l, large, nv, r) / (3.1415927 * large * large);
         out += q.couleur.rgb * force * eclaire(q, s.p, normalize(s.n) * select(-1.0, 1.0, devant), d) * (nl * mat / 3.1415927 + q.couleur.w * brille * vu);
     }
+    if (passe.rang.y > 0) { out = gain(out); }
     let plein = select(x, 1.0, bitcast<f32>(matiere.quoi.z) >= 0.0) * bitcast<f32>(places[s.rang].os.w);
     return Peint(vec4f(out, 1.0) * plein, garde);
 }
