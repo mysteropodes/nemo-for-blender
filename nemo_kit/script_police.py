@@ -2,7 +2,7 @@
 Blender, lui, compte la hauteur entière du dessin des lettres, qui change d'une police à l'autre : 100 points d'Arial y font 128. Les textes déjà posés ne bougent pas, seul ce que lit ou écrit un script est converti."""
 import struct
 import bpy
-from . import sysfonts
+from . import police_entiere, sysfonts
 from .aplats import flat_color
 from .comp import PX
 from .script_reperes import note, paint
@@ -33,7 +33,7 @@ def _trouve(nom):
     q = None if f or not k else sysfonts.find(nom)
     if q and q[2]:
         try:
-            return bpy.data.fonts.load(q[0], check_existing=True)
+            return police_entiere.charge(q[0])
         except RuntimeError:
             return None
     return f

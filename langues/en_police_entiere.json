@@ -1,0 +1,9 @@
+{
+ "Réparer les lettres trouées": "Repair Letters With Holes",
+ "Refaire cette police, chaque lettre d'un seul tenant, et la donner à tous les textes du projet qui s'en servent": "Rebuild this font with every letter in one piece, and give it to every text of the project that uses it",
+ "Les lettres de cette police sont déjà d'un seul tenant": "The letters of this font are already in one piece",
+ "« {0} » : {1} calque{2}": "\"{0}\": {1} layer{2}",
+ "Lettres trouées": "Letters With Holes",
+ "Réparer": "Repair",
+ "Fix holes in letters, overlapping contours, police, font, trous dans les lettres, lettres coupées": "Fix holes in letters, overlapping contours, font, broken letters"
+}

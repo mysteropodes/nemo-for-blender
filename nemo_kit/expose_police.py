@@ -2,7 +2,7 @@
 import os
 import bpy
 from bpy.props import IntProperty, StringProperty
-from . import expose_habit as habit, sysfonts
+from . import expose_habit as habit, police_entiere, sysfonts
 from .comp_lu import comp_of
 from .expose_ops import UNDO, picked
 from .reperes import T
@@ -31,7 +31,7 @@ class AK_OT_expose_police(bpy.types.Operator):
         if e is None:
             return {"CANCELLED"}
         try:
-            f = bpy.data.fonts.load(self.filepath, check_existing=True)
+            f = police_entiere.charge(self.filepath)
         except RuntimeError as x:
             self.report({"WARNING"}, str(x).strip())
             return {"CANCELLED"}

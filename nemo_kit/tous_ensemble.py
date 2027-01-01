@@ -3,7 +3,7 @@ Chaque champ a son double, qui montre la valeur du calque actif et l'écrit part
 import time
 import bpy
 from bpy.props import EnumProperty, FloatProperty, StringProperty
-from . import anchor, bench, geste_champ, panes, peinture, shape_look, valeurs_choisies
+from . import anchor, bench, geste_champ, panes, peinture, police_entiere, shape_look, valeurs_choisies
 from .coins import angular, corner
 from .units import FIELDS, OPA
 
@@ -108,18 +108,20 @@ class AK_OT_text_font(bpy.types.Operator):
     def invoke(self, context, _event):
         if self.name:
             return self.execute(context)
+        self.filepath = self.filepath or context.preferences.filepaths.font_directory
         context.window_manager.fileselect_add(self)
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
         try:
-            f = bpy.data.fonts.get(self.name) if self.name else bpy.data.fonts.load(self.filepath, check_existing=True)
+            f = bpy.data.fonts.get(self.name) if self.name else police_entiere.charge(self.filepath)
         except RuntimeError as e:
             self.report({"WARNING"}, str(e).strip())
             return {"CANCELLED"}
         if f is None:
             return {"CANCELLED"}
-        for o in texts(context):
+        o = context.object
+        for o in texts(context) or ([o] if o is not None and o.type == "FONT" else []):
             o.data.font = f
         return {"FINISHED"}
 
