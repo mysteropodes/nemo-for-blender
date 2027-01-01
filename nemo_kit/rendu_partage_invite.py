@@ -16,6 +16,7 @@ from .rendu_partage_fils import COLIS
 PRETE = [None]                                          # le partage pour lequel on prête cet ordinateur
 ICI = []                                                # ce qu'on rend pour l'hôte : un travail au plus
 SIGNE, SUITES, RANGS = 20.0, 20000, 500                 # secondes entre deux signes de vie ; images au plus dans une demande ; fichiers au plus dans un travail
+ORDRES, RESTE = 20, 2 ** 30                             # demandes qui peuvent attendre ; octets à laisser libres sur le disque
 VOULU = re.compile(r"[0-9a-f]{12}")
 
 
@@ -34,6 +35,17 @@ def prete(s, oui):
     PRETE[0] = s if oui else None
     s.vite({"t": "prete", "oui": oui, "kit": updates.mine()})
     PS.redessine()
+
+
+def _tient(dossier, n):
+    """Ces octets tiennent-ils sur le disque, en laissant de quoi vivre ?"""
+    if shutil.disk_usage(dossier).free < n + RESTE:
+        raise OSError("plus assez de place sur le disque")
+
+
+def _dicible(e):
+    """Ce qu'on peut dire à l'hôte d'une erreur : jamais un chemin d'ici"""
+    return str(e)[:200] if isinstance(e, (Refuse, OSError)) and getattr(e, "errno", None) is None else "le projet n'a pas pu être préparé"
 
 
 def _passage(q):
@@ -58,8 +70,7 @@ class Chantier:
         self.manque = set(range(len(self.peintes)))
         P.demande(s, m["medias"])
         self.medias = [(q["id"], [n for n in s.medias.fiches[q["id"]]["noms"] if n not in set(map(str, q.get("sans", ())))]) for q in m["medias"] if q["id"] in s.medias.fiches]
-        if shutil.disk_usage(s.dossier).free < 4 * len(b) + 2 ** 30:
-            raise OSError("plus assez de place sur le disque")
+        _tient(s.dossier, len(b) + P.COMPO)             # serré, puis ouvert
         os.makedirs(self.d)
         note(os.path.join(self.d, "travail.json"), self.t)
         with open(os.path.join(self.d, COLIS), "wb") as f:
@@ -132,7 +143,7 @@ def _rendu(s, _n, m, b):
     try:
         ICI.append(Chantier(s, m, b))
     except (OSError, ValueError, KeyError, TypeError) as e:
-        s.vite({"t": "rendu_etat", "r": r, "quoi": "rate", "pourquoi": str(e)[:200]})
+        s.vite({"t": "rendu_etat", "r": r, "quoi": "rate", "pourquoi": _dicible(e)})
         raise
     veille()
     return PS.redessine()
@@ -141,9 +152,14 @@ def _rendu(s, _n, m, b):
 def _peinte(_s, _n, m, b):
     c = next((c for c in ICI if c.r == m["r"]), None)
     if c is not None and m["k"] in c.manque and b:
-        with open(c.peintes[m["k"]][1], "wb") as f:
-            f.write(b)
+        try:
+            _tient(c.d, len(b))
+            with open(c.peintes[m["k"]][1], "wb") as f:
+                f.write(b)
+        except OSError as e:
+            return c.ferme("rate", _dicible(e))
         c.manque.discard(m["k"])
+    return None
 
 
 def _suite(_s, _n, m, _b):
@@ -152,7 +168,10 @@ def _suite(_s, _n, m, _b):
     if c is not None:
         if not (0 <= i < len(c.t["liste"]) and c.t["liste"][i] and 0 <= a - de < SUITES and abs(de) < 2 ** 20):
             raise ValueError("demande refusée")
+        if c.a.k - c.a.e.get("fait", 0) >= ORDRES:
+            return c.ferme("rate", "trop de demandes à la fois")
         c.a.demande(quoi="images", i=i, de=de, a=a)
+    return None
 
 
 def _fin(_s, _n, m, _b):
@@ -166,7 +185,7 @@ def _tic():
             c.pas()
         except (Refuse, OSError) as e:
             print("Nemo Kit, rendu pour un autre :", e)
-            c.ferme("rate", str(e))
+            c.ferme("rate", _dicible(e))
     if PRETE[0] is not None and PRETE[0] is not PS.ouverte():       # l'accord ne valait que pour ce partage
         PRETE[0] = None
     PS.redessine()

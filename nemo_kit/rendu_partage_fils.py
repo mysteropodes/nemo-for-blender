@@ -14,7 +14,7 @@ from .rendu_partage_plan import trous
 
 COLIS, SORTIE, IMAGES = "projet.colis", "sortie", "images"       # le projet reçu, serré ; ce que ce Blender a rendu ; toutes les images d'un film, d'où qu'elles viennent
 FAITE = re.compile(r"(ok|pris)_(\d+)_(-?\d+)\.\w+")               # une image entière, pas encore prise par l'autre Blender, ou déjà
-NOM = "NEMO_KIT_IMAGES"
+NOM, AVANCE = "NEMO_KIT_IMAGES", 30                     # images rendues pour un autre qui peuvent attendre leur départ
 _film = []                                              # (dossier des images, leurs nombres) pendant qu'un film se fait
 
 
@@ -42,6 +42,7 @@ def _ouvre(d, t):
         medias.pose(L)
         refuses.append(partage_sur.nettoie(L, medias))
         medias.polices()
+        medias.polices_d_ici()
     with partage_sur.muet(True) as reprend:
         partage_sur.ouvre(p, desarme)
     if refuses[0]:
@@ -131,6 +132,9 @@ class Ouvrier:
         d, n = os.path.join(self.d, SORTIE), numero(scene.frame_current)
         os.replace(os.path.join(d, f"i{self.i}_{n}{self.fin}"), os.path.join(d, f"ok_{self.i}_{n}{self.fin}"))
         self.veille()
+        while self.t.get("recu") and sum(f.startswith("ok_") for f in os.listdir(d)) > AVANCE:       # l'hôte ne les prend plus : on n'en remplit pas le disque
+            time.sleep(.2)
+            self.veille()
 
     def essai(self, oui):
         self.e["moteur_2d"] = oui
@@ -169,7 +173,8 @@ def fait(d):
             _ouvre(d, t)
         remet(d, t["racine"])
     except (partage_sur.Refuse, OSError, RuntimeError) as x:
-        w.e["rate"] = str(x)[:300]
+        w.e["rate"] = str(x)[:300] if isinstance(x, partage_sur.Refuse) or not t.get("recu") else "le projet n'a pas pu s'ouvrir"       # le reste dirait un chemin de cette machine
+        print("Nemo Kit, rendu :", x, flush=True)
         w.ecrit()
         raise
     bpy.app.handlers.render_write.append(w.image)

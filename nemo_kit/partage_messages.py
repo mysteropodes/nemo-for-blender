@@ -4,8 +4,8 @@ import os
 import re
 import time
 import bpy
-from . import partage_avis, partage_bac, partage_bac_sur, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
-from .partage_medias import en_voyage
+from . import partage_adresses, partage_avis, partage_bac, partage_bac_sur, partage_bilan, partage_colis as colis, partage_empreinte as E, partage_entree, partage_etat, partage_fil, partage_sur, remarques, remarques_compo
+from .partage_medias import tout_en_voyage
 from .reperes import T, backstage, gesture, in_comp
 
 PROTOCOLE = 2                                           # 2 : le bac à sable du mode Edit voyage aussi
@@ -99,8 +99,9 @@ def _accueil(s, n, m, droit):
         return
     L, chemins = s.medias.liste()
     p = os.path.join(s.dossier, f"projet_{n}.blend")
-    with en_voyage(chemins):
+    with tout_en_voyage(chemins):
         bpy.ops.wm.save_as_mainfile(filepath=p, copy=True, compress=False, relative_remap=False, check_existing=False)
+    partage_adresses.efface(p, s.dossier)
 
     def serre():                                        # le plus long se fait à côté : Blender garde la main
         try:

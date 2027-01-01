@@ -6,13 +6,28 @@ import re
 import shutil
 import bpy
 from . import partage_sur, projet_lu as P, sound
-from .projet_liens import elsewhere as en_voyage, sequence
+from .projet_liens import elsewhere, elsewhere as en_voyage, sequence
 from .partage_fil import FICHIER
 from .pixels import relit
 
 DOSSIER = "Médias"
 VOYAGE = re.compile(r"[/\\]" + DOSSIER + r"[/\\]([0-9a-f]{16})[/\\]([^/\\]+)$")
 IMAGES = 20000                                          # fichiers au plus pour une séquence
+
+
+class tout_en_voyage(elsewhere):                            # les chemins de voyage, le temps d'enregistrer ; et rien de cette machine ailleurs : ni la sortie des rendus, ni l'origine des textes
+    def __enter__(self):
+        super().__enter__()
+        L = [(x, k, getattr(x, k)) for x, k, _v in self.was if isinstance(x, bpy.types.Sound) and k == "filepath"]
+        L += [(s.render, "filepath", "") for s in bpy.data.scenes if s.library is None] + [(t, "filepath", "") for t in bpy.data.texts if t.library is None]
+        for i in bpy.data.images:
+            if i.library is None and i.filepath_raw:    # rangée dans le projet, son ancien chemin n'est qu'un souvenir : il ne part pas
+                L.append((i, "filepath_raw", "//" + re.split(r"[/\\]", i.filepath_raw)[-1] if i.packed_file and not VOYAGE.search(i.filepath_raw) else i.filepath_raw))
+        for x, k, v in L:
+            if getattr(x, k):
+                self.was.append((x, k, getattr(x, k)))
+                setattr(x, k, " " * 1023)               # Blender enregistre la case entière : sans cela, la fin de l'ancien chemin y reste
+                setattr(x, k, v)
 
 
 class Lecture:
@@ -156,6 +171,13 @@ class Medias:
             if p:
                 q = bpy.data.fonts.load(p, check_existing=True)
                 x.user_remap(q)
+                bpy.data.fonts.remove(x)
+
+    def polices_d_ici(self):
+        """Une police annoncée mais jamais venue ne se lit pas ailleurs sur cette machine : Blender met la sienne, comme chez celui à qui elle manque"""
+        for x in list(bpy.data.fonts):
+            if x.filepath in self.lointains and not x.packed_file:
+                x.user_remap(bpy.data.fonts.load("<builtin>", check_existing=True))
                 bpy.data.fonts.remove(x)
 
     def arrive(self, i):

@@ -6,8 +6,8 @@ import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 import bpy
-from . import export, export_images, partage_messages as P, partage_session as PS, renders, rendu_fond as fond, rendu_partage_images as I, rendu_partage_pret, updates
-from .partage_medias import Lecture, en_voyage
+from . import export, export_images, partage_adresses, partage_messages as P, partage_session as PS, renders, rendu_fond as fond, rendu_partage_images as I, rendu_partage_pret, updates
+from .partage_medias import Lecture, tout_en_voyage
 from .rendu_fond_fils import LISTE, lit
 from .rendu_partage_atelier import Atelier
 from .rendu_partage_fils import COLIS, IMAGES
@@ -15,6 +15,7 @@ from .rendu_partage_plan import Plan
 
 MOI = 0                                                 # cette machine, parmi celles qui rendent : le numéro de l'hôte dans un partage
 MUET = 180.0                                            # secondes sans nouvelles d'une machine avant de confier ses images à une autre ; elle en donne toutes les vingt secondes
+LENT, FOIS = 600.0, 10                                  # elle est là mais ne rend rien : secondes au moins, et fois le temps d'une image chez la plus lente, avant d'en faire autant
 POIDS = 2 ** 29                                         # octets au plus pour une image reçue
 DIT = {"seul": "", "bilan": ""}                         # pourquoi le dernier rendu est resté ici ; qui a rendu combien d'images
 
@@ -59,8 +60,9 @@ def commence(d, t):
     if DIT["seul"]:
         return None
     p = os.path.join(d, "voyage.blend")
-    with en_voyage(chemins):
+    with tout_en_voyage(chemins):
         fond.copie(p, compress=False, relative_remap=False)
+    partage_adresses.efface(p, s.dossier)
     for q in t["liste"]:
         c = _Choix(q["choix"])
         k = bpy.data.scenes[q["scene"]]
@@ -209,12 +211,19 @@ class Commun(fond.Lot):
         for n in [n for n, g in self.gens.items() if n not in P_ and g["etat"] in {"envoi", "pret"}]:
             self._renvoie(n, "parti")
         for n, g in self.gens.items():
-            if g["etat"] == "pret" and time.monotonic() - g["vu"] > MUET:
+            if g["etat"] == "pret" and (time.monotonic() - g["vu"] > MUET or self._cale(n, g)):
                 self._renvoie(n, "muet")
         if self.serre.done() and not self.serre.exception():
             for n in P_:
                 if n not in self.gens and self.plan.reste():
                     self._envoie(s, n, P_[n])
+
+    def _cale(self, n, g):
+        """Elle donne des nouvelles, mais plus d'images. On ne le dit qu'en sachant combien de temps une image demande"""
+        T = self.plan.temps.values()
+        if not T or not self.plan.attend(n) or "rend" not in g:
+            g["rend"] = time.monotonic()
+        return time.monotonic() - g["rend"] > max(LENT, FOIS * max(T, default=0))
 
     def _envoie(self, s, n, nom):
         """Le projet, tel qu'il était au lancement, chez quelqu'un qui prête son ordinateur"""
@@ -254,7 +263,7 @@ class Commun(fond.Lot):
         i, f, g = int(m["i"]), int(m["n"]), self.gens.get(n)
         if g is None or g["etat"] != "pret" or i != self.e["rang"] or not self.plan.attendue(n, f) or f in self.examen:
             return
-        g["vu"] = time.monotonic()
+        g["vu"] = g["rend"] = time.monotonic()
         if not b or len(b) > POIDS:
             return self._renvoie(n, "rate")
         q, ou = self.ici()[1], self.ou(f)

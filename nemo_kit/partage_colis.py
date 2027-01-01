@@ -4,7 +4,7 @@ import json
 import os
 import zlib
 import bpy
-from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, expose_habit, folders, garde_dessous, matieres_copie, partage_bac_sur, partage_empreinte as E, partage_sur, precomp
+from . import comp_copie, comp_empreinte, comp_layer, decor, decor_marques, dossier, dossiers_lus, expose_habit, folders, garde_dessous, matieres_copie, partage_adresses, partage_bac_sur, partage_empreinte as E, partage_sur, precomp
 from .comp import drop_scene, get_background, set_background
 from .comp_cadre import ensure_frame
 from .comp_lien import links, mine, scan
@@ -41,6 +41,7 @@ def emballe(blocs, chemin, gros):
     try:
         if os.path.getsize(chemin) > gros:
             raise partage_sur.TropGros("calques trop gros")
+        partage_adresses.efface(chemin, os.path.dirname(chemin))
         return serre(chemin)
     finally:
         os.remove(chemin)

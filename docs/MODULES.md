@@ -1,6 +1,6 @@
 # Every file
 
-The 1053 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1054 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -519,6 +519,7 @@ The comp, its layers, the effects, the render.
 | `parents_matrices.py` | Multi Parent : les matrices des parents, à n'importe quelle image |
 | `parents_passages.py` | Multi Parent : passer d'un parent à l'autre sans saut, recevoir les copies et les réglages venus d'ailleurs |
 | `parents_pose.py` | Multi Parent : bâtir les contraintes et les nuls qui font suivre les parents, et les enlever |
+| `partage_adresses.py` | Travailler à plusieurs : le fichier qui part ne dit pas où le projet est rangé sur cette machine |
 | `partage_avis.py` | Travailler à plusieurs : les commentaires entre les machines |
 | `partage_bac.py` | Travailler à plusieurs dans le bac à sable du mode Edit : chaque montage, carte, note, zone et flèche voyage à part, avec ce qu'il montre |
 | `partage_bac_sur.py` | Travailler à plusieurs dans le bac à sable d'Edit : vérifier ce qui arrive |

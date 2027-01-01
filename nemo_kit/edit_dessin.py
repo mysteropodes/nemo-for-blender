@@ -28,7 +28,7 @@ def _grille(q):
 
 
 def _zones(q, p, g):
-    s = M.E["survol"]
+    s, noms = M.E["survol"], M.vue.zones(p)
     for z in p.d["zones"]:
         r, on = M.vue.ecran(p.rect(z)), (z["id"],) in M.sel
         if r[0] > q.W or r[1] - 30 > q.H or r[0] + r[2] < 0 or r[1] + r[3] < 0:
@@ -41,7 +41,7 @@ def _zones(q, p, g):
             q.rect(r, "FFFFFF", .03, 4)
             q.tiret(r, c, 2 if vif else 1.4)
         plus = "Compo, " + seconde(p.film(z)[1]) if z["compo"] else "Rangement"
-        nom = M.vue.zone(p, z)
+        nom = noms[z["id"]]
         dm.onglet(q, z["n"], nom, "2F4FB5" if z["compo"] else "34323A", on, plus)
         if z["compo"]:
             dm.ouvrir(q, nom, s == ("agr", z["id"]))

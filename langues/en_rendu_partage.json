@@ -43,5 +43,10 @@
 "Aucun ordinateur prêté": "No computer lent",
 "Rendu ici seulement :": "Rendered here only:",
 "Rendre à plusieurs": "Shared Render",
-"Partage les images de ce rendu entre cet ordinateur et ceux qu'on te prête. Utile pour un rendu long : il faut d'abord leur envoyer le projet": "Splits the frames of this render between this computer and those lent to you. Useful for a long render: the project has to be sent to them first"
+"Partage les images de ce rendu entre cet ordinateur et ceux qu'on te prête. Utile pour un rendu long : il faut d'abord leur envoyer le projet": "Splits the frames of this render between this computer and those lent to you. Useful for a long render: the project has to be sent to them first",
+"trop de zones": "too many zones",
+"un montage ne montre qu'une compo": "an edit only shows a comp",
+"le projet n'a pas pu s'ouvrir": "the project could not be opened",
+"le projet n'a pas pu être préparé": "the project could not be prepared",
+"trop de demandes à la fois": "too many requests at once"
 }

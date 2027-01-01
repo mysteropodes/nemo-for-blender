@@ -46,6 +46,13 @@ class Vue:
         vus[z["id"]] = r[0], y, r[2], r[3] + r[1] - y
         return vus[z["id"]]
 
+    def zones(self, p):
+        """{numéro: sa place}. Celles de dedans d'abord : chacune ne se mesure qu'une fois"""
+        vus = {}
+        for z in sorted(p.d["zones"], key=lambda z: z["w"] * z["h"]):
+            self.zone(p, z, vus)
+        return vus
+
     def plan(self, x, y):
         return x / self.k + self.x, y / self.k + self.y
 

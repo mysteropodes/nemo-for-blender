@@ -4,7 +4,7 @@ Un message n'apporte que des places et des mots, vérifiés un par un ; l'image 
 import os
 import bpy
 from . import edit_plan as plan, edit_range as er, partage_colis as colis, partage_empreinte as E, projet_lu
-from .partage_bac_sur import MAXI, SORTES, SOURCES, compte
+from .partage_bac_sur import MAXI, SORTES, SOURCES, ZONES, compte
 
 TOTAL = 20000                                           # éléments du plan, au-delà desquels rien de neuf n'est pris
 
@@ -160,6 +160,8 @@ def recoit(s, n, m):
     B, de = s.bac, n if s.hote else m["de"]
     if s.hote and len(B.vu) + len(B.dus) + sum(o["id"] not in B.vu and o["id"] not in B.dus for o, _b in m["o"]) > TOTAL:
         raise ValueError("bac à sable trop grand")
+    if s.hote and len({i for i in [*B.vu, *B.dus, *(o["id"] for o, _b in m["o"])] if i[0] == "z"}) > max(ZONES, sum(i[0] == "z" for i in B.vu)):
+        raise ValueError("trop de zones")
     if not s.hote and m.get("a") and m["a"][0] == s.moi:
         B.attend = {i: k for i, k in B.attend.items() if k > m["a"][1]}
     faits, d = [], er.lis()

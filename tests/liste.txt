@@ -851,6 +851,7 @@ l t_partage_droits
 l t_partage_decor
 l t_partage_solide
 l t_partage_sur
+l t_partage_bornes
 l t_partage_annuler
 l t_partage_trois
 l t_partage_bac

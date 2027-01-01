@@ -5,6 +5,7 @@ from . import edit_plan as plan, remarques
 
 NUMERO, COMPO, FICHE = re.compile(r"[zelkn][0-9]{1,8}(_[0-9]{1,6})?"), re.compile(r"[0-9a-f]{12}"), re.compile(r"[0-9a-f]{16}")
 MAXI, LOIN = 3000, 1e7                                  # éléments par message ; points du plan
+ZONES = 400                                             # zones, au plus, dans un bac à sable commun
 SORTES = {"I": "images", "S": "sounds"}
 SOURCES = {"FILE", "MOVIE", "SEQUENCE"}
 TEXTE = "ak_plan"                                       # voir edit_range.py
@@ -63,6 +64,8 @@ def propre(m):
     """Le message dans la forme attendue ; lève une erreur sinon"""
     if len(m["o"]) + len(m["x"]) > MAXI:
         raise ValueError("trop d'éléments")
+    if any(o["id"][0] == "e" and b is not None and b[0] != "c" for o, b in m["o"]):
+        raise ValueError("un montage ne montre qu'une compo")
     out = {"t": "bac", "de": int(m.get("de", 0)), "o": [[element(o), _but(b)] for o, b in m["o"]], "x": [_id(i) for i in m["x"]], "k": int(m.get("k", 0))}
     if m.get("a"):
         out["a"] = [int(v) for v in m["a"][:2]]
@@ -89,7 +92,7 @@ def plan_sur(texte):
                     q = element(o)
                 except (KeyError, TypeError, ValueError):
                     continue
-                if plan.GENRES[q["id"][0]] == L and q["id"] not in vus:
+                if plan.GENRES[q["id"][0]] == L and q["id"] not in vus and (L != "zones" or len(d[L]) < ZONES):
                     vus.add(q["id"])
                     d[L].append(q)
         d["n"] = max([0, *(compte(o["id"]) for L in plan.GENRES.values() for o in d[L])])

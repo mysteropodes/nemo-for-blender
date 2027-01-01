@@ -61,8 +61,9 @@ def sous(p, x, y):
     for l in d["liens"]:
         if courbe(p, l).pres(x, y, 8):
             return "lien", l["id"]
+    noms = v.zones(p)
     for z in sorted(d["zones"], key=lambda z: z["w"] * z["h"]):
-        r, nom = v.ecran(p.rect(z)), v.zone(p, z)
+        r, nom = v.ecran(p.rect(z)), noms[z["id"]]
         if z["compo"] and r[2] >= 90 and dedans(boite_ouvrir(nom), x, y, 2):
             return "agr", z["id"]
         if abs(x - r[0] - r[2]) < 12 and abs(y - r[1] - r[3]) < 12:

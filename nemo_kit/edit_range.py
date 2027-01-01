@@ -95,7 +95,8 @@ def propre():
     d, bouge = lis(), False
     for L in ("edits", "cartes"):
         for o in list(d[L]):
-            if cible(o["id"]) is None:
+            x = cible(o["id"])
+            if x is None or L == "edits" and not isinstance(x, bpy.types.Scene):
                 plan.Plan(d, {}, {}, {}).retire(o["id"])
                 bouge = True
     return bouge
