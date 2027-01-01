@@ -1,7 +1,7 @@
 """Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc"""
 import bpy
 from mathutils import Matrix
-from . import dossier, folders, masques, mattes, precomp
+from . import dossier, folders, hors_saisie, masques, mattes, precomp
 from .layers import set_3d
 from .reperes import T, in_comp
 
@@ -25,6 +25,7 @@ def decoupe(op, context, k, forme):
     return True
 
 
+@hors_saisie.finit()
 class AK_OT_group_3d(bpy.types.Operator):
     "Réunit les calques choisis en un groupe 3D : il tourne en X, Y et Z et s'éloigne d'un bloc. Il reçoit aussi masques, effets, parents et opacité"
     bl_idname = "nemo_kit.group_3d"
@@ -33,7 +34,7 @@ class AK_OT_group_3d(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT" and in_comp(context.scene) and any(o.select_get() for o in T().layers(context))
+        return bool(T()) and hors_saisie.libre(context) and in_comp(context.scene) and any(o.select_get() for o in T().layers(context))
 
     def execute(self, context):
         s = context.scene

@@ -1,7 +1,7 @@
 """Les dossiers de la timeline : commandes, menus, et le glisser des lignes"""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import attache, decor_marques, dossier, marques_calque, nommer, tl_appui, tl_defile
+from . import attache, decor_marques, dossier, hors_saisie, marques_calque, nommer, tl_appui, tl_defile
 from .dossiers_lus import branch, chosen, inner, parents, picked, tree
 from .folders import focus, locks, new, put, settle
 from .reperes import T, in_comp, is_3d
@@ -93,6 +93,7 @@ def split(self, context):
 
 
 # ---------------------------------------------------------------- commandes
+@hors_saisie.finit()
 class AK_OT_folder(bpy.types.Operator):
     "Ranger les calques dans des dossiers"
     bl_idname = "nemo_kit.folder"
@@ -110,7 +111,7 @@ class AK_OT_folder(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT"
+        return bool(T()) and hors_saisie.libre(context)
 
     def execute(self, context):
         t, scene = T(), context.scene

@@ -1,7 +1,7 @@
 """Documents d'Illustrator, de Photoshop et SVG : en métrage (une image) ou en composition (tous leurs calques), comme à l'importation dans After."""
 import os
 import bpy
-from . import legeres
+from . import hors_saisie, legeres
 from .formats import LAYERED, OLD
 from .pixels import relit
 from .shapes2d import tidy
@@ -147,6 +147,7 @@ def forget(o):
             del o[k]
 
 
+@hors_saisie.finit()
 class AK_OT_reload(bpy.types.Operator):
     "Relire les fichiers des calques sélectionnés : images, vidéos et documents modifiés entre-temps"
     bl_idname = "nemo_kit.reload"
@@ -155,7 +156,7 @@ class AK_OT_reload(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and bool(context.selected_objects)
+        return hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         n, kept = 0, 0

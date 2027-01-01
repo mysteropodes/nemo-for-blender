@@ -1,7 +1,7 @@
 """La zone de travail, comme dans After : raccourcir la composition à cette zone, la prélever (elle laisse un trou) ou l'extraire (le trou se referme)."""
 import bpy
 from bpy.props import EnumProperty
-from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, physique_notes, precomp, remap, sound, temps_lecture, tempo
+from . import decor_marques, dossier, dossiers_lus, expr_commandes, expr_notes, folders, folders_ops, hors_saisie, physique_notes, precomp, remap, sound, temps_lecture, tempo
 from .reperes import T, in_comp
 
 
@@ -150,6 +150,7 @@ DO = [("TRIM", "Raccourcir la composition à la zone de travail", "La compositio
       ("EXTRACT", "Extraire la zone de travail", "Enlève la zone de travail des calques choisis, ou de tous ; la suite avance pour refermer le trou")]
 
 
+@hors_saisie.finit()
 class AK_OT_work(bpy.types.Operator):
     "Zone de travail"
     bl_idname = "nemo_kit.work"
@@ -163,7 +164,7 @@ class AK_OT_work(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT"
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context)
 
     def execute(self, context):
         s = context.scene

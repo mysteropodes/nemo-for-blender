@@ -1,7 +1,7 @@
 """Retourner un calque à l'horizontale ou à la verticale, autour de son point d'ancrage. Toutes les clés d'échelle suivent : le mouvement reste le même, en miroir"""
 import bpy
 from bpy.props import EnumProperty
-from . import expr_notes, liens_lus
+from . import expr_notes, hors_saisie, liens_lus
 from .reperes import T
 from .tl_ops_base import free
 
@@ -27,6 +27,7 @@ def retourne(o, i):
     return True
 
 
+@hors_saisie.finit()
 class AK_OT_layer_flip(bpy.types.Operator):
     "Retourner les calques choisis en miroir, autour de leur point d'ancrage"
     bl_idname, bl_label, bl_options = "nemo_kit.layer_flip", "Retourner le calque", {"REGISTER", "UNDO"}
@@ -34,7 +35,7 @@ class AK_OT_layer_flip(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and bool(context.selected_objects)
+        return hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         L = [o for o in free(context, T().picked_layers(context)) if o.type not in {"CAMERA", "LIGHT", "SPEAKER"}]

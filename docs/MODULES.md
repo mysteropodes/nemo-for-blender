@@ -1,6 +1,6 @@
 # Every file
 
-The 1046 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1047 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -407,6 +407,7 @@ The comp, its layers, the effects, the render.
 | `gestes_cles.py` | Déplacer des images clés sans les perdre : les poser, les trier à la fin du geste, régler leur influence, ajouter ou retirer du temps |
 | `gfx.py` | Dessin 2D lissé (rectangles arrondis, traits, triangles) en un seul envoi à la carte graphique |
 | `groupes_3d.py` | Les groupes 3D : un dossier qui tourne et s'éloigne d'un bloc, avec tout ce qu'il contient, et qu'un masque découpe d'un bloc |
+| `hors_saisie.py` | Les commandes de calque qu'on peut lancer pendant l'écriture d'un texte, les points d'une forme ou le dessin : elles terminent d'abord ce travail, puis agissent sur le calque |
 | `import_ai.py` | Lire un fichier Illustrator (.ai enregistré avec son PDF) ou la première page d'un PDF : calques, groupes, tracés, dégradés, découpes, textes et images |
 | `import_figma.py` | Un cadre de Figma → un document de calques (shapes2d.py) |
 | `import_fla.py` | Importer un .fla : chaque scène devient une compo, chaque symbole utilisé aussi, posé partout où il servait, avec sa position, son échelle et son heure |

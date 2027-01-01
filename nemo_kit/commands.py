@@ -2,7 +2,7 @@
 import json
 import bpy
 from bpy.props import BoolProperty, FloatProperty, StringProperty
-from . import tete_butee, curves, fx_pile, matieres_copie, parents_passages, temps_video, video_branche
+from . import tete_butee, curves, fx_pile, hors_saisie, matieres_copie, parents_passages, temps_video, video_branche
 from .fx import rebuild
 from .reperes import T, comp_view, in_comp, in_timeline, voisine
 
@@ -116,6 +116,7 @@ class AK_OT_nudge(bpy.types.Operator):
         return {"FINISHED"}
 
 
+@hors_saisie.finit()
 class AK_OT_duplicate(bpy.types.Operator):
     "Dupliquer le calque juste au-dessus, avec ses clés et ses propres couleurs. Si un effet ou un masque est choisi : lui seul"
     bl_idname = "nemo_kit.duplicate"
@@ -125,7 +126,7 @@ class AK_OT_duplicate(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT" and bool(context.selected_objects)
+        return bool(T()) and hors_saisie.libre(context) and bool(context.selected_objects)
 
     def execute(self, context):
         from . import caches, dossiers_lus, fx_double, masque_vif, precomp

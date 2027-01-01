@@ -1,7 +1,7 @@
 """Copier le style d'un texte et le donner à d'autres : police, taille, espacements, couleur, contour. Les mots, l'alignement et l'animation de chacun restent"""
 import bpy
 from bpy.props import EnumProperty
-from . import axes, fx, lettres, teintes
+from . import axes, fx, hors_saisie, lettres, teintes
 from .police_variable import Refus
 from .reperes import T, in_comp
 
@@ -63,6 +63,7 @@ def donne(context, o, S):
     return f is not None
 
 
+@hors_saisie.finit()
 class AK_OT_texte_style(bpy.types.Operator):
     "Copier le style d'un texte, ou le donner aux textes choisis : police, taille, espacements, couleur et contour. Leurs mots et leur animation restent"
     bl_idname = "nemo_kit.texte_style"
@@ -72,7 +73,7 @@ class AK_OT_texte_style(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and context.mode == "OBJECT" and in_comp(context.scene) and any(o.type == "FONT" for o in context.selected_objects)
+        return bool(T()) and hors_saisie.libre(context) and in_comp(context.scene) and any(o.type == "FONT" for o in context.selected_objects)
 
     def execute(self, context):
         L = [o for o in context.selected_objects if o.type == "FONT" and o.library is None and not o.hide_select]

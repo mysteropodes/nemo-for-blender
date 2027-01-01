@@ -3,7 +3,7 @@ import os
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 from mathutils import Matrix, Vector
-from . import build2d, convert, documents, dossier, vecto
+from . import build2d, convert, documents, dossier, hors_saisie, vecto
 from .fx_noeuds import image_node
 from .reperes import T, in_comp
 from .comp import PX
@@ -29,6 +29,7 @@ def over(k, o, w):
     k.location.z = z
 
 
+@hors_saisie.finit()
 class AK_OT_vectorize(bpy.types.Operator):
     "Transformer une image en calques de forme, un par couleur : l'image du calque choisi, sinon un fichier. Pour un logo, un dessin scanné, une illustration en aplats"
     bl_idname = "nemo_kit.vectorize"
@@ -46,7 +47,7 @@ class AK_OT_vectorize(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return in_comp(context.scene) and context.mode == "OBJECT"
+        return in_comp(context.scene) and hors_saisie.libre(context)
 
     def invoke(self, context, event):
         if not self.filepath and still(context.object) and context.object.select_get():

@@ -1,7 +1,7 @@
 """Les gestes d'une compo posée dans une autre : l'ouvrir, revenir, la convertir en dossier et l'inverse. Le reste est dans comp_layer.py ; la tirer du panneau Projet, dans projet_ligne.py."""
 import bpy
 from bpy.props import BoolProperty, EnumProperty, StringProperty
-from . import comp_layer as cl, comp_lien, comp_lu, decor_marques, dossier, dossiers_lus, filmed, folders, precomp_choix, reperes
+from . import comp_layer as cl, comp_lien, comp_lu, decor_marques, dossier, dossiers_lus, filmed, folders, hors_saisie, precomp_choix, reperes
 from .reperes import T, in_comp
 
 UNDO = {"REGISTER", "UNDO"}
@@ -26,6 +26,7 @@ def use(context):
     return k if comp_lu.comp_of(k) else None
 
 
+@hors_saisie.finit()
 class AK_OT_comp(bpy.types.Operator):
     "Compo dans une compo"
     bl_idname = "nemo_kit.comp"
@@ -50,7 +51,7 @@ class AK_OT_comp(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(T()) and in_comp(context.scene) and context.mode == "OBJECT"
+        return bool(T()) and in_comp(context.scene) and hors_saisie.libre(context)
 
     def invoke(self, context, event):
         if self.do == "NEW" and not self.name:
