@@ -12,7 +12,7 @@ Montrer les modèles importés (.glb, .gltf, .fbx, .obj) dans l'aperçu sans att
 - La bibliothèque se fabrique par `.github/workflows/systemes.yml` pour Linux et Windows ; celle du Mac sur un Mac, et se garde dans `nemo_kit/moteurs/`. Après un changement de `Cargo.lock` : `python3 licences.py`.
 
 ```sh
-cargo build --release
+RUSTFLAGS="--remap-path-prefix=$HOME=~ -C link-arg=-Wl,-install_name,@rpath/libnemo_3d.dylib" cargo build --release --locked      # Mac : aucun chemin de ton ordinateur dans le fichier (ailleurs, garder seulement --remap-path-prefix)
 cp target/release/libnemo_3d.dylib ../nemo_kit/moteurs/nemo_3d_macos_arm64.dylib      # ou libnemo_3d.so → nemo_3d_linux_x64.so, nemo_3d.dll → nemo_3d_windows_x64.dll
 blender --python mesure.py -- <dossier d'images>      # le kit installé : le temps d'une image par Blender, puis par le moteur, et l'écart
 ```
