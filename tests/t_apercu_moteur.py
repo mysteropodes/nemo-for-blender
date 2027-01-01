@@ -62,4 +62,4 @@ def refuse():
     m = s.pop(finesse.MARQUE); ok("un projet plus ancien reste à Blender", AM.nom(s) == ""); s[finesse.MARQUE] = m
 def vieille(): AG.vide(); calme()
 fin = [rien] * 2
-lance([monte, *fin, quand(posee, 25, 200), neuf, quand(ouvert, 1, 40), pose, compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), coupe, *fin, rallume, demie, *fin, tombe, refuse, *fin, quitte], .15)
+lance([monte, *fin, quand(posee, 25, 200), neuf, quand(ouvert, 1, 40), pose, compte, calme, remplit, *(comparaison(F[1], "moteur " + PART) if PART == "simple" else []), paire, coupe, *fin, rallume, demie, *fin, tombe, refuse, *fin, quitte], .15)
