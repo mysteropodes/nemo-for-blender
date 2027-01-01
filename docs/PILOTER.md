@@ -347,6 +347,6 @@ The same day, on Linux, for the same version: set the strength and the zone of a
 
 On December 31, 2026, on Linux, for the same version: `nemo.montage` and `nemo.film` with an image, a trimmed video and a sound, without a window.
 
-On January 1, 2027, on Linux, for the version after: pausing the view and showing what goes past the frame, with a window.
+On January 1, 2027, on Linux, for the same version: pausing the view and showing what goes past the frame, with a window.
 
 Not yet: Windows, a real conversation with Claude Desktop or Claude Code (on the Mac, Claude Code connected to the server and went no further), export to H.265 and WebM.

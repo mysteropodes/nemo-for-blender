@@ -347,6 +347,6 @@ Le même jour, sous Linux, pour la même version : doser un effet et le limiter 
 
 Le 31 décembre 2026, sous Linux, pour la même version : `nemo.montage` et `nemo.film` avec une image, une vidéo rognée et un son, sans fenêtre.
 
-Le 1er janvier 2027, sous Linux, pour la version d'après : suspendre la vue et montrer ce qui dépasse du cadre, avec une fenêtre.
+Le 1er janvier 2027, sous Linux, pour la même version : suspendre la vue et montrer ce qui dépasse du cadre, avec une fenêtre.
 
 Pas encore : Windows, une vraie conversation avec Claude Desktop ou Claude Code (sur le Mac, Claude Code s'est relié au serveur, sans aller plus loin), les exports H.265 et WebM.

@@ -1,14 +1,5 @@
 # Changelog
 
-## [Next] - in progress
-
-**New**
-- **Caps Lock pauses the view**: while the key is on, the comp keeps its current picture and nothing is computed again. Move, adjust and scrub on a heavy comp without waiting; the handles and the timeline stay live. A red line and a message say that the view is paused. The same command is in the *View* menu, for keyboards without that key, and the key can be turned off in the preferences.
-  Good to know: the view wakes up while you draw, type a text or move points, and in a free 3D view. Renders and exports are never affected.
-- **See beyond the frame**: *See Around the Comp*, the last button under the comp and now in the *View* menu, shows the layers that go past the edges, with their handles, at rest and during playback. The background stops at the frame, which stays easy to see. The button applies to every comp of the project.
-  Good to know: blend modes and adjustment layers only act inside the frame. The render still stops at the frame.
-- **One new guided lesson**, 58 in all: *Beyond the Frame*.
-
 ## [0.9.0] - in progress
 
 **New**
@@ -21,7 +12,11 @@
 - **Exposure sheet (X-sheet)**, in 2D Animation: the *X-Sheet* button above the cells. Frames go down, each drawing layer has its column, and each cell says which drawing it shows. Type a number and press Enter: that drawing appears there, and the next cell is ready. The same number in several places is the same drawing, so a correction shows everywhere. Select several cells to fill them at once, drag them to move them, drag the end of a line to hold a drawing for longer. X shows nothing, and a number that does not exist yet keeps its cell for the drawing to come. Drawings you replace go to the *Drawings* panel and come back when you type their number again. Next to the frames: the sound, and a column for notes.
   *Export the Sheet* and *Import a Sheet* exchange it with other animation software as .xdts: the numbers, their timing and the notes, not the drawings themselves.
   Good to know: the .xdts files follow a public description of the format; they have not been opened in another program yet.
-- **Nineteen new guided lessons**, in the Help menu, 57 in all: *From Sandbox to Film*, *The Exposure Sheet*, *Color From One Drawing*, *A Cleaner Voice*, *Discs That Merge*, *An Effect, Just Here*, *A 3D Model in the Comp*, *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth* and *Bend an Arm*. As always, they play in an example comp and leave your project as it was.
+- **Caps Lock pauses the view**: while the key is on, the comp keeps its current picture and nothing is computed again. Move, adjust and scrub on a heavy comp without waiting; the handles and the timeline stay live. A red line and a message say that the view is paused. The same command is in the *View* menu, for keyboards without that key, and the key can be turned off in the preferences.
+  Good to know: the view wakes up while you draw, type a text or move points, and in a free 3D view. Renders and exports are never affected.
+- **See beyond the frame**: *See Around the Comp*, the last button under the comp and now in the *View* menu, shows the layers that go past the edges, with their handles, at rest and during playback. The background stops at the frame, which stays easy to see. The button applies to every comp of the project.
+  Good to know: blend modes and adjustment layers only act inside the frame. The render still stops at the frame.
+- **Twenty new guided lessons**, in the Help menu, 58 in all: *From Sandbox to Film*, *The Exposure Sheet*, *Color From One Drawing*, *A Cleaner Voice*, *Discs That Merge*, *An Effect, Just Here*, *A 3D Model in the Comp*, *Find Anything With the Keyboard*, *A Layer Inside Another*, *One Comp, Several Texts*, *A Text, Letter by Letter*, *An Expression*, *Draw a Path*, *A Gradient*, *A Pattern That Moves*, *One Effect on Everything*, *Ready-Made Animations*, *A Camera and Some Depth*, *Bend an Arm* and *Beyond the Frame*. As always, they play in an example comp and leave your project as it was.
 - **Tabs on the left of the panels**: *Window › Layout › Tabs on the Left* moves the tabs of the Nemo Kit panels to their left side, like Blender's Properties editor, with text or with icons. It applies to every project and to detached windows. The right side stays the default.
 - **Expressions on the objects of a 3D scene**: Alt+click the stopwatch of an object, a light or a camera of the 3D scene shown in your comp, and type. Positions are in meters, rotations are three angles in degrees, scale is in %. `thisComp.layer("Cube")` finds the object from any layer, and `thisComp.layer("Cube").toComp([0, 0, 0])` gives the place where the camera of the scene shows it: a text or a shape can follow it, image after image.
   Good to know: a property that already has a Blender driver is left alone, and `toComp` says so when the object follows a constraint other than *Track To* or *Damped Track*.
