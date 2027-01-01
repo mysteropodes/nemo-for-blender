@@ -67,6 +67,7 @@
 - Blender no longer closes by itself while you drag the playhead in a comp with adjustment layers or with a comp shown by its own camera.
 - Fast exports: a repeated layer keeps its whole gradient on each copy, instead of one gradient stretched over all of them.
 - Fast exports: layers no longer vanish when a comp holds more large pictures than the graphics card can take at once. Blender draws those comps.
+- No more holes in the letters of a font opened from a file, where their strokes cross, once an effect or an animation draws them. For texts already in a project, the *Text* panel shows *Repair*.
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
 - **A duplicated text keeps its own color**: with a variable font or animated letters, a copy (duplicated, pasted, or in a duplicated comp) kept showing the color of the original, whatever color was chosen for it.
 - **The playhead stops at the start of the comp**: Page Up, J, I and the numbered markers could take it to a negative timecode. To go there on purpose, check *Allow Negative Frames* in Blender's preferences, *Animation* section.

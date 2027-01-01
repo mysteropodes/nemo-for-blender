@@ -1,6 +1,6 @@
 # Every file
 
-The 1049 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1051 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -542,6 +542,7 @@ The comp, its layers, the effects, the render.
 | `place_3d.py` | Où sont, à l'écran, les objets d'une scène 3D et les calques d'une compo, pour couper la scène en moins d'images (tranches_3d.py) |
 | `planche.py` | La planche : les dessins clés d'un calque, ou d'une compo posée, vus comme un jeu de cartes |
 | `plume_masque.py` | Le contour progressif à largeur variable : la largeur se règle point par point, elle passe de l'une à l'autre le long du tracé |
+| `police_entiere.py` | Ouvrir une police depuis un fichier, chaque lettre d'un seul tenant |
 | `polices_projet.py` | Les polices dont le projet se sert : qui les emploie, celles dont le fichier manque sur cette machine, et l'échange d'une police contre une autre partout |
 | `poses.py` | Contrôleur de poses : des clés deviennent des positions d'une manette (centre, droite, gauche, haut, bas) ou d'un curseur (autant de poses qu'on veut) |
 | `poses_faites.py` | Des clés aux positions d'une manette : la fabriquer, la brancher, la défaire |
@@ -947,6 +948,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `planche_vue.py` | Le volet « Planche » : une vignette par dessin clé du calque choisi, ou de la compo posée |
 | `points_souris.py` | Double-clic sur un calque de forme : les points de son tracé apparaissent et se modifient à la souris, sans prendre la plume |
 | `points_trace.py` | Les points du tracé qu'on modifie à la souris : lesquels sont choisis, où ils sont à l'écran, et ce qu'il y a sous le curseur |
+| `police_entiere_ui.py` | Dans le volet Texte, sous la police : ses lettres sont faites de morceaux qui se recouvrent, et de quoi les refaire d'un seul tenant |
 | `polices_google_ui.py` | « Google Fonts… », dans le volet Texte : choisir une police sans l'installer |
 | `polices_projet_ui.py` | « Polices du projet… » : la liste des polices employées, celles qui manquent en tête, et de quoi en changer une partout d'un coup |
 | `preferences.py` | Les préférences de l'extension : raccourcis, alignement, influence des lissages, lecteur des modes de fusion, habillage |

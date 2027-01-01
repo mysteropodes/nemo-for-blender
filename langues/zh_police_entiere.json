@@ -1,0 +1,9 @@
+{
+ "Réparer les lettres trouées": "修复有破洞的字母",
+ "Refaire cette police, chaque lettre d'un seul tenant, et la donner à tous les textes du projet qui s'en servent": "重建此字体，使每个字母成为一个整体，并应用到项目中所有使用它的文字",
+ "Les lettres de cette police sont déjà d'un seul tenant": "此字体的字母已经是一个整体",
+ "« {0} » : {1} calque{2}": "“{0}”：{1} 个图层",
+ "Lettres trouées": "字母有破洞",
+ "Réparer": "修复",
+ "Fix holes in letters, overlapping contours, police, font, trous dans les lettres, lettres coupées": "修复字母破洞，轮廓重叠，字体"
+}

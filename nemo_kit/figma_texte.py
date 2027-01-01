@@ -2,7 +2,7 @@
 Blender n'écarte pas les lettres deux à deux comme Figma : l'approche est réglée pour que la phrase prenne la même place et passe à la ligne au même endroit."""
 import bpy
 from dataclasses import dataclass, field
-from . import figma_lu as F, sysfonts
+from . import figma_lu as F, police_entiere, sysfonts
 from .aplats import flat_material
 from .comp import PX
 from .shapes2d import Grad, Words, at, to_linear
@@ -53,7 +53,7 @@ class Paragraph(Words):
         got = sysfonts.find(*self.other) if self.other else None
         if got:
             try:
-                cu.font_bold = bpy.data.fonts.load(got[0], check_existing=True)
+                cu.font_bold = police_entiere.charge(got[0])
             except RuntimeError:
                 got = None
         inks = {}

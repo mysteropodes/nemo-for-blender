@@ -5,7 +5,7 @@ import os
 import time
 from collections import Counter
 import bpy
-from . import fx, fx_juste, fx_pile, fx_table, mattes, mattes_image, precomp, sysfonts
+from . import fx, fx_juste, fx_pile, fx_table, mattes, mattes_image, police_entiere, precomp, sysfonts
 from .aplats import flat_material
 from .comp import PX, drop_scene, setup
 from .dossier_effets import BLOC
@@ -253,7 +253,7 @@ class Build:
         ratio = 1.2
         if got:
             try:
-                cu.font = bpy.data.fonts.load(got[0], check_existing=True)
+                cu.font = police_entiere.charge(got[0])
                 ratio = got[1]
             except RuntimeError:
                 got = None

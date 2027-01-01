@@ -1,7 +1,7 @@
 """« Polices du projet… » : la liste des polices employées, celles qui manquent en tête, et de quoi en changer une partout d'un coup."""
 import bpy
 from bpy.props import StringProperty
-from . import polices_projet as P
+from . import police_entiere, polices_projet as P
 from .reperes import T
 
 FIND = [("Polices du projet…", "Replace Font, Missing Fonts, remplacer une police, police introuvable, police manquante, typo, font", "nemo_kit.project_fonts", {}, 0)]
@@ -31,7 +31,7 @@ class AK_OT_font_swap(bpy.types.Operator):
     def execute(self, context):
         old = bpy.data.fonts.get(self.old)
         try:
-            new = bpy.data.fonts.get(self.name) if self.name else bpy.data.fonts.load(self.filepath, check_existing=True)
+            new = bpy.data.fonts.get(self.name) if self.name else police_entiere.charge(self.filepath)
         except RuntimeError as e:
             self.report({"WARNING"}, str(e).strip())
             return {"CANCELLED"}

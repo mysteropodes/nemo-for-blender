@@ -1,7 +1,7 @@
 """Plusieurs styles dans un texte : la partie du volet Texte qui apparaît pendant qu'on écrit"""
 import bpy
 from bpy.props import EnumProperty, FloatProperty, FloatVectorProperty, StringProperty
-from . import lettres, lettres_choisies as choisies, panes, peinture
+from . import lettres, lettres_choisies as choisies, panes, peinture, police_entiere
 from .reperes import T, in_comp
 
 
@@ -51,7 +51,7 @@ class AK_OT_letters(bpy.types.Operator):
             choisies.change(context, o)
         else:
             try:
-                f = bpy.data.fonts.load(self.filepath, check_existing=True) if self.do == "OPEN" else bpy.data.fonts.get(self.name)
+                f = police_entiere.charge(self.filepath) if self.do == "OPEN" else bpy.data.fonts.get(self.name)
             except RuntimeError as e:
                 self.report({"WARNING"}, str(e).strip())
                 return {"CANCELLED"}
