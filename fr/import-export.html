@@ -21,7 +21,7 @@
 <a class="lang" href="../import-export.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html" aria-current="page">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html" aria-current="page">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Import et export</h1>
 <p class="lead">Importer des images, vidéos, sons, SVG, AI et PSD ; exporter une vidéo, un GIF, un Lottie ou un SVG.</p>
@@ -35,14 +35,17 @@
 <tr><td><code>.ai</code></td><td>Les formes, si le fichier a été enregistré compatible PDF</td></tr>
 <tr><td><code>.psd</code>, <code>.psb</code></td><td>Calques, groupes, masques, opacité, modes de fusion</td></tr>
 <tr><td><code>.fla</code></td><td>Scènes, symboles, clés et dessins, <a href="#import-a-fla">en nouvelles compos</a></td></tr>
+<tr><td><code>.glb</code>, <code>.gltf</code>, <code>.fbx</code>, <code>.obj</code></td><td>Le modèle 3D, ses matières et son animation, <a href="3d-camera.html#3d-models">en un calque</a></td></tr>
 <tr><td><code>.pdf</code></td><td>La première page</td></tr>
+<tr><td><code>.csv</code>, <code>.tsv</code>, <code>.json</code></td><td>Un tableau de données, <a href="expressions.html#words-data">à lire dans les expressions</a></td></tr>
 </tbody></table></div>
 <p><b class="ui">Importer sous</b> choisit le résultat : <b class="ui">Composition</b> garde les calques, <b class="ui">Métrage</b> fait un seul calque, <b class="ui">Dessin 2D</b> donne des traits à reprendre au pinceau.</p>
 <ul>
 <li>Tu peux coller un SVG copié depuis Figma avec <kbd>Cmd</kbd>+<kbd>V</kbd>.</li>
 <li>Les images liées à un SVG doivent rester à côté du fichier.</li>
 <li>Dans un SVG ou un PDF, un groupe transparent dont les formes se recouvrent arrive dans un dossier <b class="ui">D'un bloc</b> : il s'efface en entier.</li>
-<li>Pour changer un fichier : <b class="ui">Calque <span aria-hidden="true">›</span> Remplacer le média…</b> S'il a changé sur le disque : <b class="ui">Calque <span aria-hidden="true">›</span> Recharger le métrage</b>.</li>
+<li>Pour changer un fichier : <b class="ui">Calque <span aria-hidden="true">›</span> Remplacer le média…</b></li>
+<li>Un fichier enregistré à nouveau dans un autre logiciel se met à jour tout seul dans la compo : image, vidéo, son, <code>.ai</code>, <code>.psd</code>, <code>.pdf</code> ou tableau de données. Pour l'éviter, décoche <b class="ui">Recharger les fichiers modifiés</b> dans les préférences de l'extension ; <b class="ui">Calque <span aria-hidden="true">›</span> Recharger le métrage</b> le fait alors à la main.</li>
 </ul>
 <!-- footage-color-DEBUT -->
 <h3 id="footage-color">Couleurs et transparence d'un média <a class="anchor" href="#footage-color" aria-label="Lien vers cette section">#</a></h3>
@@ -144,6 +147,30 @@
 <li>Le fondu suit le calque quand tu le déplaces, le raccourcis ou le scindes. <b class="ui">Retirer les fondus</b> l'enlève.</li>
 <li>Une vidéo qui a du son se règle de la même façon.</li>
 </ul>
+<h3 id="record-a-voice">Enregistrer ta voix <a class="anchor" href="#record-a-voice" aria-label="Lien vers cette section">#</a></h3>
+<p><b class="ui">Nouveau <span aria-hidden="true">›</span> Voix au micro…</b>, puis <b class="ui">Commencer</b>. Après un compte à rebours, la compo se lit et tu parles. <kbd>Espace</kbd> garde la prise, <kbd>Échap</kbd> la jette. Elle devient un calque de son, à la bonne place.</p>
+<ul>
+<li>Le micro est celui des réglages de ton système. Sur Mac, le système demande la permission la première fois.</li>
+<li>Mets un casque pour entendre les sons de la compo. Sans casque, décoche <b class="ui">Entendre ses sons</b>, sinon le micro les reprend.</li>
+<li>Décoche <b class="ui">Lire la compo</b> pour parler aussi longtemps que tu veux.</li>
+<li>Les fichiers vont dans un dossier <b class="ui">Voix</b> à côté du projet, ou dans <b class="ui">Documents <span aria-hidden="true">›</span> Nemo Kit</b> s'il n'est pas encore enregistré.</li>
+</ul>
+<h3 id="clean-a-sound">Nettoyer un son <a class="anchor" href="#clean-a-sound" aria-label="Lien vers cette section">#</a></h3>
+<p>Choisis un calque de son, puis <b class="ui">Nettoyer…</b> sur la ligne <b class="ui">Voix</b> de <b class="ui">Propriétés</b>. Le souffle, les ventilateurs et les ronflements s'en vont, et la voix arrive au bon niveau pour le web (-16 LUFS).</p>
+<ul>
+<li>Si une voix très bruitée devient métallique, baisse <b class="ui">Bruit de fond</b>.</li>
+<li>C'est fait pour la voix : dans une musique, une note tenue peut passer pour du bruit.</li>
+<li>Le fichier d'origine n'est jamais modifié. La flèche au bout de la ligne <b class="ui">Timbre</b> le rend.</li>
+</ul>
+<h3 id="adjust-a-sound">Régler un son <a class="anchor" href="#adjust-a-sound" aria-label="Lien vers cette section">#</a></h3>
+<p>Sur la ligne <b class="ui">Timbre</b>, clique sur <b class="ui">Régler…</b> : <b class="ui">Style</b> remplit les réglages : voix claire, radio, téléphone, sur une scène, au loin. <b class="ui">Écouter</b> joue six secondes à partir de la tête de lecture.</p>
+<ul>
+<li><b class="ui">Graves</b>, <b class="ui">Bas-médiums</b>, <b class="ui">Présence</b> et <b class="ui">Aigus</b> montent ou baissent une partie du son, en décibels.</li>
+<li><b class="ui">Adoucir les « s »</b> ne baisse que ceux qui sifflent.</li>
+<li><b class="ui">Compresseur</b> retient ce qui est fort : la voix est plus égale.</li>
+<li><b class="ui">Réverbération</b> met le son dans une pièce, une salle ou une cathédrale. Un calque qui finit avec son son s'allonge, pour la laisser s'éteindre.</li>
+<li>Ces réglages sont calculés dans un nouveau fichier : ils n'ont pas de clés. Le niveau et les fondus, si.</li>
+</ul>
 <h2 id="export-a-video">Exporter une vidéo <a class="anchor" href="#export-a-video" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Fichier <span aria-hidden="true">›</span> Exporter</b>, puis le format. <b class="ui">Durée</b> prend <b class="ui">Compo entière</b> ou <b class="ui">Zone de travail</b>.</p>
 <div class="table"><table class="c2">
@@ -169,6 +196,11 @@
 </ul>
 <p>Le moteur 2D dessine en 8 bits et à la taille de la compo : une autre taille, ou des images en 16 ou 32 bits, passent par Blender. Il lui faut un Mac à puce Apple, ou un PC en 64 bits avec une carte graphique à jour. Ailleurs, Blender fait tout, et rien ne change à l'écran.</p>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Enregistrer l&#x27;image…</b> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) garde l'image affichée. <b class="ui">Copier l'image affichée</b>, dans le même menu, la met dans le presse-papiers pour la coller dans un message ou un autre logiciel, avec ou sans le fond. L'EXR garde ce qui dépasse le blanc, pour l'étalonnage et le compositing.</p>
+<!-- older-comps-DEBUT -->
+<h3 id="older-comps">Les compos d'une version plus ancienne <a class="anchor" href="#older-comps" aria-label="Lien vers cette section">#</a></h3>
+<p>Une compo faite avant la 0.9.0 garde exactement la même image. Les nouvelles compos ont des bords plus propres dans un export transparent, des calques d'effets qui commencent à la bonne image, et un export plus rapide quand elles sont à plat.</p>
+<p>Pour en faire profiter une ancienne compo, ouvre-la, puis choisis <b class="ui">Composition <span aria-hidden="true">›</span> Corriger le rendu de cette compo</b>. Son image peut changer un peu : compare, et <kbd>Cmd</kbd>+<kbd>Z</kbd> rend celle d'avant. La commande n'apparaît que sur une compo qui en a besoin.</p>
+<!-- older-comps-FIN -->
 <h3 id="render-queue">File d'attente <a class="anchor" href="#render-queue" aria-label="Lien vers cette section">#</a></h3>
 <p><b class="ui">Composition <span aria-hidden="true">›</span> Ajouter à la file de rendu</b>, ou <b class="ui">Ajouter la compo</b> dans l'onglet <b class="ui">Rendu</b>. Chaque ligne a son format, sa durée et son fichier. Puis <b class="ui">Lancer le rendu</b>.</p>
 <figure><video class="clip" src="../media/help/render-queue.mp4" poster="../media/help/render-queue.jpg" width="1520" height="856" controls muted loop playsinline preload="none" aria-label="La même compo mise trois fois en file, dans des formats différents"></video><figcaption>Trois lignes pour la même compo, chacune avec son format.</figcaption></figure>
@@ -229,6 +261,6 @@
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#import">Importer</a></li><li><a href="#import-a-fla">Importer un .fla</a></li><li><a href="#import-from-figma">Importer de Figma</a></li><li><a href="#play-a-riv-file">Lire un fichier .riv</a></li><li><a href="#vectorize-an-image">Vectoriser une image</a></li><li><a href="#from-another-project">Reprendre des calques d'un autre projet</a></li><li><a href="#export-a-video">Exporter une vidéo</a></li><li><a href="#export-an-svg">Exporter en SVG</a></li><li><a href="#gif-and-lottie">GIF et Lottie</a></li><li><a href="#kitsu">Kitsu, le suivi de production</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.9. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.9.0. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

@@ -21,7 +21,7 @@
 <a class="lang" href="../expressions.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html" aria-current="page">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html" aria-current="page">Lexique des expressions</a></li><li><a href="3d-camera.html">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>Expressions : lexique et exemples</h1>
 <p class="lead">Les mots propres à Nemo Kit, le nom de chaque effet et de chaque réglage, et des exemples à copier.</p>
@@ -157,6 +157,17 @@
 <tr><td><code>thisComp.activeCamera.position</code></td><td>Place de la caméra, dans une compo 3D</td></tr>
 <tr><td><code>comp("Ma compo").layer("Titre")</code></td><td>Un calque d'une autre compo</td></tr>
 </tbody></table></div>
+<h3 id="words-data">Les tableaux de données <a class="anchor" href="#words-data" aria-label="Lien vers cette section">#</a></h3>
+<p>Importe un fichier <code>.csv</code>, <code>.tsv</code> ou <code>.json</code> : il va dans le panneau Projet. La première ligne d'un tableau donne le nom des colonnes.</p>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">À écrire</th><th scope="col">Ce que ça donne</th></tr></thead><tbody>
+<tr><td><code>footage("prices.csv").sourceData[0]["Name"]</code></td><td>Première ligne, colonne Name</td></tr>
+<tr><td><code>footage("prices.csv").sourceData.length</code></td><td>Le nombre de lignes</td></tr>
+<tr><td><code>footage("prices.csv").dataValue([0, 1])</code></td><td>Première colonne, deuxième ligne</td></tr>
+<tr><td><code>footage("prices.json").sourceData</code></td><td>Tout ce que contient le fichier</td></tr>
+<tr><td><code>footage("notes.csv").sourceText</code></td><td>Le fichier, en texte</td></tr>
+</tbody></table></div>
+<p>Le tableau est gardé dans le projet : il se rend même sans le fichier. Quand le fichier change, les textes et les réglages qui le lisent suivent.</p>
 <h3 id="words-colors">Les couleurs <a class="anchor" href="#words-colors" aria-label="Lien vers cette section">#</a></h3>
 <div class="table"><table class="c2">
 <thead><tr><th scope="col">À écrire</th><th scope="col">Ce que ça donne</th></tr></thead><tbody>
@@ -244,14 +255,14 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <h3 id="not-available">Ce qui ne marche pas <a class="anchor" href="#not-available" aria-label="Lien vers cette section">#</a></h3>
 <p>Ces mots s'arrêtent sur une erreur :</p>
 <ul>
-<li>Les images et les fichiers : <code>sampleImage</code>, <code>footage</code>, <code>thisProject</code>.</li>
+<li>Les images et le projet : <code>sampleImage</code>, <code>thisProject</code>.</li>
 <li>Les tracés, les masques et le contenu des formes : <code>createPath</code>, <code>mask</code>, <code>content</code>.</li>
 <li>Le style du texte : <code>setFontSize</code>, <code>style</code>.</li>
 <li>Le remappage temporel, le volume et le zoom de la caméra : <code>timeRemap</code>, <code>audioLevels</code>, <code>zoom</code>.</li>
 <li>Les commandes de script, comme <code>$</code>.</li>
 </ul>
 <h2 id="every-effect">Tous les effets et leurs réglages <a class="anchor" href="#every-effect" aria-label="Lien vers cette section">#</a></h2>
-<p>138 effets, 1061 réglages. Ouvre un effet pour voir ses réglages. Le nom français et le nom anglais marchent tous les deux.</p>
+<p>172 effets, 1514 réglages. Ouvre un effet pour voir ses réglages. Le nom français et le nom anglais marchent tous les deux.</p>
 <p>Une couleur vaut <code>[rouge, vert, bleu, opacité]</code>, de 0 à 1. Un réglage à choix vaut le numéro du choix. Pour savoir ce que fait un effet, voir <a href="effects.html">Effets</a>.</p>
 <div class="sift" hidden><label for="sift">Filtrer les effets et les réglages</label><input id="sift" type="search" autocomplete="off" placeholder="Flou, Rayon, Opacity…"><p role="status" data-none="Aucun effet ni réglage ne porte ce nom."></p></div>
 <section class="lot">
@@ -285,6 +296,29 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
 <tr><td>Gain</td><td>Gain</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-objectif"><summary><b>Flou d'objectif</b> <span lang="en">Lens Blur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Rayon</td><td>Radius</td><td>0 à 200</td></tr>
+<tr><td>Lames du diaphragme</td><td>Iris blades</td><td>0 à 12</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>un nombre</td></tr>
+<tr><td>Éclat des points clairs</td><td>Highlight boost</td><td>0 à 400</td></tr>
+<tr><td>Seuil des clairs</td><td>Highlight threshold</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-progressif"><summary><b>Flou progressif</b> <span lang="en">Progressive Blur</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Zone nette</td><td>Sharp area</td><td>0 Bande, 1 Rond, 2 Un seul côté</td></tr>
+<tr><td>Rayon</td><td>Radius</td><td>0 à 400</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Angle</td><td>Angle</td><td>un nombre</td></tr>
+<tr><td>Largeur</td><td>Width</td><td>0 ou plus</td></tr>
+<tr><td>Passage au flou</td><td>Falloff to blur</td><td>0 ou plus</td></tr>
+<tr><td>Sens</td><td>Direction</td><td>0 Net dans la zone, 1 Flou dans la zone</td></tr>
 </tbody></table></div>
 </details>
 </section>
@@ -546,6 +580,181 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Images par dessin</td><td>Frames per drawing</td><td>0 à 100</td></tr>
 <tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
 <tr><td>Mélange d'origine</td><td>Blend with original</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-lueur"><summary><b>Lueur riche</b> <span lang="en">Rich Glow</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Rayon</td><td>Radius</td><td>0 ou plus</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 1000</td></tr>
+<tr><td>Seuil</td><td>Threshold</td><td>0 à 100</td></tr>
+<tr><td>Couleur</td><td>Color</td><td>couleur</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-verre"><summary><b>Verre liquide</b> <span lang="en">Liquid Glass</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Largeur</td><td>Width</td><td>2 ou plus</td></tr>
+<tr><td>Hauteur</td><td>Height</td><td>2 ou plus</td></tr>
+<tr><td>Arrondi des coins</td><td>Corner roundness</td><td>0 ou plus</td></tr>
+<tr><td>Épaisseur du bord</td><td>Edge thickness</td><td>1 ou plus</td></tr>
+<tr><td>Réfraction</td><td>Refraction</td><td>un nombre</td></tr>
+<tr><td>Flou</td><td>Blur</td><td>0 à 200</td></tr>
+<tr><td>Arc-en-ciel</td><td>Rainbow</td><td>0 à 100</td></tr>
+<tr><td>Voile clair</td><td>Light veil</td><td>0 à 100</td></tr>
+<tr><td>Reflets</td><td>Reflections</td><td>0 à 300</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Ombre</td><td>Shadow</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-pellicule"><summary><b>Pellicule</b> <span lang="en">Film Look</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Grain</td><td>Grain</td><td>0 à 200</td></tr>
+<tr><td>Taille du grain</td><td>Grain Size</td><td>0.3 à 40</td></tr>
+<tr><td>Halo rouge des clairs</td><td>Red halo on highlights</td><td>0 à 300</td></tr>
+<tr><td>Couleurs de film</td><td>Film colors</td><td>0 à 100</td></tr>
+<tr><td>Poussières et rayures</td><td>Dust and scratches</td><td>0 à 100</td></tr>
+<tr><td>Vignettage</td><td>Vignette</td><td>0 à 100</td></tr>
+<tr><td>Tremblement du film</td><td>Film weave</td><td>0 à 400</td></tr>
+<tr><td>Images par seconde</td><td>Frames per second</td><td>0 à 60</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-liquide"><summary><b>Fusion liquide</b> <span lang="en">Liquid Merge</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Rayon</td><td>Radius</td><td>0 à 400</td></tr>
+<tr><td>Seuil</td><td>Threshold</td><td>0 à 100</td></tr>
+<tr><td>Bord doux</td><td>Soft edge</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-neon"><summary><b>Néon</b> <span lang="en">Neon</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur</td><td>Color</td><td>couleur</td></tr>
+<tr><td>Couleur du tube</td><td>Tube color</td><td>couleur</td></tr>
+<tr><td>Épaisseur du tube</td><td>Tube thickness</td><td>0.5 à 200</td></tr>
+<tr><td>Portée du halo</td><td>Halo reach</td><td>1 ou plus</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 1000</td></tr>
+<tr><td>Scintillement</td><td>Twinkle</td><td>0 à 100</td></tr>
+<tr><td>Garder le calque</td><td>Keep the layer</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-eclaire"><summary><b>Lampe sur un dessin</b> <span lang="en">Lamp on a Drawing</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Lampe X</td><td>Lamp X</td><td>un nombre</td></tr>
+<tr><td>Lampe Y</td><td>Lamp Y</td><td>un nombre</td></tr>
+<tr><td>Hauteur de la lampe</td><td>Lamp height</td><td>1 ou plus</td></tr>
+<tr><td>Couleur</td><td>Color</td><td>couleur</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 1000</td></tr>
+<tr><td>Portée</td><td>Reach</td><td>1 ou plus</td></tr>
+<tr><td>Lumière ambiante</td><td>Ambient light</td><td>couleur</td></tr>
+<tr><td>Largeur du relief</td><td>Relief width</td><td>0.5 à 400</td></tr>
+<tr><td>Relief</td><td>Relief</td><td>0 à 400</td></tr>
+<tr><td>Relief du dessin</td><td>Relief from the drawing</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-papier"><summary><b>Papier découpé</b> <span lang="en">Paper Cutout</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur du papier</td><td>Paper color</td><td>couleur</td></tr>
+<tr><td>Marge de papier</td><td>Paper margin</td><td>0 à 200</td></tr>
+<tr><td>Bord déchiré</td><td>Torn edge</td><td>0 à 100</td></tr>
+<tr><td>Grain du papier</td><td>Paper grain</td><td>0 à 300</td></tr>
+<tr><td>Ombre</td><td>Shadow</td><td>0 à 100</td></tr>
+<tr><td>Direction de l'ombre</td><td>Shadow direction</td><td>un nombre</td></tr>
+<tr><td>Distance de l'ombre</td><td>Shadow distance</td><td>0 ou plus</td></tr>
+<tr><td>Lissage de l'ombre</td><td>Shadow softness</td><td>0 à 200</td></tr>
+<tr><td>Dessins par seconde</td><td>Drawings per second</td><td>0 à 60</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-metal"><summary><b>Métal liquide</b> <span lang="en">Liquid Metal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur</td><td>Color</td><td>couleur</td></tr>
+<tr><td>Taille des reflets</td><td>Reflection size</td><td>1 ou plus</td></tr>
+<tr><td>Bord bombé</td><td>Rounded edge</td><td>0.5 à 400</td></tr>
+<tr><td>Reflets doux</td><td>Soft reflections</td><td>0 à 100</td></tr>
+<tr><td>Arc-en-ciel</td><td>Rainbow</td><td>0 à 300</td></tr>
+<tr><td>Relief du dessin</td><td>Relief from the drawing</td><td>0 à 100</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+<tr><td>Mélange d'origine</td><td>Blend with original</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-huile"><summary><b>Peinture à l'huile</b> <span lang="en">Oil Paint</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Taille des touches</td><td>Brush size</td><td>0.5 à 100</td></tr>
+<tr><td>Relief de la pâte</td><td>Paint relief</td><td>0 à 300</td></tr>
+<tr><td>Couleurs vives</td><td>Vivid colors</td><td>0 à 200</td></tr>
+<tr><td>Dessins par seconde</td><td>Drawings per second</td><td>0 à 60</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-holo"><summary><b>Hologramme</b> <span lang="en">Hologram</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur</td><td>Color</td><td>couleur</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 400</td></tr>
+<tr><td>Force des lignes</td><td>Line strength</td><td>0 à 100</td></tr>
+<tr><td>Écart des lignes</td><td>Line spacing</td><td>1 ou plus</td></tr>
+<tr><td>Couleurs décalées</td><td>Split Colors</td><td>un nombre</td></tr>
+<tr><td>Bandes qui sautent</td><td>Jumping bands</td><td>0 ou plus</td></tr>
+<tr><td>Scintillement</td><td>Twinkle</td><td>0 à 100</td></tr>
+<tr><td>Transparence</td><td>Transparency</td><td>0 à 100</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Mélange d'origine</td><td>Blend with original</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-froisse"><summary><b>Papier froissé</b> <span lang="en">Crumpled Paper</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Quantité</td><td>Amount</td><td>0 à 300</td></tr>
+<tr><td>Taille des plis</td><td>Crease size</td><td>4 ou plus</td></tr>
+<tr><td>Décalage de l'image</td><td>Picture shift</td><td>0 ou plus</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-trie"><summary><b>Pixels triés</b> <span lang="en">Pixel Sorting</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Longueur</td><td>Length</td><td>0 ou plus</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>un nombre</td></tr>
+<tr><td>Seuil des clairs</td><td>Highlight threshold</td><td>0 à 100</td></tr>
+<tr><td>Désordre</td><td>Disorder</td><td>0 à 100</td></tr>
+<tr><td>Épaisseur des colonnes</td><td>Column thickness</td><td>1 ou plus</td></tr>
+<tr><td>Hasard des colonnes</td><td>Column randomness</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-pluie"><summary><b>Pluie sur la vitre</b> <span lang="en">Rain on Glass</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Quantité de gouttes</td><td>Drop Amount</td><td>0 à 100</td></tr>
+<tr><td>Taille des gouttes</td><td>Drop Size</td><td>2 ou plus</td></tr>
+<tr><td>Coulures</td><td>Trickles</td><td>0 à 100</td></tr>
+<tr><td>Eau étalée</td><td>Water Sheet</td><td>0 à 400</td></tr>
+<tr><td>Déformation de l'image</td><td>Refraction</td><td>0 à 400</td></tr>
+<tr><td>Ombre et reflet des gouttes</td><td>Drop Shading</td><td>0 à 200</td></tr>
+<tr><td>Inclinaison de la vitre</td><td>Glass Tilt</td><td>0 à 90</td></tr>
+<tr><td>Vent de côté</td><td>Side Wind</td><td>-300 à 300</td></tr>
+<tr><td>Vent de face</td><td>Head Wind</td><td>0 à 300</td></tr>
+<tr><td>Vitre vue de biais</td><td>Glass View Angle</td><td>-70 à 70</td></tr>
+<tr><td>Buée</td><td>Fog</td><td>0 à 100</td></tr>
+<tr><td>Couleur de la buée</td><td>Fog Color</td><td>couleur</td></tr>
+<tr><td>Traces d'essuyage</td><td>Wipe Marks</td><td>0 à 100</td></tr>
+<tr><td>Flou derrière la vitre</td><td>Blur Behind Glass</td><td>0 à 200</td></tr>
+<tr><td>Passages d'essuie-glace par minute</td><td>Wiper Sweeps per Minute</td><td>0 à 60</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Hasard des gouttes</td><td>Drop Seed</td><td>0 ou plus</td></tr>
 </tbody></table></div>
 </details>
 </section>
@@ -1015,6 +1224,55 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
 </tbody></table></div>
 </details>
+<details id="e-volutes"><summary><b>Volutes d'encre</b> <span lang="en">Ink Swirls</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur du fond</td><td>Key color</td><td>couleur</td></tr>
+<tr><td>Opacité du fond</td><td>Fill opacity</td><td>0 à 100</td></tr>
+<tr><td>Taille</td><td>Size</td><td>2 ou plus</td></tr>
+<tr><td>Remous</td><td>Eddies</td><td>0 à 400</td></tr>
+<tr><td>Quantité</td><td>Amount</td><td>0 à 200</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-fuites"><summary><b>Fuites de lumière</b> <span lang="en">Light Leaks</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 400</td></tr>
+<tr><td>Taille</td><td>Size</td><td>1 ou plus</td></tr>
+<tr><td>Loin du milieu</td><td>Away from the middle</td><td>0 à 100</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-niveaux"><summary><b>Courbes de niveau</b> <span lang="en">Contour Lines</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>D'après</td><td>Based on</td><td>0 Relief au hasard, 1 Clarté de l'image</td></tr>
+<tr><td>Couleur des lignes</td><td>Line color</td><td>couleur</td></tr>
+<tr><td>Couleur des sommets</td><td>Peak color</td><td>couleur</td></tr>
+<tr><td>Couleur des creux</td><td>Valley color</td><td>couleur</td></tr>
+<tr><td>Opacité du fond</td><td>Fill opacity</td><td>0 à 100</td></tr>
+<tr><td>Nombre de niveaux</td><td>Number of levels</td><td>1 à 200</td></tr>
+<tr><td>Épaisseur</td><td>Thickness</td><td>0 à 100</td></tr>
+<tr><td>Une ligne forte sur cinq</td><td>One bold line in five</td><td>0 Non, 1 Oui</td></tr>
+<tr><td>Taille</td><td>Size</td><td>2 ou plus</td></tr>
+<tr><td>Lissage</td><td>Softness</td><td>1 à 200</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
 </section>
 <section class="lot">
 <h3 id="all-shapes">Formes <a class="anchor" href="#all-shapes" aria-label="Lien vers cette section">#</a></h3>
@@ -1236,6 +1494,18 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Mélange d'origine</td><td>Blend with original</td><td>0 à 100</td></tr>
 </tbody></table></div>
 </details>
+<details id="e-garde"><summary><b>Garder une couleur</b> <span lang="en">Leave One Color</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Couleur gardée</td><td>Color to keep</td><td>couleur</td></tr>
+<tr><td>Tolérance</td><td>Tolerance</td><td>0 à 100</td></tr>
+<tr><td>Transition</td><td>Transition</td><td>0 à 100</td></tr>
+<tr><td>Force</td><td>Strength</td><td>0 à 100</td></tr>
+<tr><td>Lumière du reste</td><td>Lightness of the rest</td><td>-100 à 100</td></tr>
+<tr><td>Teinter le reste</td><td>Tint the rest</td><td>0 à 100</td></tr>
+<tr><td>Teinte du reste</td><td>Tint of the rest</td><td>couleur</td></tr>
+</tbody></table></div>
+</details>
 </section>
 <section class="lot">
 <h3 id="all-channel">Canal <a class="anchor" href="#all-channel" aria-label="Lien vers cette section">#</a></h3>
@@ -1302,6 +1572,16 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Direction</td><td>Direction</td><td>un nombre</td></tr>
 <tr><td>Tremblement</td><td>Wiggle</td><td>0 à 100</td></tr>
 <tr><td>Changements par seconde</td><td>Changes per second</td><td>0 à 60</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bord"><summary><b>Fondre avec le fond</b> <span lang="en">Blend into Background</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Calque de fond</td><td>Background layer</td><td>un calque</td></tr>
+<tr><td>Couleur sans calque</td><td>Color without a layer</td><td>couleur</td></tr>
+<tr><td>Largeur du bord</td><td>Edge Width</td><td>0.5 à 400</td></tr>
+<tr><td>Lumière sur le bord</td><td>Light on the edge</td><td>0 à 300</td></tr>
+<tr><td>Couleurs accordées</td><td>Matched colors</td><td>0 à 100</td></tr>
 </tbody></table></div>
 </details>
 </section>
@@ -1516,6 +1796,48 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Longueur</td><td>Length</td><td>0 ou plus</td></tr>
 </tbody></table></div>
 </details>
+<details id="e-secousse"><summary><b>Secousse de caméra</b> <span lang="en">Camera Shake</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Quantité</td><td>Amount</td><td>0 ou plus</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Secousses par seconde</td><td>Shakes per second</td><td>0 à 60</td></tr>
+<tr><td>Départ (secondes)</td><td>Start time (seconds)</td><td>un nombre</td></tr>
+<tr><td>Durée du choc (secondes)</td><td>Impact length (seconds)</td><td>0 à 60</td></tr>
+<tr><td>Flou de mouvement</td><td>Motion blur</td><td>0 à 400</td></tr>
+<tr><td>Agrandir pour cacher les bords</td><td>Enlarge to hide the edges</td><td>0 à 200</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-loupe"><summary><b>Loupe</b> <span lang="en">Magnifier</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Rayon</td><td>Radius</td><td>2 ou plus</td></tr>
+<tr><td>Grossissement</td><td>Magnification</td><td>5 à 2000</td></tr>
+<tr><td>Bord courbé</td><td>Curved edge</td><td>0 à 200</td></tr>
+<tr><td>Épaisseur de la monture</td><td>Frame thickness</td><td>0 à 200</td></tr>
+<tr><td>Couleur de la monture</td><td>Frame color</td><td>couleur</td></tr>
+<tr><td>Reflet</td><td>Highlight</td><td>0 à 300</td></tr>
+<tr><td>Ombre</td><td>Shadow</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-sphere"><summary><b>Boule</b> <span lang="en">Ball</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Rayon</td><td>Radius</td><td>2 ou plus</td></tr>
+<tr><td>Inclinaison</td><td>Skew</td><td>un nombre</td></tr>
+<tr><td>Images par tour</td><td>Pictures per turn</td><td>1 à 20</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Ombre</td><td>Shadow</td><td>0 à 100</td></tr>
+<tr><td>Reflet</td><td>Highlight</td><td>0 à 300</td></tr>
+</tbody></table></div>
+</details>
 </section>
 <section class="lot">
 <h3 id="all-noise-grain">Bruit et grain <a class="anchor" href="#all-noise-grain" aria-label="Lien vers cette section">#</a></h3>
@@ -1618,6 +1940,44 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 <tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
 </tbody></table></div>
 </details>
+<details id="e-page"><summary><b>Page qui tourne</b> <span lang="en">Page Turn</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Achèvement de la transition</td><td>Transition completion</td><td>0 à 100</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>un nombre</td></tr>
+<tr><td>Rayon de l'enroulement</td><td>Curl radius</td><td>1 ou plus</td></tr>
+<tr><td>Couleur du dos</td><td>Back color</td><td>couleur</td></tr>
+<tr><td>Dessin vu au dos</td><td>Picture seen from the back</td><td>0 à 100</td></tr>
+<tr><td>Ombre</td><td>Shadow</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-encre"><summary><b>Encre qui s'étale</b> <span lang="en">Ink Spread</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Sens</td><td>Direction</td><td>0 Fait apparaître, 1 Fait disparaître</td></tr>
+<tr><td>Achèvement de la transition</td><td>Transition completion</td><td>0 à 100</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Portée</td><td>Reach</td><td>1 ou plus</td></tr>
+<tr><td>Taille des bavures</td><td>Bleed size</td><td>2 ou plus</td></tr>
+<tr><td>Largeur du liseré</td><td>Rim width</td><td>1 ou plus</td></tr>
+<tr><td>Force du liseré</td><td>Rim strength</td><td>0 à 100</td></tr>
+<tr><td>Couleur de l'encre</td><td>Ink color</td><td>couleur</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-poussiere"><summary><b>Partir en poussière</b> <span lang="en">Turn to Dust</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Achèvement de la transition</td><td>Transition completion</td><td>0 à 100</td></tr>
+<tr><td>Direction</td><td>Direction</td><td>un nombre</td></tr>
+<tr><td>Distance</td><td>Distance</td><td>1 ou plus</td></tr>
+<tr><td>Remous</td><td>Eddies</td><td>0 ou plus</td></tr>
+<tr><td>Taille des grains</td><td>Grain size</td><td>1 ou plus</td></tr>
+<tr><td>Bord irrégulier</td><td>Ragged edge</td><td>0 ou plus</td></tr>
+<tr><td>Hasard des grains</td><td>Particle random seed</td><td>0 ou plus</td></tr>
+</tbody></table></div>
+</details>
 </section>
 <section class="lot">
 <h3 id="all-keying">Masquage par transparence <a class="anchor" href="#all-keying" aria-label="Lien vers cette section">#</a></h3>
@@ -1676,6 +2036,280 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 </section>
 <section class="lot">
 <h3 id="all-simulation">Simulation <a class="anchor" href="#all-simulation" aria-label="Lien vers cette section">#</a></h3>
+<details id="e-feu"><summary><b>Feu</b> <span lang="en">Fire</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Ce qui brûle</td><td>What Burns</td><td>0 Un foyer, 1 Le contour du calque, 2 Toute la surface</td></tr>
+<tr><td>Taille du foyer</td><td>Hearth Size</td><td>20 à 500</td></tr>
+<tr><td>Foyer X</td><td>Hearth X</td><td>un nombre</td></tr>
+<tr><td>Foyer Y</td><td>Hearth Y</td><td>un nombre</td></tr>
+<tr><td>Le feu passe</td><td>Fire Goes</td><td>0 Devant le calque, 1 Derrière le calque, 2 À la place du calque</td></tr>
+<tr><td>Intensité du feu</td><td>Fire intensity</td><td>0 à 200</td></tr>
+<tr><td>Hauteur des flammes</td><td>Flame Height</td><td>15 à 300</td></tr>
+<tr><td>Remous</td><td>Eddies</td><td>0 à 300</td></tr>
+<tr><td>Vent</td><td>Wind</td><td>-400 à 400</td></tr>
+<tr><td>Bord de la flamme</td><td>Flame Edge</td><td>couleur</td></tr>
+<tr><td>Flamme</td><td>Flame</td><td>couleur</td></tr>
+<tr><td>Cœur de la flamme</td><td>Flame Core</td><td>couleur</td></tr>
+<tr><td>Cœur le plus chaud</td><td>Hottest Core</td><td>couleur</td></tr>
+<tr><td>Éclat des flammes</td><td>Flame Brightness</td><td>0 à 400</td></tr>
+<tr><td>Halo autour du feu</td><td>Glow Around the Fire</td><td>0 à 400</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+<tr><td>Fumée</td><td>Smoke</td><td>0 à 200</td></tr>
+<tr><td>Couleur de la fumée</td><td>Smoke Color</td><td>couleur</td></tr>
+<tr><td>Braises</td><td>Embers</td><td>0 à 100</td></tr>
+<tr><td>Taille des braises</td><td>Ember Size</td><td>10 à 500</td></tr>
+<tr><td>Couleur des braises</td><td>Ember Color</td><td>couleur</td></tr>
+<tr><td>Finesse du calcul</td><td>Calculation Detail</td><td>0 Rapide, 1 Normale, 2 Fine</td></tr>
+<tr><td>Feu déjà pris depuis (secondes)</td><td>Already Burning For (Seconds)</td><td>0 à 10</td></tr>
+<tr><td>Hasard du feu</td><td>Fire Seed</td><td>0 à 9999</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-fractale"><summary><b>Mandelbrot et Julia</b> <span lang="en">Mandelbrot and Julia</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Formule</td><td>Formula</td><td>0 Mandelbrot, 1 Bateau en feu, 2 Tricorne, 3 Celtique, 4 Buffle, 5 Perpendiculaire, 6 Phénix, 7 Lambda, 8 Sinus, 9 Aimant</td></tr>
+<tr><td>Dessin</td><td>Drawing</td><td>0 La carte entière, 1 Une forme de Julia</td></tr>
+<tr><td>Forme de Julia</td><td>Julia Shape</td><td>0 Choisir la constante, 1 Galaxie, 2 Lapin, 3 Dendrite, 4 Dragon, 5 Spirales, 6 Coraux, 7 Îles</td></tr>
+<tr><td>Constante X</td><td>Constant X</td><td>un nombre</td></tr>
+<tr><td>Constante Y</td><td>Constant Y</td><td>un nombre</td></tr>
+<tr><td>Balade</td><td>Drift</td><td>0 à 400</td></tr>
+<tr><td>Vitesse balade</td><td>Drift Speed</td><td>un nombre</td></tr>
+<tr><td>Puissance</td><td>Power</td><td>0 2, 1 3, 2 4, 3 5, 4 6, 5 8, 6 Libre</td></tr>
+<tr><td>Puissance libre</td><td>Free Power</td><td>1.1 à 12</td></tr>
+<tr><td>Mémoire</td><td>Memory</td><td>-200 à 200</td></tr>
+<tr><td>Détail au bord</td><td>Edge Detail</td><td>0 Rapide, 1 Normal, 2 Précis, 3 Très fin</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-10 à 30</td></tr>
+<tr><td>Lieu</td><td>Place</td><td>0 La fractale entière, 1 Choisir le point, 2 Hippocampes, 3 Éléphants, 4 Double spirale, 5 Petite copie, 6 Foudre, 7 Étoile</td></tr>
+<tr><td>Point visé X</td><td>Target X</td><td>un nombre</td></tr>
+<tr><td>Point visé Y</td><td>Target Y</td><td>un nombre</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Coloriage</td><td>Coloring</td><td>0 Bandes douces, 1 Soie, 2 Croix, 3 Anneaux, 4 Perles, 5 L'image du calque</td></tr>
+<tr><td>Intérieur</td><td>Interior</td><td>couleur</td></tr>
+<tr><td>Motif intérieur</td><td>Inside Pattern</td><td>0 à 200</td></tr>
+<tr><td>Intérieur vide</td><td>Empty Inside</td><td>0 à 100</td></tr>
+<tr><td>Aspect</td><td>Look</td><td>0 À plat, 1 En relief, 2 Un fil au bord</td></tr>
+<tr><td>Force du relief</td><td>Emboss Strength</td><td>0 à 400</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Largeur du fil</td><td>Edge Line Width</td><td>0.1 à 200</td></tr>
+<tr><td>Couleur du fil</td><td>Edge Line Color</td><td>couleur</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-newton"><summary><b>Fractale de Newton</b> <span lang="en">Newton Fractal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Nombre de racines</td><td>Number of Roots</td><td>2 à 12</td></tr>
+<tr><td>Longueur des pas</td><td>Step Length</td><td>10 à 190</td></tr>
+<tr><td>Dérive X</td><td>Skew X</td><td>un nombre</td></tr>
+<tr><td>Dérive Y</td><td>Skew Y</td><td>un nombre</td></tr>
+<tr><td>Détail au bord</td><td>Edge Detail</td><td>0 Rapide, 1 Normal, 2 Précis</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-10 à 30</td></tr>
+<tr><td>Point visé X</td><td>Target X</td><td>un nombre</td></tr>
+<tr><td>Point visé Y</td><td>Target Y</td><td>un nombre</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Ombre des bords</td><td>Edge Shadow</td><td>0 à 200</td></tr>
+<tr><td>Aspect</td><td>Look</td><td>0 À plat, 1 En relief, 2 Un fil au bord</td></tr>
+<tr><td>Force du relief</td><td>Emboss Strength</td><td>0 à 400</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Largeur du fil</td><td>Edge Line Width</td><td>0.1 à 200</td></tr>
+<tr><td>Couleur du fil</td><td>Edge Line Color</td><td>couleur</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-lyapunov"><summary><b>Fractale de Lyapounov</b> <span lang="en">Lyapunov Fractal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Motif A-B</td><td>A-B Pattern</td><td>0 AB, 1 AAB, 2 ABB, 3 AABB, 4 AABAB, 5 BBBBBBAAAAAA</td></tr>
+<tr><td>Valeur de départ</td><td>Starting Value</td><td>0 à 100</td></tr>
+<tr><td>Détail au bord</td><td>Edge Detail</td><td>0 Rapide, 1 Normal, 2 Précis</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-10 à 30</td></tr>
+<tr><td>Point visé X</td><td>Target X</td><td>un nombre</td></tr>
+<tr><td>Point visé Y</td><td>Target Y</td><td>un nombre</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Couleur du chaos</td><td>Chaos Color</td><td>couleur</td></tr>
+<tr><td>Chaos transparent</td><td>Transparent Chaos</td><td>0 à 100</td></tr>
+<tr><td>Aspect</td><td>Look</td><td>0 À plat, 1 En relief, 2 Un fil au bord</td></tr>
+<tr><td>Force du relief</td><td>Emboss Strength</td><td>0 à 400</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Largeur du fil</td><td>Edge Line Width</td><td>0.1 à 200</td></tr>
+<tr><td>Couleur du fil</td><td>Edge Line Color</td><td>couleur</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-fracgeo"><summary><b>Fractale géométrique</b> <span lang="en">Geometric Fractal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Figure</td><td>Figure</td><td>0 Triangle de Sierpinski, 1 Pentagones, 2 Flocon d'hexagones, 3 Croix, 4 Poussière de Cantor, 5 Tapis de Sierpinski, 6 Flocon de Koch, 7 Arbre, 8 Polygones au choix</td></tr>
+<tr><td>Étapes</td><td>Steps</td><td>0 à 10</td></tr>
+<tr><td>Côtés</td><td>Sides</td><td>3 à 12</td></tr>
+<tr><td>Réduction</td><td>Shrink</td><td>1.2 à 6</td></tr>
+<tr><td>Copie au milieu</td><td>Middle Copy</td><td>0 Non, 1 Oui</td></tr>
+<tr><td>Angle par étape</td><td>Angle per Step</td><td>un nombre</td></tr>
+<tr><td>Écartement</td><td>Branch Spread</td><td>0 à 180</td></tr>
+<tr><td>Branches</td><td>Branches</td><td>20 à 95</td></tr>
+<tr><td>Balancement</td><td>Sway</td><td>0 à 200</td></tr>
+<tr><td>Rythme</td><td>Rhythm</td><td>un nombre</td></tr>
+<tr><td>Taille</td><td>Size</td><td>un nombre</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-10 à 12</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Teinte du fond</td><td>Background Color</td><td>couleur</td></tr>
+<tr><td>Présence du fond</td><td>Background Opacity</td><td>0 à 100</td></tr>
+<tr><td>Dessin</td><td>Drawing</td><td>0 Plein, 1 Trait, 2 Plein et trait</td></tr>
+<tr><td>Épaisseur du trait</td><td>Line thickness</td><td>0.1 à 200</td></tr>
+<tr><td>Halo</td><td>Glow</td><td>0 à 400</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-apollon"><summary><b>Fractale de cercles</b> <span lang="en">Circle Fractal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Figure</td><td>Figure</td><td>0 Bulles d'Apollonius, 1 Dentelle, 2 Nébuleuse</td></tr>
+<tr><td>Serrage</td><td>Tightness</td><td>0.3 à 2</td></tr>
+<tr><td>Coupe</td><td>Slice</td><td>un nombre</td></tr>
+<tr><td>Vitesse coupe</td><td>Slice Speed</td><td>un nombre</td></tr>
+<tr><td>Pli X</td><td>Fold X</td><td>0 à 2</td></tr>
+<tr><td>Pli Y</td><td>Fold Y</td><td>0 à 2</td></tr>
+<tr><td>Détail au bord</td><td>Edge Detail</td><td>0 Rapide, 1 Normal, 2 Précis</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-10 à 30</td></tr>
+<tr><td>Point visé X</td><td>Target X</td><td>un nombre</td></tr>
+<tr><td>Point visé Y</td><td>Target Y</td><td>un nombre</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Teinte du fond</td><td>Background Color</td><td>couleur</td></tr>
+<tr><td>Présence du fond</td><td>Background Opacity</td><td>0 à 100</td></tr>
+<tr><td>Épaisseur du trait</td><td>Line thickness</td><td>0 à 200</td></tr>
+<tr><td>Couleur du trait</td><td>Stroke color</td><td>couleur</td></tr>
+<tr><td>Brillance</td><td>Shine</td><td>0 à 400</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-frac3d"><summary><b>Fractale en volume</b> <span lang="en">3D Fractal</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Figure</td><td>Figure</td><td>0 Bulbe de Mandelbrot, 1 Boîte de Mandelbrot, 2 Éponge de Menger, 3 Pyramide de Sierpinski, 4 Julia en volume, 5 Temple</td></tr>
+<tr><td>Puissance</td><td>Power</td><td>2 à 16</td></tr>
+<tr><td>Échelle du pli</td><td>Fold Scale</td><td>1.1 à 4</td></tr>
+<tr><td>Étapes</td><td>Steps</td><td>0 à 8</td></tr>
+<tr><td>Torsion du pli</td><td>Fold Twist</td><td>un nombre</td></tr>
+<tr><td>Coupe</td><td>Slice</td><td>un nombre</td></tr>
+<tr><td>Métamorphose</td><td>Morph</td><td>un nombre</td></tr>
+<tr><td>Finesse</td><td>Precision</td><td>0 Rapide, 1 Normale, 2 Fine</td></tr>
+<tr><td>Taille</td><td>Size</td><td>un nombre</td></tr>
+<tr><td>Zoom (×2)</td><td>Zoom (×2)</td><td>-6 à 12</td></tr>
+<tr><td>Tourner autour</td><td>Orbit</td><td>un nombre</td></tr>
+<tr><td>Vue de dessus</td><td>View From Above</td><td>un nombre</td></tr>
+<tr><td>Pencher</td><td>Tilt</td><td>un nombre</td></tr>
+<tr><td>Tours par minute</td><td>Turns per Minute</td><td>un nombre</td></tr>
+<tr><td>Perspective</td><td>Perspective</td><td>0 à 150</td></tr>
+<tr><td>Centre X</td><td>Center X</td><td>un nombre</td></tr>
+<tr><td>Centre Y</td><td>Center Y</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Cycles</td><td>Cycles</td><td>un nombre</td></tr>
+<tr><td>Décalage</td><td>Offset</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Teinte du fond</td><td>Background Color</td><td>couleur</td></tr>
+<tr><td>Présence du fond</td><td>Background Opacity</td><td>0 à 100</td></tr>
+<tr><td>Direction de la lumière</td><td>Light direction</td><td>un nombre</td></tr>
+<tr><td>Hauteur de la lumière</td><td>Light Height</td><td>-90 à 90</td></tr>
+<tr><td>Intensité</td><td>Intensity</td><td>0 à 400</td></tr>
+<tr><td>Ombre des creux</td><td>Shadow in the Hollows</td><td>0 à 200</td></tr>
+<tr><td>Reflets</td><td>Reflections</td><td>0 à 300</td></tr>
+<tr><td>Halo</td><td>Glow</td><td>0 à 400</td></tr>
+<tr><td>Couleur du halo</td><td>Halo color</td><td>couleur</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
+<details id="e-bruit"><summary><b>Bruit fractal complet</b> <span lang="en">Full Fractal Noise</span></summary>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
+<tr><td>Type</td><td>Type</td><td>0 Doux, 1 Turbulent, 2 Crêtes, 3 Billes, 4 Nuages, 5 Marbre, 6 Fils, 7 Roche, 8 Terrasses, 9 Cellules</td></tr>
+<tr><td>Grain</td><td>Grain</td><td>0 Doux, 1 En carrés</td></tr>
+<tr><td>Contraste</td><td>Contrast</td><td>un nombre</td></tr>
+<tr><td>Luminosité</td><td>Lightness</td><td>-200 à 200</td></tr>
+<tr><td>Inverser</td><td>Invert</td><td>0 Non, 1 Oui</td></tr>
+<tr><td>Ce qui dépasse</td><td>Overflow</td><td>0 Couper, 1 En miroir, 2 En boucle</td></tr>
+<tr><td>Force du type</td><td>Type Strength</td><td>0 à 400</td></tr>
+<tr><td>Taille</td><td>Size</td><td>un nombre</td></tr>
+<tr><td>Étirer X</td><td>Stretch X</td><td>un nombre</td></tr>
+<tr><td>Étirer Y</td><td>Stretch Y</td><td>un nombre</td></tr>
+<tr><td>Rotation</td><td>Rotation</td><td>un nombre</td></tr>
+<tr><td>Décalage X</td><td>Offset X</td><td>un nombre</td></tr>
+<tr><td>Décalage Y</td><td>Offset Y</td><td>un nombre</td></tr>
+<tr><td>Défilement X</td><td>Scroll X</td><td>un nombre</td></tr>
+<tr><td>Défilement Y</td><td>Scroll Y</td><td>un nombre</td></tr>
+<tr><td>Complexité</td><td>Complexity</td><td>1 à 10</td></tr>
+<tr><td>Influence</td><td>Influence</td><td>0 à 100</td></tr>
+<tr><td>Taille / niveau</td><td>Size per Level</td><td>10 à 100</td></tr>
+<tr><td>Angle / niveau</td><td>Angle per Level</td><td>un nombre</td></tr>
+<tr><td>Glisse X</td><td>Level Shift X</td><td>un nombre</td></tr>
+<tr><td>Glisse Y</td><td>Level Shift Y</td><td>un nombre</td></tr>
+<tr><td>Évolution</td><td>Evolution</td><td>un nombre</td></tr>
+<tr><td>Vitesse</td><td>Speed</td><td>un nombre</td></tr>
+<tr><td>Boucle (secondes)</td><td>Loop (seconds)</td><td>un nombre</td></tr>
+<tr><td>Hasard du dessin</td><td>Drawing Seed</td><td>un nombre</td></tr>
+<tr><td>Palette</td><td>Palette</td><td>0 Mes couleurs, 1 Bleu et or, 2 Braise, 3 Océan, 4 Aurore, 5 Arc-en-ciel, 6 Or, 7 Pastel, 8 Glace, 9 Noir et blanc</td></tr>
+<tr><td>Couleur 1</td><td>Color 1</td><td>couleur</td></tr>
+<tr><td>Couleur 2</td><td>Color 2</td><td>couleur</td></tr>
+<tr><td>Couleur 3</td><td>Color 3</td><td>couleur</td></tr>
+<tr><td>Couleur 4</td><td>Color 4</td><td>couleur</td></tr>
+<tr><td>Mélange</td><td>Blend</td><td>0 Remplacer, 1 Ajouter, 2 Multiplier, 3 Écran, 4 Incrustation, 5 Lumière douce, 6 Transparence du calque</td></tr>
+<tr><td>Opacité</td><td>Opacity</td><td>0 à 100</td></tr>
+</tbody></table></div>
+</details>
 <details id="e-rope"><summary><b>Gravité sur un trait</b> <span lang="en">Line Gravity</span></summary>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Réglage</th><th scope="col">En anglais</th><th scope="col">Valeur</th></tr></thead><tbody>
@@ -2055,6 +2689,6 @@ linear(time, t, t + .5, 0, 100)</code></pre>
 </main>
 <nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#names">Écrire un nom</a></li><li><a href="#kit-layers">Les calques que le kit crée</a></li><li><a href="#properties">Les propriétés d'un calque</a></li><li><a href="#controls">Les contrôles</a></li><li><a href="#joystick">La manette et le curseur dans l'image</a></li><li><a href="#sound">Le son</a></li><li><a href="#words">Les mots et les fonctions</a></li><li><a href="#examples">Exemples à copier</a></li><li><a href="#differences">Différences avec After Effects</a></li><li><a href="#every-effect">Tous les effets et leurs réglages</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.9. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.9.0. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

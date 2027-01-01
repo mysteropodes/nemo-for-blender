@@ -21,7 +21,7 @@
 <a class="lang" href="fr/3d-camera.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html" aria-current="page">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html" aria-current="page">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>3D and camera</h1>
 <p class="lead">Make a layer 3D, add a camera, orbit the scene, give volume.</p>
@@ -94,6 +94,16 @@
 </ul>
 <p>Right-click an object to open it in the 3D scene, show what is animated, or fold everything back. The search field of the timeline finds objects too.</p>
 <!-- objects-3d-FIN -->
+<!-- expressions-3d-DEBUT -->
+<h3 id="expressions-3d">Expressions on a 3D object <a class="anchor" href="#expressions-3d" aria-label="Link to this section">#</a></h3>
+<p><kbd>Alt</kbd> and click the stopwatch of an object, a light or a camera, then type. It works as on a layer: see <a href="expressions-scripts.html#write-an-expression">Write an expression</a>.</p>
+<ul>
+<li>A position is in meters: <code>[Math.sin(time * 3), 0, 1]</code>. A rotation is three angles, in degrees. A scale is in %.</li>
+<li><code>thisComp.layer("Cube")</code> finds an object of the scene, from any layer.</li>
+<li>To make a text follow an object in the picture, write this in the position of the text: <code>thisComp.layer("Cube").toComp([0, 0, 0])</code>.</li>
+</ul>
+<p>A property that already has a Blender driver is left alone: remove the driver first, in the 3D scene.</p>
+<!-- expressions-3d-FIN -->
 <h3 id="materials-3d">Material, opacity and effects of a 3D object <a class="anchor" href="#materials-3d" aria-label="Link to this section">#</a></h3>
 <p>Select an object of the 3D scene. <b class="ui">Properties</b> shows its opacity and twelve looks as pictures.</p>
 <figure><a class="shot" href="img/materials-3d.png"><img src="img/materials-3d.png" width="1068" height="376" alt="The twelve looks on the same red object" loading="lazy"></a><figcaption>Matte, Satin, Plastic, Metal, Chrome, Gold, then Glass, Frosted Glass, Neon, Iridescent, Flat and Cartoon.</figcaption></figure>
@@ -126,6 +136,51 @@
 <li>The frames are images next to the project: keep them together.</li>
 </ul>
 <!-- comp-on-3d-object-FIN -->
+<!-- 3d-models-DEBUT -->
+<h2 id="3d-models">Import a 3D model <a class="anchor" href="#3d-models" aria-label="Link to this section">#</a></h2>
+<p>A <code>.glb</code>, <code>.gltf</code>, <code>.fbx</code> or <code>.obj</code> file becomes a layer of the comp, with its materials and its animation.</p>
+<ol>
+<li>Open the comp.</li>
+<li>Drop the file on it, or right-click an empty spot: <b class="ui">New <span aria-hidden="true">›</span> 3D Model (GLB, FBX, OBJ)…</b></li>
+<li>Move it, turn it, scale it and give it keyframes like any 3D layer.</li>
+</ol>
+<p>The comp goes 3D by itself. If nothing lights it yet, an <a href="#environment-image">environment image</a> comes with the model. The model is stored in the project: you can move or delete the file.</p>
+<p>When the file has animations, the <b class="ui">3D Model</b> panel, in <b class="ui">Properties</b>, holds them:</p>
+<ul>
+<li><b class="ui">Animation</b>: which one plays.</li>
+<li><b class="ui">Speed</b>: 100% is the speed of the file.</li>
+<li><b class="ui">Loop</b>: off, the model keeps its last pose.</li>
+<li><b class="ui">Start Here</b>: the animation starts at the current frame. It also follows the layer when you slide it in time.</li>
+</ul>
+<p>The same panel has the ready-made looks of <a href="#materials-3d">3D objects</a>: matte, metal, glass, neon… A model also takes the effects of 3D objects, an opacity and a blend mode. <b class="ui">Replace footage…</b> puts another model in its place and keeps the keyframes.</p>
+<ul>
+<li>A model cannot take a matte or be one. Pre-compose it, then give the matte to that comp.</li>
+<li>In a comp that shows a 3D scene, import the model into that scene.</li>
+<li>A picture is missing? Some <code>.fbx</code>, <code>.obj</code> and <code>.gltf</code> files keep their pictures next to them: leave them in the same folder for the import.</li>
+</ul>
+<h3 id="3d-models-preview">A faster preview <a class="anchor" href="#3d-models-preview" aria-label="Link to this section">#</a></h3>
+<p>When the <a href="interface.html#preview-in-memory">preview kept in memory</a> is on, the kit draws the models, the lights and the shadows with its own 3D engine, together with your 2D layers. There is nothing to choose: Blender takes over by itself for what this engine cannot draw.</p>
+<ul>
+<li>These go through Blender and take longer: glass, materials made of nodes, area lights, a visible environment image, effects, blend modes or a matte on a model, and a model inside a placed comp.</li>
+<li>Exports are always computed by Blender for these comps. An edge or a reflection may differ very slightly from the preview.</li>
+</ul>
+<!-- 3d-models-FIN -->
+<!-- environment-image-DEBUT -->
+<h2 id="environment-image">Light with an environment image <a class="anchor" href="#environment-image" aria-label="Link to this section">#</a></h2>
+<p>An image all around the comp lights the 3D models and shows in their reflections. Flat layers keep their colors.</p>
+<ol>
+<li>Right-click an empty spot: <b class="ui">New <span aria-hidden="true">›</span> Environment Image</b>.</li>
+<li>Choose one of the eight, or <b class="ui">Choose an Image…</b> for your own, preferably HDR or EXR and twice as wide as it is high.</li>
+<li>Select the <b class="ui">Environment Image</b> layer to change it, in <b class="ui">Properties</b>.</li>
+</ol>
+<figure><a class="shot" href="img/environment.jpg"><img src="img/environment.jpg" width="1800" height="506" alt="The same rocket lit by four environment images" loading="lazy"></a><figcaption>The same rocket, lit by Interior, Studio, Sunset and Night.</figcaption></figure>
+<ul>
+<li><b class="ui">Intensity</b> and <b class="ui">Rotation</b> have a stopwatch: the light can rise, or go around the model.</li>
+<li><b class="ui">Show Image</b> puts it behind the layers, instead of the background color.</li>
+<li>The eye of the layer turns it off. A comp has a single one.</li>
+</ul>
+<p>It adds up with the <a href="#lights">lights</a>: the image gives the overall light and the reflections, a spot gives a clear shadow. The eight images come with Blender, in the public domain.</p>
+<!-- environment-image-FIN -->
 <!-- lights-DEBUT -->
 <h2 id="lights">Lights and shadows <a class="anchor" href="#lights" aria-label="Link to this section">#</a></h2>
 <p><b class="ui">New <span aria-hidden="true">›</span> Light</b> adds a <b class="ui">Spot Light</b>, a <b class="ui">Bulb</b> or a <b class="ui">Sun</b>. It lights the selected layers, or every 3D layer. The others keep their flat color.</p>
@@ -164,8 +219,8 @@
 </ul>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="expressions.html"><small>Previous</small>Expressions: vocabulary and examples</a><a rel="next" href="2d-animation.html"><small>Next</small>2D animation</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#lights">Lights and shadows</a></li><li><a href="#depth-blur">Depth blur</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#go-3d">Go 3D</a></li><li><a href="#move-the-camera">Move the camera</a></li><li><a href="#track-the-camera">Track the camera of a video</a></li><li><a href="#scene-in-comp">Your 3D scene in the comp</a></li><li><a href="#3d-models">Import a 3D model</a></li><li><a href="#environment-image">Light with an environment image</a></li><li><a href="#lights">Lights and shadows</a></li><li><a href="#depth-blur">Depth blur</a></li><li><a href="#solids">Solids</a></li><li><a href="#go-further">Go further</a></li><li><a href="#limits">Limits</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.9. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.9.0. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

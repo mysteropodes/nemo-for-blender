@@ -21,7 +21,7 @@
 <a class="lang" href="fr/effects.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html" aria-current="page">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html" aria-current="page">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>Effects</h1>
 <p class="lead">Add an effect, adjust it, and the full list by family with what each one does.</p>
@@ -73,6 +73,28 @@
 <li>A setting that has no use for now stays hidden.</li>
 </ul>
 <!-- effect-cards-FIN -->
+<!-- strength-and-zone-DEBUT -->
+<h2 id="strength-and-zone">Strength and zone of an effect <a class="anchor" href="#strength-and-zone" aria-label="Link to this section">#</a></h2>
+<p>Every effect can act more or less, and only where you want. No need to duplicate the layer.</p>
+<ol>
+<li>In the <a href="#effect-cards">card</a> of the effect, click <b class="ui">Strength and Zone</b>, the two overlapping squares in its header.</li>
+<li><b class="ui">Strength</b>: from 0 to 100%. At 0% you see the layer without the effect.</li>
+<li><b class="ui">Zone</b>: <b class="ui">Ellipse</b>, <b class="ui">Rectangle</b>, or one of the masks drawn on the layer.</li>
+<li>Place the zone in the picture, with its handles: move it, stretch it, turn it. <b class="ui">Feather</b> softens its edge.</li>
+</ol>
+<ul>
+<li>The two arrows next to <b class="ui">Zone</b> invert it: the effect then acts outside.</li>
+<li>Each setting has its stopwatch: an effect can arrive little by little, or its zone can follow a face.</li>
+<li>The cross next to <b class="ui">Strength and Zone</b> removes it all: the effect acts fully again, everywhere.</li>
+</ul>
+<p>To try it right away: <b class="ui">Help</b> › <b class="ui">Guided tours</b>, lesson <b class="ui">An Effect, Just Here</b>.</p>
+<p>Good to know:</p>
+<ul>
+<li>A drawn mask used as a zone stops cutting the layer. Its eye brings the cut back.</li>
+<li>An effect that bends a shape or a text takes an ellipse or a rectangle, not a drawn mask.</li>
+<li>The button is absent where half an effect has no meaning: path operators, repeaters, text animators, and the objects of a 3D scene.</li>
+</ul>
+<!-- strength-and-zone-FIN -->
 <h2 id="animated-duplicator">Animated Duplicator <a class="anchor" href="#animated-duplicator" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Animated Duplicator</b> effect arranges copies of a layer and sets them in motion. The layer can be a shape, a text, an image or a drawing. To go fast, choose a <b class="ui">Preset</b>: one click sets everything. Otherwise the settings come in groups:</p>
 <figure><video class="clip" src="media/help/dupli.mp4" poster="media/help/dupli.jpg" width="1520" height="1020" controls muted loop playsinline preload="none" aria-label="One shape becomes a sunflower, then breathing circles, then a clock"></video><figcaption>Three presets on the same shape: Sunflower, Breathing circles, Clock.</figcaption></figure>
@@ -109,6 +131,86 @@
 </ul>
 <p>On a placed comp, turn on <b class="ui">Through Its Camera</b> first, or put an adjustment layer inside it.</p>
 <!-- redraw-by-hand-FIN -->
+<!-- new-looks-DEBUT -->
+<h2 id="new-looks">Glass, neon, film, dust: twenty-five looks <a class="anchor" href="#new-looks" aria-label="Link to this section">#</a></h2>
+<p>All of them are in the effect list, under the family shown in <a href="#every-effect">the table below</a>.</p>
+<figure><a class="shot" href="img/twenty-five-effects.jpg"><img src="img/twenty-five-effects.jpg" width="1800" height="1000" alt="The twenty-five effects, each on a picture or a text" loading="lazy"></a><figcaption>Each effect, rendered by the kit.</figcaption></figure>
+<ul>
+<li><b class="ui">Liquid Merge</b>, <b class="ui">Liquid Glass</b>, <b class="ui">Magnifier</b> and <b class="ui">Ball</b> act on what is below: add an adjustment layer, then the effect. For <b class="ui">Liquid Merge</b>, the <b class="ui">Radius</b> sets how far apart two shapes can be and still join.</li>
+<li><b class="ui">Blend into Background</b>: in <b class="ui">Background layer</b>, choose the image or video behind. Without it, the edge takes the color you set.</li>
+<li><b class="ui">Page Turn</b>, <b class="ui">Ink Spread</b> and <b class="ui">Turn to Dust</b>: keyframe <b class="ui">Transition completion</b> from 0 to 100.</li>
+<li><b class="ui">Camera Shake</b>: set <b class="ui">Impact length (seconds)</b> above 0 for a single impact, and <b class="ui">Start time (seconds)</b> for when it happens.</li>
+<li><b class="ui">Oil Paint</b>, <b class="ui">Paper Cutout</b>, <b class="ui">Turn to Dust</b> and <b class="ui">Ink Swirls</b> take longer to compute than the others.</li>
+</ul>
+<!-- new-looks-FIN -->
+<!-- rain-on-glass-DEBUT -->
+<h2 id="rain-on-glass">Rain on a window <a class="anchor" href="#rain-on-glass" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Rain on Glass</b> shows an image or a video through a wet window. On an adjustment layer, it covers everything below.</p>
+<figure><a class="shot" href="img/rain-on-glass.jpg"><img src="img/rain-on-glass.jpg" width="960" height="540" alt="A landscape seen through a wet, slightly foggy window" loading="lazy"></a><figcaption>One image, one effect.</figcaption></figure>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">For…</th><th scope="col">Set…</th></tr></thead><tbody>
+<tr><td>a side window, in the rain</td><td><b class="ui">Glass Tilt</b> at 90°: the drops run straight down</td></tr>
+<tr><td>a windshield</td><td><b class="ui">Glass Tilt</b> around 30°, more <b class="ui">Water Sheet</b>, and <b class="ui">Wiper Sweeps per Minute</b>, 40 for example</td></tr>
+<tr><td>a car that moves</td><td><b class="ui">Head Wind</b>: the air pushes the drops up. <b class="ui">Side Wind</b> tilts the trickles</td></tr>
+<tr><td>a window seen from the side</td><td><b class="ui">Glass View Angle</b>: the drops get narrower</td></tr>
+<tr><td>a cold evening</td><td>more <b class="ui">Fog</b>, with <b class="ui">Wipe Marks</b> where a hand passed</td></tr>
+</tbody></table></div>
+<ul>
+<li><b class="ui">Blur Behind Glass</b> sets how out of focus the background is. The drops stay sharp.</li>
+<li>The water moves by itself. <b class="ui">Speed</b> slows it down or speeds it up, <b class="ui">Evolution</b> lets you drive it with keyframes or an expression.</li>
+<li>It is a heavy effect. If the preview is slow, lower the preview resolution.</li>
+</ul>
+<!-- rain-on-glass-FIN -->
+<!-- fire-DEBUT -->
+<h2 id="fire">Set a layer on fire <a class="anchor" href="#fire" aria-label="Link to this section">#</a></h2>
+<p><b class="ui">Fire</b> makes flames that curl, stretch and break up, because they come from a real fluid simulation. Select a shape, a text or an image, then click <b class="ui">Fire</b> in the effect list.</p>
+<figure><video class="clip" src="media/help/fire.mp4" poster="media/help/fire.jpg" width="1520" height="854" controls muted loop playsinline preload="none" aria-label="A torch, then a text and a blue fire"></video><figcaption>A hearth on a torch, the outline of a text, and other colors.</figcaption></figure>
+<ol>
+<li>The flames are calculated on their own, for the whole comp. A bar shows how far it has got, and you can keep working.</li>
+<li>Play the comp. Nothing is calculated again: each frame is ready.</li>
+<li>If you change what makes the flames move, the panel offers <b class="ui">Recalculate the Fire</b>. Until you click it, you keep the flames you had.</li>
+</ol>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">For…</th><th scope="col">Set…</th></tr></thead><tbody>
+<tr><td>a torch or a candle</td><td><b class="ui">What Burns</b> on <b class="ui">A Hearth</b>, and <b class="ui">Hearth Size</b></td></tr>
+<tr><td>a logo or a title</td><td><b class="ui">What Burns</b> on <b class="ui">The layer's outline</b> or <b class="ui">The whole surface</b></td></tr>
+<tr><td>flames alone, without the layer</td><td><b class="ui">Fire Goes</b> on <b class="ui">Instead of the Layer</b></td></tr>
+<tr><td>a blue or green fire</td><td>the four colors, from <b class="ui">Flame Edge</b> to <b class="ui">Hottest Core</b></td></tr>
+<tr><td>a fire that catches at the start</td><td><b class="ui">Already Burning For (Seconds)</b> on 0, with keyframes on <b class="ui">Fire intensity</b></td></tr>
+</tbody></table></div>
+<ul>
+<li>Live settings: colors, brightness, glow, opacity, smoke and embers. Everything else needs a new calculation: strength, height, swirl, wind, size, or a layer that moves differently.</li>
+<li>When the layer moves, the flames trail behind it.</li>
+<li>The frames are stored in a folder next to the project, named after the layer. Move it with the project.</li>
+<li>To go faster, open <b class="ui">Fire Calculation</b> and choose <b class="ui">Fast</b>, or shorten the comp while you try things out.</li>
+<li>A Rive or Lottie file cannot hold these flames: the export leaves them out and says so. Export a video instead.</li>
+</ul>
+<p>For a fire without any calculation, simpler and softer, see the Fire preset of <a href="particles.html">Particles</a>.</p>
+<!-- fire-FIN -->
+<h2 id="fractals">Draw a fractal <a class="anchor" href="#fractals" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Fractals</b> family of the effect list holds seven effects. Each one fills the layer: a shape, a text or an image gives it its outline.</p>
+<figure class="shot"><img src="img/fractals.jpg" width="1600" height="675" loading="lazy" alt="Twelve pictures made with the Fractals effects"><figcaption>The seven effects, with different palettes.</figcaption></figure>
+<ol>
+<li>Add <b class="ui">Mandelbrot and Julia</b> to a solid. It appears whole, in the middle of the layer.</li>
+<li>In <b class="ui">Place</b>, choose <b class="ui">Seahorses</b> or another place, then raise <b class="ui">Zoom (×2)</b>. Each step doubles the size.</li>
+<li>For a zoom that never ends, put a key on <b class="ui">Zoom (×2)</b> at 0, another at 15: the pace stays steady.</li>
+</ol>
+<div class="table"><table class="c2">
+<thead><tr><th scope="col">For…</th><th scope="col">Set…</th></tr></thead><tbody>
+<tr><td>a shape that slowly changes</td><td><b class="ui">Drawing</b> on <b class="ui">One Julia Shape</b>, then <b class="ui">Drift</b></td></tr>
+<tr><td>your own image inside the fractal</td><td><b class="ui">Coloring</b> on <b class="ui">The Layer's Image</b></td></tr>
+<tr><td>an embossed look</td><td><b class="ui">Look</b> on <b class="ui">Embossed</b></td></tr>
+<tr><td>a snowflake or a tree that grows</td><td><b class="ui">Geometric Fractal</b>, with keys on <b class="ui">Steps</b></td></tr>
+<tr><td>a volume that turns</td><td><b class="ui">3D Fractal</b>, with <b class="ui">Turns per Minute</b></td></tr>
+<tr><td>a texture that loops</td><td><b class="ui">Full Fractal Noise</b>, with <b class="ui">Speed</b> and <b class="ui">Loop (seconds)</b></td></tr>
+</tbody></table></div>
+<ul>
+<li><b class="ui">Palette</b> offers nine sets of colors. <b class="ui">My Colors</b> shows four colors of your choice.</li>
+<li>Everything is live: nothing to calculate beforehand.</li>
+<li>Mandelbrot and Julia with a power of 2 stay sharp down to a zoom of about 17. The others stop at about 12: beyond, the picture breaks into squares.</li>
+<li><b class="ui">3D Fractal</b> and the <b class="ui">Very Fine</b> detail are heavy. Set them lower while you work.</li>
+<li>These effects do not go on an effects layer.</li>
+</ul>
 <h2 id="effects-that-need-something">Effects that need something <a class="anchor" href="#effects-that-need-something" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong><b class="ui">Color Lookup Table</b></strong>: click <b class="ui">Choose a .cube file…</b>, then adjust with <b class="ui">Amount</b>. The table is stored in the project, so you can move the file afterwards.</li>
@@ -134,6 +236,8 @@
 <tr id="fx-dblur"><td><b class="ui">Motion Streak</b></td><td>Blur in one direction, like a streak.</td><td>images, adjustment layer</td></tr>
 <tr id="fx-rblur"><td><b class="ui">Zoom and Spin Blur</b></td><td>Blur from a center, zooming or spinning.</td><td>images, adjustment layer</td></tr>
 <tr id="fx-sharp"><td><b class="ui">Sharpen</b></td><td>Sharpens everything below.</td><td>adjustment layer</td></tr>
+<tr id="fx-objectif"><td><b class="ui">Lens Blur</b> (0.9.0)</td><td>Blurs like a camera lens: each bright point becomes a disc or a polygon.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-progressif"><td><b class="ui">Progressive Blur</b> (0.9.0)</td><td>Stays sharp in a band or a circle, and blurs more and more around it.</td><td>images, adjustment layer</td></tr>
 </tbody></table></div>
 <p>With <b class="ui">Quality</b> on <b class="ui">Fine</b>, these blurs have no steps and no grain: <b class="ui">Blur</b>, <b class="ui">Motion Streak</b>, <b class="ui">Zoom and Spin Blur</b>, and the soft edges of <b class="ui">Glow</b>, <b class="ui">Shadow</b> and <b class="ui">Mask</b> (0.8.7).</p>
 <ul>
@@ -159,6 +263,7 @@
 <tr id="fx-photo"><td><b class="ui">Tinted glass</b> (0.8.2)</td><td>A tinted glass in front of the picture.</td><td>shapes, text, images, folders, adjustment layer</td></tr>
 <tr id="fx-balance"><td><b class="ui">Color shift by tone</b> (0.8.2)</td><td>Adjusts shadows, midtones and highlights apart.</td><td>shapes, text, images, folders, adjustment layer</td></tr>
 <tr id="fx-palette"><td><b class="ui">Color Cycle</b> (0.8.5)</td><td>Five colors that follow the light of the picture and can turn.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-garde"><td><b class="ui">Leave One Color</b> (0.9.0)</td><td>Keeps a single color and turns the rest gray.</td><td>shapes, text, images, adjustment layer</td></tr>
 </tbody></table></div>
 <h3 id="channel">Channel <a class="anchor" href="#channel" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -170,6 +275,7 @@
 <tr id="fx-couche"><td><b class="ui">Mix another layer</b> (0.8.2)</td><td>Blends another layer into this one, with a blending mode.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-mixer"><td><b class="ui">Channel Blender</b> (0.8.5)</td><td>Rebuilds each channel from a share of all three: swap red and blue, false infrared.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-rvb"><td><b class="ui">Split Colors</b> (0.8.5)</td><td>Pulls red and blue apart, with an optional shake.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-bord"><td><b class="ui">Blend into Background</b> (0.9.0)</td><td>The light of the background spills over the edge of the layer.</td><td>shapes, text, images</td></tr>
 </tbody></table></div>
 <h3 id="generate">Generate <a class="anchor" href="#generate" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -199,6 +305,9 @@
 <tr id="fx-speed"><td><b class="ui">Action Lines</b> (0.8.5)</td><td>Lines rushing to a point, as in a manga.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-stars"><td><b class="ui">Flying Stars</b> (0.8.5)</td><td>Stars that fly toward you.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-fluide"><td><b class="ui">Liquid Gradient</b> (0.8.5)</td><td>Four colors that slowly mix.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
+<tr id="fx-volutes"><td><b class="ui">Ink Swirls</b> (0.9.0)</td><td>Swirls of three colors that keep turning.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-fuites"><td><b class="ui">Light Leaks</b> (0.9.0)</td><td>Warm light coming in from the edges, like on old film.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-niveaux"><td><b class="ui">Contour Lines</b> (0.9.0)</td><td>The lines of a hiking map, at random or from the light of the picture.</td><td>shapes, text, images, adjustment layer</td></tr>
 </tbody></table></div>
 <h3 id="style">Style <a class="anchor" href="#style" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -226,6 +335,19 @@
 <tr id="fx-crt"><td><b class="ui">Old TV Screen</b> (0.8.5)</td><td>Lines, color dots and flicker of an old screen.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-vhs"><td><b class="ui">Video Tape</b> (0.8.5)</td><td>Bleeding colors, wavy lines, bands of snow.</td><td>adjustment layer</td></tr>
 <tr id="fx-cannele"><td><b class="ui">Ribbed Glass</b> (0.8.5)</td><td>The picture seen through grooved glass.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-lueur"><td><b class="ui">Rich Glow</b> (0.9.0)</td><td>A soft halo that reaches far, stronger near the light.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-verre"><td><b class="ui">Liquid Glass</b> (0.9.0)</td><td>A rounded glass plate that bends and blurs what is behind it.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-pellicule"><td><b class="ui">Film Look</b> (0.9.0)</td><td>Grain, red halo, dust, scratches and shaking, like a film strip.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-liquide"><td><b class="ui">Liquid Merge</b> (0.9.0)</td><td>Shapes close to each other join like drops of water.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-neon"><td><b class="ui">Neon</b> (0.9.0)</td><td>Turns the outline into a lit tube.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-eclaire"><td><b class="ui">Lamp on a Drawing</b> (0.9.0)</td><td>Gives a flat drawing some relief and lights it with a lamp.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-papier"><td><b class="ui">Paper Cutout</b> (0.9.0)</td><td>A paper margin, torn or clean, with its shadow.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-metal"><td><b class="ui">Liquid Metal</b> (0.9.0)</td><td>Moving chrome reflections, with rainbow edges.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-huile"><td><b class="ui">Oil Paint</b> (0.9.0)</td><td>Brush strokes that follow the shapes of the picture.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-holo"><td><b class="ui">Hologram</b> (0.9.0)</td><td>Lines, flicker and shifted colors, half transparent.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-froisse"><td><b class="ui">Crumpled Paper</b> (0.9.0)</td><td>Folds the picture like paper that was crushed and opened again.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-trie"><td><b class="ui">Pixel Sorting</b> (0.9.0)</td><td>Drags the bright pixels into long trails.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-pluie"><td><b class="ui">Rain on Glass</b> (0.9.0)</td><td>Drops, trickles, fog and a wiper on a window, in front of the picture.</td><td>images, adjustment layer</td></tr>
 </tbody></table></div>
 <h3 id="perspective">Perspective <a class="anchor" href="#perspective" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -256,6 +378,9 @@
 <tr id="fx-ripple"><td><b class="ui">Water Rings</b> (0.8.5)</td><td>Waves that spread from a point.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-boil"><td><b class="ui">Boiling Line</b> (0.8.5)</td><td>The line shifts a little several times per second, as if redrawn.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-etire"><td><b class="ui">Stretched Pixels</b> (0.8.5)</td><td>Pulls the pixels into long streaks from a line.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-secousse"><td><b class="ui">Camera Shake</b> (0.9.0)</td><td>Shakes the picture, all along or for one shock that dies down.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-loupe"><td><b class="ui">Magnifier</b> (0.9.0)</td><td>A round magnifier with its frame, to move over the picture.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-sphere"><td><b class="ui">Ball</b> (0.9.0)</td><td>Wraps the picture around a turning ball.</td><td>images, adjustment layer</td></tr>
 </tbody></table></div>
 <h3 id="noise-grain">Noise &amp; Grain <a class="anchor" href="#noise-grain" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -263,12 +388,24 @@
 <tr id="fx-grain"><td><b class="ui">Grain</b></td><td>Film grain.</td><td>shapes, text, images, adjustment layer, folders</td></tr>
 <tr id="fx-fractal"><td><b class="ui">Clouds</b></td><td>Clouds, smoke, textures.</td><td>shapes, text, images, folders</td></tr>
 </tbody></table></div>
+<h3 id="fractals-list">Fractals <a class="anchor" href="#fractals-list" aria-label="Link to this section">#</a></h3>
+<div class="table"><table class="c3">
+<thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
+<tr id="fx-fractale"><td><b class="ui">Mandelbrot and Julia</b> (0.9.0)</td><td>Ten formulas to zoom into, as a whole map or as one Julia shape.</td><td>shapes, text, images</td></tr>
+<tr id="fx-newton"><td><b class="ui">Newton Fractal</b> (0.9.0)</td><td>Lace between basins of color.</td><td>shapes, text, images</td></tr>
+<tr id="fx-lyapunov"><td><b class="ui">Lyapunov Fractal</b> (0.9.0)</td><td>Metallic shapes at the edge of chaos.</td><td>shapes, text, images</td></tr>
+<tr id="fx-fracgeo"><td><b class="ui">Geometric Fractal</b> (0.9.0)</td><td>Triangles, carpet, snowflake, tree or any polygon, copied into itself step by step.</td><td>shapes, text, images</td></tr>
+<tr id="fx-apollon"><td><b class="ui">Circle Fractal</b> (0.9.0)</td><td>Bubbles, lace or nebula made of inverted circles.</td><td>shapes, text, images</td></tr>
+<tr id="fx-frac3d"><td><b class="ui">3D Fractal</b> (0.9.0)</td><td>Mandelbrot bulb and box, sponge, pyramid, temple: lit volumes you turn around.</td><td>shapes, text, images</td></tr>
+<tr id="fx-bruit"><td><b class="ui">Full Fractal Noise</b> (0.9.0)</td><td>Ten kinds of noise, every sub-detail setting, a perfect loop.</td><td>shapes, text, images</td></tr>
+</tbody></table></div>
 <h3 id="simulation">Simulation <a class="anchor" href="#simulation" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
 <thead><tr><th scope="col">Effect</th><th scope="col">What it does</th><th scope="col">Works on</th></tr></thead><tbody>
 <tr id="fx-shatter"><td><b class="ui">Break into Pieces</b></td><td>Breaks the layer into pieces that fly and fall.</td><td>shapes, text, images</td></tr>
 <tr id="fx-rope"><td><b class="ui">Line Gravity</b></td><td>A path that hangs and swings like a rope.</td><td>shapes, text</td></tr>
 <tr id="fx-particles"><td><b class="ui">Particles</b></td><td>Sends grains out of the layer: snow, sparks, confetti.</td><td>shapes, text, images</td></tr>
+<tr id="fx-feu"><td><b class="ui">Fire</b> (0.9.0)</td><td>Real flames that curl, smoke and throw embers, from a hearth or from the layer itself.</td><td>shapes, text, images</td></tr>
 </tbody></table></div>
 <h3 id="time">Time <a class="anchor" href="#time" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -289,6 +426,9 @@
 <tr id="fx-iris"><td><b class="ui">Iris Shutter</b></td><td>Wipes as a circle, a polygon or a star.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-gwipe"><td><b class="ui">Wipe Along a Gradient</b></td><td>Wipes following a layer's lights and darks.</td><td>shapes, text, images, folders</td></tr>
 <tr id="fx-brule"><td><b class="ui">Burning Paper</b> (0.8.5)</td><td>The layer goes away like burning paper.</td><td>shapes, text, images, folders</td></tr>
+<tr id="fx-page"><td><b class="ui">Page Turn</b> (0.9.0)</td><td>The picture rolls up and leaves like the page of a book.</td><td>images, adjustment layer</td></tr>
+<tr id="fx-encre"><td><b class="ui">Ink Spread</b> (0.9.0)</td><td>The layer appears or disappears in a spreading ink stain.</td><td>shapes, text, images, adjustment layer</td></tr>
+<tr id="fx-poussiere"><td><b class="ui">Turn to Dust</b> (0.9.0)</td><td>The picture breaks into grains that fly away.</td><td>images, adjustment layer</td></tr>
 </tbody></table></div>
 <h3 id="keying">Keying <a class="anchor" href="#keying" aria-label="Link to this section">#</a></h3>
 <div class="table"><table class="c3">
@@ -323,8 +463,8 @@
 </tbody></table></div>
 <nav class="step" aria-label="Previous, Next"><a rel="prev" href="folders-comps.html"><small>Previous</small>Folders and comps</a><a rel="next" href="presets.html"><small>Next</small>Presets</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#the-effect-list">The effect list</a></li><li><a href="#effect-cards">Effect cards</a></li><li><a href="#animated-duplicator">Animated Duplicator</a></li><li><a href="#redraw-by-hand">Redraw a layer with a pen or with chalk</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#the-effect-list">The effect list</a></li><li><a href="#effect-cards">Effect cards</a></li><li><a href="#strength-and-zone">Strength and zone of an effect</a></li><li><a href="#animated-duplicator">Animated Duplicator</a></li><li><a href="#redraw-by-hand">Redraw a layer with a pen or with chalk</a></li><li><a href="#new-looks">Glass, neon, film, dust: twenty-five looks</a></li><li><a href="#rain-on-glass">Rain on a window</a></li><li><a href="#fire">Set a layer on fire</a></li><li><a href="#fractals">Draw a fractal</a></li><li><a href="#effects-that-need-something">Effects that need something</a></li><li><a href="#limits">Limits</a></li><li><a href="#every-effect">Every effect</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.9. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.9.0. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>

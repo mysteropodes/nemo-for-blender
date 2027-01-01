@@ -21,7 +21,7 @@
 <a class="lang" href="../3d-camera.html" hreflang="en" lang="en">English</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html" aria-current="page">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Sommaire"><p class="group">Commencer</p><ul><li><a href="index.html">Accueil</a></li><li><a href="start.html">Démarrer</a></li><li><a href="interface.html">Interface et timeline</a></li></ul><p class="group">Animer</p><ul><li><a href="keyframes.html">Clés, easing et graphe</a></li><li><a href="shapes-text.html">Formes, plume et texte</a></li><li><a href="mattes-blending.html">Masques, caches, fusion</a></li><li><a href="folders-comps.html">Dossiers et compos</a></li><li><a href="effects.html">Effets</a></li><li><a href="presets.html">Préréglages</a></li><li><a href="particles.html">Particules</a></li><li><a href="expressions-scripts.html">Expressions et scripts</a></li><li><a href="expressions.html">Lexique des expressions</a></li><li><a href="3d-camera.html" aria-current="page">3D et caméra</a></li><li><a href="2d-animation.html">Animation 2D</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brosses et dessin dans l'espace</a></li><li><a href="image-bones.html">Des os dans une image</a></li><li><a href="controls.html">Contrôles et parents</a></li></ul><p class="group">Échanger</p><ul><li><a href="import-export.html">Import et export</a></li><li><a href="export-rive.html">Export Rive</a></li><li><a href="without-kit.html">Sans le kit</a></li></ul><p class="group">Référence</p><ul><li><a href="shortcuts.html">Raccourcis</a></li><li><a href="after-effects.html">D&#x27;After Effects à Nemo Kit</a></li><li><a href="troubleshooting.html">Dépannage et limites</a></li><li><a href="changelog.html">Nouveautés par version</a></li></ul></nav>
 <main id="main">
 <h1>3D et caméra</h1>
 <p class="lead">Passer un calque en 3D, poser une caméra, tourner autour de la scène, donner du volume.</p>
@@ -94,6 +94,16 @@
 </ul>
 <p>Un clic droit sur un objet l'ouvre dans la scène 3D, montre ce qui est animé, ou replie tout. Le champ de recherche de la timeline trouve aussi les objets.</p>
 <!-- objects-3d-FIN -->
+<!-- expressions-3d-DEBUT -->
+<h3 id="expressions-3d">Des expressions sur un objet 3D <a class="anchor" href="#expressions-3d" aria-label="Lien vers cette section">#</a></h3>
+<p><kbd>Alt</kbd> et clique sur le chronomètre d'un objet, d'une lumière ou d'une caméra, puis écris. C'est comme sur un calque : voir <a href="expressions-scripts.html#write-an-expression">Écrire une expression</a>.</p>
+<ul>
+<li>Une position est en mètres : <code>[Math.sin(time * 3), 0, 1]</code>. Une rotation, c'est trois angles, en degrés. Une échelle est en %.</li>
+<li><code>thisComp.layer("Cube")</code> trouve un objet de la scène, depuis n'importe quel calque.</li>
+<li>Pour qu'un texte suive un objet à l'image, écris ceci dans la position du texte : <code>thisComp.layer("Cube").toComp([0, 0, 0])</code>.</li>
+</ul>
+<p>Une propriété qui a déjà un pilote de Blender n'est pas touchée : enlève d'abord le pilote, dans la scène 3D.</p>
+<!-- expressions-3d-FIN -->
 <h3 id="materials-3d">Matière, opacité et effets d'un objet 3D <a class="anchor" href="#materials-3d" aria-label="Lien vers cette section">#</a></h3>
 <p>Choisir un objet de la scène 3D. <b class="ui">Propriétés</b> montre son opacité et douze aspects en images.</p>
 <figure><a class="shot" href="../img/materials-3d.png"><img src="../img/materials-3d.png" width="1068" height="376" alt="Les douze aspects sur le même objet rouge" loading="lazy"></a><figcaption>Mat, Satiné, Plastique, Métal, Chrome, Or, puis Verre, Verre dépoli, Néon, Irisé, Aplat et Cartoon.</figcaption></figure>
@@ -126,6 +136,51 @@
 <li>Ses images sont rangées à côté du projet : garde-les ensemble.</li>
 </ul>
 <!-- comp-on-3d-object-FIN -->
+<!-- 3d-models-DEBUT -->
+<h2 id="3d-models">Importer un modèle 3D <a class="anchor" href="#3d-models" aria-label="Lien vers cette section">#</a></h2>
+<p>Un fichier <code>.glb</code>, <code>.gltf</code>, <code>.fbx</code> ou <code>.obj</code> devient un calque de la compo, avec ses matières et son animation.</p>
+<ol>
+<li>Ouvre la compo.</li>
+<li>Dépose le fichier dessus, ou fais un clic droit dans un endroit vide : <b class="ui">Nouveau <span aria-hidden="true">›</span> Modèle 3D (GLB, FBX, OBJ)…</b></li>
+<li>Bouge-le, tourne-le, change sa taille et pose des clés, comme sur n'importe quel calque 3D.</li>
+</ol>
+<p>La compo passe en 3D toute seule. Si rien ne l'éclaire encore, une <a href="#environment-image">image d'ambiance</a> arrive avec le modèle. Le modèle est gardé dans le projet : tu peux déplacer ou supprimer le fichier.</p>
+<p>Quand le fichier a des animations, elles sont dans le volet <b class="ui">Modèle 3D</b>, sous <b class="ui">Propriétés</b> :</p>
+<ul>
+<li><b class="ui">Animation</b> : celle qui joue.</li>
+<li><b class="ui">Vitesse</b> : 100 %, c'est la vitesse du fichier.</li>
+<li><b class="ui">En boucle</b> : décoché, le modèle garde sa dernière pose.</li>
+<li><b class="ui">Partir d'ici</b> : l'animation commence à l'image affichée. Elle suit aussi le calque quand tu le glisses dans le temps.</li>
+</ul>
+<p>Le même volet a les aspects tout prêts des <a href="#materials-3d">objets 3D</a> : mat, métal, verre, néon… Un modèle prend aussi les effets des objets 3D, une opacité et un mode de fusion. <b class="ui">Remplacer le média…</b> met un autre modèle à sa place et garde les clés.</p>
+<ul>
+<li>Un modèle ne reçoit pas de cache et n'en est pas un. Précompose-le, puis donne le cache à cette compo.</li>
+<li>Dans une compo qui montre une scène 3D, importe le modèle dans cette scène.</li>
+<li>Il manque une image ? Certains fichiers <code>.fbx</code>, <code>.obj</code> et <code>.gltf</code> gardent leurs images à côté d'eux : laisse-les dans le même dossier pour l'import.</li>
+</ul>
+<h3 id="3d-models-preview">Un aperçu plus rapide <a class="anchor" href="#3d-models-preview" aria-label="Lien vers cette section">#</a></h3>
+<p>Quand l'<a href="interface.html#preview-in-memory">aperçu en mémoire</a> est allumé, le kit dessine les modèles, les lampes et les ombres avec son propre moteur 3D, avec tes calques 2D. Il n'y a rien à choisir : Blender prend le relais tout seul pour ce que ce moteur ne sait pas dessiner.</p>
+<ul>
+<li>Passent par Blender, et prennent plus de temps : le verre, les matières faites de nœuds, les lampes rectangulaires, une image d'ambiance visible, un effet, un mode de fusion ou un cache sur un modèle, et un modèle dans une compo posée.</li>
+<li>Les exports de ces compos sont toujours calculés par Blender. Un bord ou un reflet peut différer très légèrement de l'aperçu.</li>
+</ul>
+<!-- 3d-models-FIN -->
+<!-- environment-image-DEBUT -->
+<h2 id="environment-image">Éclairer avec une image d'ambiance <a class="anchor" href="#environment-image" aria-label="Lien vers cette section">#</a></h2>
+<p>Une image tout autour de la compo éclaire les modèles 3D et s'y reflète. Les calques à plat gardent leurs couleurs.</p>
+<ol>
+<li>Fais un clic droit dans un endroit vide : <b class="ui">Nouveau <span aria-hidden="true">›</span> Image d'ambiance</b>.</li>
+<li>Choisis l'une des huit, ou <b class="ui">Choisir une image…</b> pour la tienne, de préférence en HDR ou EXR et deux fois plus large que haute.</li>
+<li>Choisis le calque <b class="ui">Image d'ambiance</b> pour la régler, dans <b class="ui">Propriétés</b>.</li>
+</ol>
+<figure><a class="shot" href="../img/environment.jpg"><img src="../img/environment.jpg" width="1800" height="506" alt="La même fusée éclairée par quatre images d'ambiance" loading="lazy"></a><figcaption>La même fusée, éclairée par Intérieur, Studio, Couchant et Nuit.</figcaption></figure>
+<ul>
+<li><b class="ui">Intensité</b> et <b class="ui">Rotation</b> ont leur chronomètre : la lumière peut monter, ou faire le tour du modèle.</li>
+<li><b class="ui">Image visible</b> la met derrière les calques, à la place de la couleur de fond.</li>
+<li>L'œil du calque l'éteint. Une compo n'en a qu'une.</li>
+</ul>
+<p>Elle s'ajoute aux <a href="#lights">lumières</a> : l'image donne la lumière générale et les reflets, un projecteur donne une ombre nette. Les huit images sont livrées avec Blender, dans le domaine public.</p>
+<!-- environment-image-FIN -->
 <!-- lights-DEBUT -->
 <h2 id="lights">Lumières et ombres <a class="anchor" href="#lights" aria-label="Lien vers cette section">#</a></h2>
 <p><b class="ui">Nouveau <span aria-hidden="true">›</span> Lumière</b> ajoute un <b class="ui">Projecteur</b>, une <b class="ui">Ampoule</b> ou un <b class="ui">Soleil</b>. Il éclaire les calques choisis, sinon tous les calques 3D. Les autres gardent leur couleur unie.</p>
@@ -164,8 +219,8 @@
 </ul>
 <nav class="step" aria-label="Précédent, Suivant"><a rel="prev" href="expressions.html"><small>Précédent</small>Expressions : lexique et exemples</a><a rel="next" href="2d-animation.html"><small>Suivant</small>Animation 2D</a></nav>
 </main>
-<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#lights">Lumières et ombres</a></li><li><a href="#depth-blur">Flou de profondeur</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
+<nav class="toc" aria-label="Sur cette page"><p>Sur cette page</p><ul><li><a href="#go-3d">Passer en 3D</a></li><li><a href="#move-the-camera">Bouger la caméra</a></li><li><a href="#track-the-camera">Suivre la caméra d'une vidéo</a></li><li><a href="#scene-in-comp">Votre scène 3D dans la compo</a></li><li><a href="#3d-models">Importer un modèle 3D</a></li><li><a href="#environment-image">Éclairer avec une image d'ambiance</a></li><li><a href="#lights">Lumières et ombres</a></li><li><a href="#depth-blur">Flou de profondeur</a></li><li><a href="#solids">Volumes</a></li><li><a href="#go-further">Aller plus loin</a></li><li><a href="#limits">Limites</a></li></ul></nav>
 </div>
-<footer><p>Aide pour Nemo Kit 0.8.9. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
+<footer><p>Aide pour Nemo Kit 0.9.0. Nemo Kit est un logiciel libre, sous licence GNU GPL 3 ou ultérieure. <a href="https://github.com/mysteropodes/nemo-for-blender">Code et téléchargement sur GitHub</a>.</p><p>C'est un projet indépendant. After Effects n'est cité que pour comparer. Il n'est ni affilié à Adobe, à aescripts + aeplugins ou à la fondation Blender, ni approuvé par eux. Adobe et After Effects sont des marques d'Adobe. KBar et tous les autres noms appartiennent à leurs propriétaires.</p></footer>
 </body>
 </html>

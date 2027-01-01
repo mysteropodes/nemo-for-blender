@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit – Help Nemo Kit</title>
+<meta name="description" content="Lay your edits side by side in a sandbox, link them with arrows, and make them a film.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr/edit.html">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/search-en.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" hidden>Contents</button>
+<a class="brand" href="index.html"><img src="img/icon.svg" width="22" height="22" alt="">Nemo Kit <span>Help</span></a>
+<div class="find" role="search" hidden><label class="sr" for="q">Search the help</label><input id="q" type="search" placeholder="Search the help" autocomplete="off" aria-controls="hits" data-none="No results"><div id="hits" aria-live="polite" hidden></div></div>
+<a class="lang" href="fr/edit.html" hreflang="fr" lang="fr">Français</a>
+</header>
+<div class="frame">
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html">2D animation</a></li><li><a href="edit.html" aria-current="page">Edit</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<main id="main">
+<h1>Edit</h1>
+<p class="lead">Lay your edits side by side in a sandbox, link them with arrows, and make them a film.</p>
+<p>Click the <b class="ui">Edit</b> tab, at the top. The timeline becomes a sandbox without edges. Your comps are there as edits, and your images, videos and sounds as cards next to them. <b class="ui">Motion</b> brings the timeline back.</p><figure><a class="shot" href="img/edit-sandbox.png"><img src="img/edit-sandbox.png" width="1800" height="1100" alt="Three edits linked by arrows in a blue area, two other attempts below, a note, and four images in a dashed area" loading="lazy"></a><figcaption>The film at the top, the attempts below, the shots on the right.</figcaption></figure><p>An edit is an ordinary comp, and each clip is one of its layers. What you change in Motion shows in Edit, and the other way around. The <b class="ui">From Sandbox to Film</b> lesson, in <b class="ui">Help › Guided tours</b>, walks you through all this in two minutes.</p>
+<h2 id="sandbox">The sandbox <a class="anchor" href="#sandbox" aria-label="Link to this section">#</a></h2>
+<p>Put things down as they come. Nothing has to be linked or tidy: only what the arrows link goes into the film.</p><div class="table"><table class="c2">
+<thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Drag the name of an edit, a card or a note</td><td>Moves it. <kbd>S</kbd> turns snapping on and off</td></tr>
+<tr><td>Drag from an empty spot</td><td>Selects several items</td></tr>
+<tr><td>Wheel, or two fingers</td><td>Zooms, or moves around. Hold <kbd>Space</kbd> and drag, or take <kbd>H</kbd>, to move around</td></tr>
+<tr><td><kbd>M</kbd>, then click</td><td>New empty edit</td></tr>
+<tr><td><kbd>N</kbd>, then click</td><td>Note</td></tr>
+<tr><td><kbd>F</kbd></td><td>Shows everything</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>From an open edit: go and pick an item. You come back as soon as you drop it</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Removes the item from the sandbox. The comp or the file stays in the project</td></tr>
+<tr><td>Right-click</td><td>Import files, arrange a group in a grid, rename…</td></tr>
+</tbody></table></div>
+<h2 id="open-an-edit">Cut an edit <a class="anchor" href="#open-an-edit" aria-label="Link to this section">#</a></h2>
+<p>The small button at the top right of an edit opens it full size. A double-click on its name does the same. <kbd>Esc</kbd> goes back to the sandbox.</p><figure><a class="shot" href="img/edit-open.png"><img src="img/edit-open.png" width="1800" height="1100" alt="An open edit, with three images on the V1 track and a sound on the A1 track" loading="lazy"></a><figcaption>V tracks for the picture, A tracks for the sound. The line at the bottom says what the current tool does.</figcaption></figure><p>Drag a clip to move it, or its edge to trim it. <kbd>Alt</kbd> leaves a copy behind. Drop an image, a video, a sound or another comp from the sandbox or the <b class="ui">Project</b> panel to add it.</p><div class="table"><table class="c2">
+<thead><tr><th scope="col">Key</th><th scope="col">Tool</th></tr></thead><tbody>
+<tr><td><kbd>V</kbd></td><td>Selection</td></tr>
+<tr><td><kbd>C</kbd></td><td>Cut: click a clip</td></tr>
+<tr><td><kbd>T</kbd></td><td>Adjust: trims, moves a cut, slips or slides, depending on where you take the clip</td></tr>
+<tr><td><kbd>A</kbd></td><td>Takes everything that follows</td></tr>
+<tr><td><kbd>B</kbd></td><td>Trims and closes the gap</td></tr>
+<tr><td><kbd>N</kbd></td><td>Moves a cut: one clip gains what the other loses</td></tr>
+<tr><td><kbd>R</kbd></td><td>Stretches the speed</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Slips the content of the clip, which stays in place</td></tr>
+<tr><td><kbd>U</kbd></td><td>Slides the clip between its neighbors</td></tr>
+</tbody></table></div><div class="table"><table class="c2">
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td><kbd>Q</kbd> and <kbd>W</kbd></td><td>Remove what is before, or after, the playhead, and close the gap</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>Cuts at the playhead</td></tr>
+<tr><td><kbd>↑</kbd> and <kbd>↓</kbd></td><td>Previous cut, next cut</td></tr>
+<tr><td><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td><td>Backwards, stop, play. Press again to go faster</td></tr>
+<tr><td><kbd>I</kbd> and <kbd>O</kbd></td><td>In point, out point. <kbd>E</kbd> empties what is between them, <kbd>Shift</kbd>+<kbd>E</kbd> also closes the gap</td></tr>
+<tr><td><kbd>M</kbd></td><td>Marker. <kbd>Shift</kbd>+<kbd>M</kbd> goes to the next one</td></tr>
+<tr><td><kbd>D</kbd></td><td>Selects the clip under the playhead</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>←</kbd> and <kbd>Alt</kbd>+<kbd>→</kbd></td><td>Move the clip by one frame, by ten with <kbd>Shift</kbd></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>C</kbd> and <kbd>Cmd</kbd>+<kbd>V</kbd></td><td>Copies clips, pastes them at the playhead</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>R</kbd></td><td>Speed of the clip</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F</kbd></td><td>Freezes the frame</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Removes the clip, or closes the selected gap. <kbd>Shift</kbd>+<kbd>Delete</kbd> does both</td></tr>
+</tbody></table></div><p>On a sound, drag the line for the volume and the two dots for the fades. The lock of a track protects it from every gesture.</p>
+<h2 id="make-a-film">Link edits into a film <a class="anchor" href="#make-a-film" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Drag the circle on the right side of an edit onto the next one: an arrow joins them.</li>
+<li>Select the edits, then press <kbd>Cmd</kbd>+<kbd>G</kbd>: the area around them becomes a comp, in the order of the arrows.</li>
+<li>Click the name of the area, then <kbd>Space</kbd>, to watch the film. <b class="ui">See the Film</b> goes from an edit to the film, at the same moment.</li>
+</ol><p>The circle in the middle of an arrow is its transition: <b class="ui">Straight Cut</b>, <b class="ui">Crossfade</b>, <b class="ui">Wipe</b>, <b class="ui">Iris</b>, <b class="ui">Slats</b>, <b class="ui">Radial Wipe</b>, <b class="ui">Blocks</b> or <b class="ui">Push</b>. Drag one onto it from the <b class="ui">Assets</b> panel. A sound placed in the area, outside the edits, plays under the whole film.</p>
+<p>Lengthen or shorten an edit: the film follows. To try another ending, link the arrow to another edit. The area is a comp like any other: export it, or place it in another comp.</p>
+<h2 id="assets">Titles, transitions and backgrounds <a class="anchor" href="#assets" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Assets</b> panel holds animated titles, captions, solid and gradient backgrounds, transitions, and the comps you save as templates. Drag one onto an edit: the view shows the result before you drop it, and <kbd>Esc</kbd> changes your mind. After that, everything is set in <b class="ui">Properties</b>, as in Motion.</p>
+<h2 id="sounds">Sound library <a class="anchor" href="#sounds" aria-label="Link to this section">#</a></h2>
+<p>The <b class="ui">Sounds</b> button, or <kbd>Shift</kbd>+<kbd>S</kbd>, opens the library over the sandbox. <kbd>Space</kbd> stops the sound that plays.</p><figure><a class="shot" href="img/edit-sounds.png"><img src="img/edit-sounds.png" width="800" height="384" alt="The library: folders on the left, sounds and their waveforms on the right" loading="lazy"></a><figcaption>Search, listen, drag.</figcaption></figure><ul>
+<li>Click a sound to listen to it, drag it onto an edit to place it. A double-click places it at the playhead.</li>
+<li>The star keeps a sound in <b class="ui">Favorites</b>.</li>
+<li><b class="ui">Add a folder</b> links one of your own sound folders, which stays where it is. <b class="ui">Add sounds</b> copies files into <b class="ui">My sounds</b>, for every project.</li>
+<li>The fifty sounds that come with the kit are computed by its own code and given to the public domain (CC0): use them in any film.</li>
+</ul><p>The included sounds and those of <b class="ui">My sounds</b> are stored in the project when you use them. Those of a linked folder stay in their folder.</p>
+<h2 id="together">Edit together <a class="anchor" href="#together" aria-label="Link to this section">#</a></h2>
+<p>Several people can work in the same sandbox, live. Open <b class="ui">Together</b> from the <b class="ui">Window</b> menu and invite them: <a href="interface.html#work-together">see Work together</a>.</p><ul>
+<li>You see each person's mouse, with their name, and a frame in their color around what they hold. Edits, cards, notes, areas and arrows arrive as they are placed, with their images and sounds.</li>
+<li>Two people can prepare two attempts side by side, then link them.</li>
+<li>Undo only undoes your own changes.</li>
+<li>A person invited <b class="ui">To comment</b> shows things and writes comments, but moves nothing.</li>
+<li>An image already packed in the project, or an included sound, does not travel if you place it as a card while sharing.</li>
+</ul>
+<h2 id="good-to-know">Good to know <a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>In an open film, the order comes from the arrows: change it in the sandbox.</li>
+<li>The speed of a sound on its own does not change here.</li>
+<li>The project opens and renders the same without the kit. The sandbox itself needs it.</li>
+</ul>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="2d-animation.html"><small>Previous</small>2D animation</a><a rel="next" href="brushes-space.html"><small>Next</small>Brushes and drawing in space</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#sandbox">The sandbox</a></li><li><a href="#open-an-edit">Cut an edit</a></li><li><a href="#make-a-film">Link edits into a film</a></li><li><a href="#assets">Titles, transitions and backgrounds</a></li><li><a href="#sounds">Sound library</a></li><li><a href="#together">Edit together</a></li><li><a href="#good-to-know">Good to know</a></li></ul></nav>
+</div>
+<footer><p>Help for Nemo Kit 0.9.0. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+</body>
+</html>

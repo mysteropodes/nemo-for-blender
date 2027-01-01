@@ -21,7 +21,7 @@
 <a class="lang" href="fr/2d-animation.html" hreflang="fr" lang="fr">Français</a>
 </header>
 <div class="frame">
-<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
+<nav id="nav" class="side" aria-label="Contents"><p class="group">Start</p><ul><li><a href="index.html">Home</a></li><li><a href="start.html">Getting started</a></li><li><a href="interface.html">Interface and timeline</a></li></ul><p class="group">Animate</p><ul><li><a href="keyframes.html">Keyframes, easing and graph</a></li><li><a href="shapes-text.html">Shapes, pen and text</a></li><li><a href="mattes-blending.html">Masks, mattes, blending</a></li><li><a href="folders-comps.html">Folders and comps</a></li><li><a href="effects.html">Effects</a></li><li><a href="presets.html">Presets</a></li><li><a href="particles.html">Particles</a></li><li><a href="expressions-scripts.html">Expressions and scripts</a></li><li><a href="expressions.html">Expression vocabulary</a></li><li><a href="3d-camera.html">3D and camera</a></li><li><a href="2d-animation.html" aria-current="page">2D animation</a></li><li><a href="edit.html">Edit</a></li><li><a href="brushes-space.html">Brushes and drawing in space</a></li><li><a href="image-bones.html">Bones in an image</a></li><li><a href="controls.html">Controls and parenting</a></li></ul><p class="group">Exchange</p><ul><li><a href="import-export.html">Import and export</a></li><li><a href="export-rive.html">Rive export</a></li><li><a href="without-kit.html">Without the kit</a></li></ul><p class="group">Reference</p><ul><li><a href="shortcuts.html">Shortcuts</a></li><li><a href="after-effects.html">From After Effects to Nemo Kit</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="changelog.html">Changelog</a></li></ul></nav>
 <main id="main">
 <h1>2D animation</h1>
 <p class="lead">Draw frame by frame, compute in-betweens, fill with the paint bucket and use the guides.</p>
@@ -152,6 +152,21 @@
 <p>With the paint bucket, check <b class="ui">On a color layer</b>. The color goes under the line, on a layer of its own. One click fills the area on the whole run of drawings, in-betweens included, and the color follows when you fix the line.</p>
 <p>Step through the result: an area that opens up or goes behind another may need one more click.</p>
 <!-- color-layer-FIN -->
+<!-- color-rest-DEBUT -->
+<h2 id="color-the-rest">Color the rest from one drawing <a class="anchor" href="#color-the-rest" aria-label="Link to this section">#</a></h2>
+<p>When the character moves a lot, or every drawing is redone by hand, color a single drawing: the others take its colors.</p>
+<ol>
+<li>Pick the paint bucket, with <b class="ui">On a color layer</b>, and color one whole drawing.</li>
+<li>Stay on that drawing. In Properties, under <b class="ui">Color the Rest</b>, click <b class="ui">From This Drawing</b>. <kbd>Esc</kbd> stops the computation and changes nothing.</li>
+<li>An orange circle marks each area to check. The arrows around <b class="ui">To Check</b> take you from drawing to drawing; the check mark accepts the displayed drawing, <b class="ui">All Good</b> accepts them all.</li>
+<li>A color is wrong? Click in the area with the paint bucket. What you pour yourself no longer changes, even if you run it again.</li>
+</ol>
+<ul>
+<li><b>A color model sheet.</b> Choose another drawing layer under <b class="ui">Color the Rest</b>: its colored drawings are the models, in one or several poses.</li>
+<li><b>Only a part.</b> Select cells in the timeline: only those are colored.</li>
+<li><b>What it cannot guess.</b> An area left open is marked, without color: close it, or raise <b class="ui">Close gaps</b>. If the character turns around, check left and right.</li>
+</ul>
+<!-- color-rest-FIN -->
 <h2 id="floating-bar-and-guides">Floating bar and guides <a class="anchor" href="#floating-bar-and-guides" aria-label="Link to this section">#</a></h2>
 <p>The floating drawing bar holds the brush size and opacity, the line smoothing and the guides.</p>
 <ul>
@@ -194,6 +209,30 @@
 <li><b class="ui">Safe zones</b> and <b class="ui">Thirds</b> show in both frames. <b class="ui">End = Start</b> gives a still shot.</li>
 </ul>
 <!-- camera-frames-FIN -->
+<!-- exposure-sheet-DEBUT -->
+<h2 id="exposure-sheet">Exposure sheet <a class="anchor" href="#exposure-sheet" aria-label="Link to this section">#</a></h2>
+<p>The exposure sheet shows your drawings from top to bottom: one row per frame, one column per layer, and in each cell the number of the drawing on screen. You set the timing of the drawings by typing numbers.</p>
+<ol>
+<li>Click <b class="ui">X-Sheet</b>, above the cells.</li>
+<li>Click in a cell. The playhead goes there.</li>
+<li>With the mouse over the sheet, type a number, then <kbd>Enter</kbd>. That drawing shows there, and the next cell is ready.</li>
+</ol>
+<figure><a class="shot" href="img/exposure-sheet.png"><img src="img/exposure-sheet.png" width="1800" height="1100" alt="A face and its mouth on the exposure sheet, with the sound and the notes" loading="lazy"></a><figcaption>Each cell holds the number of its drawing.</figcaption></figure>
+<p>The same number in several places is the same drawing: correct it once and it changes everywhere. A number that does not exist yet leaves an empty cell, waiting for its drawing.</p>
+<table><thead><tr><th>Gesture</th><th>Result</th></tr></thead><tbody>
+<tr><td><kbd>X</kbd> or <kbd>0</kbd></td><td>Show nothing from here on</td></tr>
+<tr><td>Drag over cells, then type</td><td>Fills all these cells. What followed comes back after them</td></tr>
+<tr><td>Drag the selected cells</td><td>Moves them, <kbd>Alt</kbd> for a copy</td></tr>
+<tr><td>Drag the small line below a drawing</td><td>Holds it for longer or shorter, and the rest moves along</td></tr>
+<tr><td>Arrows</td><td>Previous or next frame, layer next to this one</td></tr>
+<tr><td>Wheel</td><td>Scrolls. <kbd>Alt</kbd>: taller or shorter rows. <kbd>Shift</kbd>: the next layers</td></tr>
+<tr><td>Double-click in the Notes column</td><td>Writes a note next to the frame</td></tr>
+<tr><td>Right-click</td><td>All the cell commands</td></tr>
+</tbody></table>
+<p><kbd>F5</kbd>, <kbd>F6</kbd>, <kbd>F7</kbd> and the other <a href="#keys">drawing keys</a> work too, with the mouse over the sheet. A drawing you replace everywhere goes to the <a href="#drawing-sheet">drawings panel</a>: type its number again and it comes back.</p>
+<p>Dots are <a href="#automatic-in-betweens">computed in-betweens</a>, without a number. A sound in the comp is drawn next to the frame numbers.</p>
+<p>The <b class="ui">⋮</b> menu renumbers the drawings, exports the sheet as <code>.xdts</code> or imports one. The file holds the numbers, their timing and the notes, not the drawings.</p>
+<!-- exposure-sheet-FIN -->
 <!-- drawing-sheet-DEBUT -->
 <h2 id="drawing-sheet">The drawings panel <a class="anchor" href="#drawing-sheet" aria-label="Link to this section">#</a></h2>
 <p>The <b class="ui">Drawings</b> panel shows a thumbnail for each key drawing of the selected layer. It also works with a placed comp: you pick its frame there.</p>
@@ -250,10 +289,10 @@
 <!-- lip-sync-FIN -->
 <h2 id="back-to-motion">Back to motion <a class="anchor" href="#back-to-motion" aria-label="Link to this section">#</a></h2>
 <p>A drawing is a layer: in the <b class="ui">Motion</b> tab it has its position, scale, parents and expressions. <b class="ui">Shapper</b> can bend it: see <a href="shapes-text.html#bend-a-layer">Bend a layer</a>.</p>
-<nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="brushes-space.html"><small>Next</small>Brushes and drawing in space</a></nav>
+<nav class="step" aria-label="Previous, Next"><a rel="prev" href="3d-camera.html"><small>Previous</small>3D and camera</a><a rel="next" href="edit.html"><small>Next</small>Edit</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#correct-several-drawings">Correct several drawings at once</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#fill-brush">Fill Brush</a></li><li><a href="#lasso">Lasso</a></li><li><a href="#strokes-to-another-layer">Send strokes to another layer</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#perspective-background">Perspective background</a></li><li><a href="#camera-frames">Camera frames</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#drawing-set">Drawing set</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#draw">Draw</a></li><li><a href="#automatic-in-betweens">Automatic in-betweens</a></li><li><a href="#correct-several-drawings">Correct several drawings at once</a></li><li><a href="#paint-bucket">Paint bucket</a></li><li><a href="#fill-brush">Fill Brush</a></li><li><a href="#lasso">Lasso</a></li><li><a href="#strokes-to-another-layer">Send strokes to another layer</a></li><li><a href="#color-layer">Color on its own layer</a></li><li><a href="#color-the-rest">Color the rest from one drawing</a></li><li><a href="#floating-bar-and-guides">Floating bar and guides</a></li><li><a href="#perspective-background">Perspective background</a></li><li><a href="#camera-frames">Camera frames</a></li><li><a href="#exposure-sheet">Exposure sheet</a></li><li><a href="#drawing-sheet">The drawings panel</a></li><li><a href="#drawing-set">Drawing set</a></li><li><a href="#linked-drawings">Linked drawings</a></li><li><a href="#shaky-line">Shaky line</a></li><li><a href="#lip-sync">Lip sync</a></li><li><a href="#back-to-motion">Back to motion</a></li></ul></nav>
 </div>
-<footer><p>Help for Nemo Kit 0.8.9. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
+<footer><p>Help for Nemo Kit 0.9.0. Nemo Kit is free software, under the GNU GPL 3 or later. <a href="https://github.com/mysteropodes/nemo-for-blender">Code and download on GitHub</a>.</p><p>This is an independent project. After Effects is named only to compare. It is not affiliated with, or endorsed by, Adobe, aescripts + aeplugins or the Blender Foundation. Adobe and After Effects are trademarks of Adobe. KBar and all other names belong to their owners.</p></footer>
 </body>
 </html>
