@@ -23,3 +23,5 @@ blender -b projet.blend --python pont/bascule.py -- <bibliothèque> <dossier> [s
 blender -b <projet du banc> --python pont/essai_bascule.py -- <bibliothèque> <dossier>
 ./mesure.sh <dossier de travail du banc>                        # tout, sur une vraie carte graphique
 ```
+
+Vello 0.12.1 (wgpu 30), essayé le 1er janvier 2027 sans carte graphique : images identiques au point près, en 1920 × 1080 et en 7680 × 4320, et aucun temps gagné. Il demande deux retouches (`request_adapter`, `get_mapped_range`) et nos changements de `fine.wgsl` et `config.rs` s'y reportent tels quels.

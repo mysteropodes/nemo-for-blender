@@ -1,0 +1,18 @@
+[package]
+name = "nemo-3d"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Montrer les modèles 3D de Nemo Kit dans l'aperçu, sans attendre EEVEE"
+
+[lib]
+name = "nemo_3d"
+crate-type = ["cdylib"]
+
+[dependencies]
+wgpu = "=29.0.4"
+pollster = "0.4.0"
+
+[profile.release]
+strip = true

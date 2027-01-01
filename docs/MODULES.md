@@ -1,6 +1,6 @@
 # Every file
 
-The 1038 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1046 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -168,6 +168,7 @@ The comp, its layers, the effects, the render.
 | `apercu_garde.py` | L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit |
 | `apercu_image.py` | L'aperçu en mémoire : prendre la compo à une image donnée, la garder sur la carte graphique, la remontrer |
 | `apercu_lus.py` | L'aperçu en mémoire : parmi les propriétés ajoutées à une compo, celles qui comptent pour l'image |
+| `apercu_modele3d.py` | Les modèles 3D importés dans l'aperçu : ouvre le moteur 3D à côté de celui des calques, et garde ce qu'il a déjà reçu d'une série d'images à l'autre |
 | `apercu_moteur.py` | L'aperçu en mémoire, calculé par le moteur 2D quand il sait dessiner la compo : la même image que l'export, plusieurs fois plus vite |
 | `apercu_objectif.py` | L'aperçu en mémoire d'une compo qui a un flou de profondeur |
 | `apercu_range.py` | L'aperçu : ce qui passe de la mémoire au disque, et retour |
@@ -480,10 +481,17 @@ The comp, its layers, the effects, the render.
 | `mips.py` | Les versions réduites d'une image que le kit dessine sur la carte graphique |
 | `modele3d.py` | Un modèle 3D (.glb, .gltf, .fbx, .obj) posé dans une compo comme un calque |
 | `modele3d_copie.py` | Le dossier que dessine le calque d'un modèle 3D (modele3d.py) : le trouver, en donner une copie à un calque dont l'animation part à un autre moment, et jeter ceux qui ne servent plus |
+| `modele3d_eclaires.py` | Les calques à plat qu'une lampe éclaire (eclairage.py), dans l'aperçu : le moteur 2D les dessine dans leur pleine couleur, puis les multiplie par une image de la lumière qu'ils reçoivent |
+| `modele3d_lumieres.py` | Ce qui éclaire les modèles 3D importés, pour le moteur 3D de l'aperçu : l'image d'ambiance, le soleil qu'elle contient, les lampes de la compo, et d'où chacune regarde pour trouver ses ombres |
+| `modele3d_mailles.py` | Les formes des modèles 3D importés, pour le moteur 3D de l'aperçu |
+| `modele3d_matieres.py` | Lire les matières des modèles 3D importés, pour le moteur 3D de l'aperçu : celles que fabrique un fichier .glb, .fbx ou .obj |
+| `modele3d_moteur.py` | Les modèles 3D importés d'une compo, dessinés par le moteur 3D du kit pour l'aperçu (apercu_moteur.py) : là où Blender calcule chaque image seize fois, une seule passe suffit ici |
+| `modele3d_pieces.py` | Les pièces d'un modèle 3D importé, pour le moteur 3D de l'aperçu : ses maillages, leur place à chaque image, les os qui les plient |
 | `modele3d_temps.py` | L'animation d'un modèle 3D : ses clés sont celles du fichier, lues depuis le début de son calque, à la vitesse et en boucle si on le veut |
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
 | `moteur_2d.py` | Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md) |
+| `moteur_3d.py` | Le moteur 3D de l'aperçu, vu de Python : l'enveloppe de sa bibliothèque (moteur_3d/CONTRAT.md) |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
 | `net_boucle.py` | Des calculs dans un groupe à eux, et une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète |

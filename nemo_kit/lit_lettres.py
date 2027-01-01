@@ -161,6 +161,7 @@ class Lettres:
         aretes, de = lit_formes._aretes(xy, lu.bouts, lu.debut, taille), qui[lu.bouts[lu.debut]]
         L = [(k, *lit_formes.contours(xy, aretes, de == k)) for k in np.unique(de)]
         self.tailles, self.points = np.concatenate([t for _k, t, _p in L]), np.concatenate([p for _k, _t, p in L]).astype(float)
+        self.cote = self.points.T.copy()
         self.de = np.concatenate([np.full(len(t), k) for k, t, _p in L])           # la lettre de chaque contour
         self.z = float(lu.xyz[0, 2])
         A, t, opacite, teinte = self._places(self._valeurs())
@@ -198,6 +199,22 @@ class Lettres:
             q = anime(v, self.lettres, *q)
         return q[0], q[1], q[3], q[4]
 
+    def _ranges(self, points, groupe):
+        """Les contours qui se voient, groupe par groupe → [(groupe, tailles, points)]"""
+        if not len(self.tailles):
+            return []
+        grand, debut = lit_formes.grands(self.tailles, points)
+        g = groupe[self.de]
+        if grand.all() and (g == g[0]).all():
+            return [(int(g[0]), self.tailles, points)]
+        ordre = np.flatnonzero(grand)
+        ordre = ordre[np.argsort(g[ordre], kind="stable")]
+        g, tailles = g[ordre], self.tailles[ordre]
+        depart = np.r_[0, np.cumsum(tailles, dtype=np.intp)]             # où commence chaque contour, une fois rangé
+        rang = np.repeat(debut[ordre] - depart[:-1], tailles) + np.arange(depart[-1])
+        p, neuf = points[rang], np.flatnonzero(np.diff(g, prepend=-1))
+        return [(int(g[a]), tailles[a:b], p[depart[a]:depart[b]]) for a, b in zip(neuf, [*neuf[1:], len(g)])]
+
     def morceaux(self):
         """Comme lit_formes.morceaux ; la même liste tant que rien ne bouge"""
         V = self._valeurs()
@@ -205,24 +222,26 @@ class Lettres:
             return self.derniers
         A, t, opacite, teinte = self._places(V)
         de = np.repeat(self.de, self.tailles)
-        points = (np.einsum("nij,nj->ni", A[de], self.points) + t[de]).astype(np.float32)
+        points = np.empty(self.points.shape, np.float32)
+        for c, (a, b) in enumerate(A.transpose(1, 2, 0)):                       # colonne par colonne, comme plus bas
+            points[:, c] = a[de] * self.cote[0] + b[de] * self.cote[1] + t[:, c][de]
         lus = {n: np.round(v.astype(np.float32) * 1024) / 1024 for n, v in ((TEINTE, teinte), (OPACITE, opacite[:, None])) if n in lit_formes._lus(self.matiere)}
         noms, la = sorted(lus), np.unique(self.de)
         tout = np.concatenate([lus[n] for n in noms], 1) if lus else np.zeros((len(A), 1), np.float32)
-        tete, rang = np.unique(tout[la], axis=0, return_inverse=True)
-        groupe = np.zeros(len(A), int)
-        groupe[la] = rang.ravel()
+        la_tout, groupe = tout[la], np.zeros(len(A), int)
+        if (la_tout == la_tout[0]).all():               # le plus souvent, toutes les lettres ont la même couleur
+            tete = la_tout[:1]
+        else:
+            tete, rang = np.unique(la_tout, axis=0, return_inverse=True)
+            groupe[la] = rang.ravel()
         if len(points):
-            x, y = points[:, 0], points[:, 1]           # colonne par colonne : cinq fois plus vite que les deux ensemble
+            x, y = points[:, 0], points[:, 1]           # cinq fois plus vite que les deux ensemble
             cadre = tuple(float(v) for v in (x.min(), y.min(), x.max(), y.max()))
         out = []
-        for k in range(len(tete)):
+        for k, tailles, p in self._ranges(points, groupe):
             lettre = la[groupe[la] == k][0]
-            ici = groupe[self.de] == k
-            tailles, p = lit_formes._sans_miettes(self.tailles[ici], points[np.repeat(ici, self.tailles)])
-            if len(tailles):
-                vu = {n: float(lus[n][lettre, 0]) if lus[n].shape[1] == 1 else lus[n][lettre].astype(float) for n in noms}
-                out.append(lit_formes.Morceau(self.matiere, tailles, p, self.z, cadre, None, vu))
+            vu = {n: float(lus[n][lettre, 0]) if lus[n].shape[1] == 1 else lus[n][lettre].astype(float) for n in noms}
+            out.append(lit_formes.Morceau(self.matiere, tailles, p, self.z, cadre, None, vu))
         self.avant, self.derniers = V, out
         return out
 

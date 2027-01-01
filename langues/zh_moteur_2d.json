@@ -14,7 +14,7 @@
  "le moteur 2D a fait tomber Blender": "2D 引擎导致 Blender 崩溃",
  "une scène 3D, ou un flou de profondeur": "3D 场景或景深模糊",
  "Calculer avec le moteur 2D": "使用 2D 引擎计算",
- "Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender": "2D 合成的计算速度快数倍。它无法绘制的合成仍由 Blender 处理",
+ "Les compos en 2D et les modèles 3D importés se calculent plusieurs fois plus vite. Ce que nos moteurs ne savent pas dessiner reste à Blender": "2D 合成和导入的 3D 模型计算速度快数倍。引擎无法绘制的内容仍由 Blender 处理",
  "Nemo Kit : le moteur 2D a arrêté Blender la dernière fois, l'aperçu s'en passe. Les préférences du kit peuvent le rallumer.": "Nemo Kit：上次 2D 引擎导致 Blender 崩溃，预览将不使用它。可在插件偏好设置中重新启用。",
  "un calque ne se voit que dans la vue, ou qu'au rendu": "某个图层仅在视图中或仅在渲染中可见"
 }

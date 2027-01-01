@@ -6,7 +6,7 @@ import threading
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, finesse, fusion_vue, rangement, refus_2d, tl_vue
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, apercu_modele3d, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
 NOM = "moteur 2D 4"                                     # dans la clé de chaque image : à changer si ses images changent
@@ -24,7 +24,7 @@ def permis(scene):
 
 
 def nom(scene):
-    return NOM if permis(scene) else ""
+    return NOM + apercu_modele3d.nom(scene) if permis(scene) else ""
 
 
 def raison(scene):
@@ -76,6 +76,7 @@ def rallume():
         _range(p)
     _refus.clear()
     apercu_course.oublie()
+    apercu_modele3d.rallume()
     _la["panne"] = False
 
 
@@ -130,6 +131,7 @@ def ferme():
     if c is not None:
         t = time.perf_counter()
         try:
+            apercu_modele3d.ferme()
             c.ferme()
         except (ReferenceError, RuntimeError) as e:     # le projet a changé pendant la lecture
             print("Nemo Kit, aperçu :", e)
@@ -151,7 +153,7 @@ def _compo(scene):
     if _couts.get(scene.session_uid, LONG) > LEGER and not _la["long"]:
         return None
     m = _moteur(scene)
-    if m is None:
+    if m is None or not apercu_modele3d.pret(scene):
         return None
     from . import lit_compo                             # chargé à la première image seulement
     t = time.perf_counter()
@@ -161,8 +163,9 @@ def _compo(scene):
         _la["essai"] = True
         _pose()
     fusion_vue.COUVERTE[:] = [True]
-    c = lit_compo.ouvre(scene, False)
+    c = lit_compo.ouvre(scene, False, apercu_modele3d.accepte())
     _la.update(compo=c, cout=0)
+    apercu_modele3d.ouvre(c, m)
     m.fond(*c.fond)
     c.envoie(m)
     _la["cout"] = _couts[scene.session_uid] = time.perf_counter() - t
@@ -181,7 +184,7 @@ def _perd(scene):
 
 def _comme_la_vue(c):
     """Ce que montre la vue est-il ce que montre le rendu ? Un calque choisi hors de sa durée n'y est qu'en fil de fer"""
-    return all(o.hide_render == o.hide_viewport or o.display_type == "WIRE" for o in c.calques_kit)
+    return all(o.hide_render == o.hide_viewport or o.display_type == "WIRE" for o in (*c.calques_kit, *c.modeles))
 
 
 def prend(scene, at, f, texture):
@@ -226,7 +229,10 @@ def prend(scene, at, f, texture):
         _refus[scene.session_uid] = etat, str(e)
     except Exception:                                   # un défaut du moteur : plus d'essai jusqu'à la prochaine ouverture de Blender
         traceback.print_exc()
-        _la["panne"] = True
+        if apercu_modele3d.fautif():
+            _refus[scene.session_uid] = etat, "le moteur 3D s'est arrêté"
+        else:
+            _la["panne"] = True
     finally:
         if _la["essai"]:                                # faite, refusée ou ratée : Blender est toujours là
             _la["essai"] = False
@@ -244,6 +250,7 @@ def adieu():
 def oublie():
     """Kit éteint, ou autre projet"""
     ferme()
+    apercu_modele3d.oublie()
     for k in [k for k, m in _moteurs.items() if m is not None]:
         _moteurs.pop(k).ferme()
     _couts.clear()
