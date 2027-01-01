@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 publish = false
-description = "Essai : montrer les modèles 3D de Nemo Kit sans EEVEE"
+description = "Montrer les modèles 3D de Nemo Kit dans l'aperçu, sans attendre EEVEE"
 
 [lib]
 name = "nemo_3d"

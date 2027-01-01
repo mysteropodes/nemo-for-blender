@@ -5,8 +5,6 @@ use std::f32::consts::PI;
 const LARGE: u32 = 1024;
 /// La rugosité de chaque niveau, flous de Blender cumulés : il part à chaque fois du niveau d'avant
 const ETAGES: [f32; 5] = [0.0, 0.108, 0.281, 0.467, 0.658];
-/// Au-delà, la lumière d'une image devient celle d'un soleil
-const SOLEIL: f32 = 10.0;
 const F16: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 
 pub struct Ciel {
@@ -17,8 +15,8 @@ pub struct Ciel {
     pub soleil: [f32; 8],
 }
 
-/// Ce que reçoit une surface mate, et le soleil tiré de ce qui dépasse
-fn recu(l: usize, h: usize, p: &mut [f32]) -> ([[f32; 4]; 4], [f32; 8]) {
+/// Ce que reçoit une surface mate, et le soleil tiré de ce qui dépasse ce seuil
+fn recu(l: usize, h: usize, p: &mut [f32], seuil: f32) -> ([[f32; 4]; 4], [f32; 8]) {
     let (mut s, mut d4, mut c) = ([[0f32; 4]; 4], [0f32; 4], [0f32; 3]);
     for y in 0..h {
         let b = (0.5 - (y as f32 + 0.5) / h as f32) * PI;
@@ -28,10 +26,10 @@ fn recu(l: usize, h: usize, p: &mut [f32]) -> ([[f32; 4]; 4], [f32; 8]) {
             let d = [a.cos() * b.cos(), a.sin() * b.cos(), b.sin()];
             let q = &mut p[(y * l + x) * 4..][..3];
             let fort = q[0].max(q[1]).max(q[2]);
-            if fort > SOLEIL {
+            if fort > seuil {
                 let mut long = 0.0;
                 for k in 0..3 {
-                    let trop = q[k] * (1.0 - SOLEIL / fort);
+                    let trop = q[k] * (1.0 - seuil / fort);
                     q[k] -= trop;
                     c[k] += trop * aire;
                     long += trop * trop;
@@ -57,9 +55,10 @@ fn recu(l: usize, h: usize, p: &mut [f32]) -> ([[f32; 4]; 4], [f32; 8]) {
     (s, [n[0], n[1], n[2], large, c[0], c[1], c[2], 0.0])
 }
 
-pub fn fait(q: &Carte, l: u32, h: u32, p: &[f32]) -> Ciel {
+/// seuil : au-delà, la lumière de l'image devient celle d'un soleil
+pub fn fait(q: &Carte, l: u32, h: u32, p: &[f32], seuil: f32) -> Ciel {
     let mut p = p.to_vec();
-    let (sh, soleil) = recu(l as usize, h as usize, &mut p);
+    let (sh, soleil) = recu(l as usize, h as usize, &mut p, seuil);
     let tous = reduit(l as usize, h as usize, p);
     let octets: Vec<Vec<u8>> = tous.iter().map(|n| n.iter().flat_map(|v| demi(*v).to_ne_bytes()).collect()).collect();
     let source = q.image(l, h, &octets, F16);

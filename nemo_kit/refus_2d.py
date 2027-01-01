@@ -50,7 +50,8 @@ def reste(s):
     return "un réglage de sortie particulier" if s.display_settings.display_device != "sRGB" else None
 
 
-def compo(s):
+def compo(s, modeles=False):
+    """modeles : des modèles 3D importés s'y dessinent à part (modele3d_moteur.py) ; l'image d'ambiance qui les éclaire ne se voit pas derrière les calques"""
     r, cam = s.render, s.camera
     if not s.get("ak_compo"):
         non("ce n'est pas une compo de Nemo Kit")
@@ -76,7 +77,10 @@ def compo(s):
         non("un effet s'applique à toute la compo")
     if decor is None and not kit("fusion_ordre").plain(s):
         non("le fond n'est pas une couleur unie")
-    if decor is None and s.world is not None and (courbes(s.world) or courbes(s.world.node_tree)):
+    fond = courbes(s.world.node_tree) if s.world is not None else set()
+    if modeles:
+        fond = {c for c in fond if not c.startswith('nodes["AK_ambiance')}
+    if decor is None and s.world is not None and (courbes(s.world) or fond):
         non("la couleur du fond est animée")
     if r.use_freestyle:
         non("un tracé Freestyle est allumé")

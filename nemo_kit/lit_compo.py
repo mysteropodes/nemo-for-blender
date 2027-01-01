@@ -11,11 +11,16 @@ NET = .3 / 100                                          # un flou plus court que
 class Compo:
     """Une compo prête à être dessinée ; fond : (r, v, b, a) linéaire. À fermer, ou à employer avec « with » : les effets que le moteur remplace sont éteints dans la vue en attendant"""
 
-    def __init__(self, scene, flou=True):
+    def __init__(self, scene, flou=True, modeles=None):
+        """modeles : dit si un modèle 3D importé se dessine à part, ou pourquoi non (modele3d_moteur.py) ; None : ces compos-là sont refusées"""
         self.scene, r = scene, scene.render
         ordre = self._ordre = refus.kit("fusion_ordre")
-        refus.compo(scene)
+        refus.compo(scene, modeles is not None)
         objets = [o for o in ordre.drawn(scene, lambda o: True) if o.type != "EMPTY" or o.instance_type != "NONE"]
+        self.modeles = [o for o in objets if modeles and refus.kit("decor_marques").modele(o)]
+        for o in self.modeles:
+            modeles(scene, o)
+        objets = [o for o in objets if o not in self.modeles]
         caches = {x for o in objets for x in lit_masques.sources(o)}
         objets = [o for o in objets if refus.kit("caches").DRAWN not in o]
         self.decor = refus.kit("decor_marques").du(scene)        # le calque qui montre une scène 3D (tranches_3d.py)
@@ -37,6 +42,8 @@ class Compo:
         self._eteint, self._leve, self._sales, self._note = lit_formes.Eteint(), lit_formes.Montre(()), set(), None
         self.instants = lit_instants.Instants(scene, flou)
         try:
+            for o in self.modeles:
+                self._eteint.prend(o, {m.name for m in o.modifiers})
             tous = {*self.calques_kit, *caches}
             for o in tous:
                 self._eteint.prend(o, {lit_masques.CACHE, *(m.name for _i, _k, m in lit_effets.halos(o))})
@@ -47,12 +54,14 @@ class Compo:
             with lit_formes.Montre(tous):
                 for o in tous:
                     self._releve(o)
-                if self.decor is None:                  # une scène 3D a besoin des vraies lettres : elles y font de l'ombre
+                if self.decor is None and not self.modeles:      # une scène 3D a besoin des vraies lettres : elles y font de l'ombre
                     self._textes = lit_lettres.prends([o for o in self.calques_kit if o not in caches])
             self._vivants = [o for o in self.calques_kit if refus.courbes(o.data) or any(m.show_viewport for m in o.modifiers)]
             self._dormaient = set()
             self._monte()
             plan = lit_pile.plan(self, objets)
+            if plan and self.modeles:
+                refus.non("un modèle 3D avec un calque d'effets, ou un dossier d'un bloc")
             self.pile = lit_pile.Pile(self, plan) if plan else None
             bpy.app.handlers.frame_change_post.append(self._ecoute)
             self._note = self._ecoute
@@ -405,7 +414,8 @@ class Compo:
             debut = np.searchsorted(self._maitres, np.arange(n + 1))
             L = [(j, np.arange(debut[j], debut[j + 1])) for j in rang.tolist()]
             L = [(j, lit_perspective.penche(self, self.objets[j], q, H, K) if fuit[j] else self.tout[q]) for j, q in L]
-            self.hauteurs = np.repeat(self._niveaux[[j for j, _q in L]], [len(q) for _j, q in L])
+            self.porteurs = np.repeat(np.array([j for j, _q in L], np.intp), [len(q) for _j, q in L])
+            self.hauteurs = self._niveaux[self.porteurs]
             return np.concatenate([q for _j, q in L]) if L else self.calques[:0]
         if len(rang) == n and (np.diff(rang) > 0).all():
             ordre = slice(None)
@@ -413,10 +423,15 @@ class Compo:
             place = np.full(n, n)
             place[rang] = np.arange(len(rang))
             ordre = np.argsort(place[self._maitres], kind="stable")[:int((place[self._maitres] < n).sum())]
-        self.hauteurs = self._niveaux[self._maitres[ordre]]
+        self.porteurs = self._maitres[ordre]            # à quel calque est chaque ligne
+        self.hauteurs = self._niveaux[self.porteurs]
         q = self.tout[ordre]
         self.calques[:len(q)] = q
         return self.calques[:len(q)]
+
+    def hauteur_de(self, j):
+        """De combien la surface de ce calque est devant son origine, dans son repère"""
+        return self._z[j]
 
     def _par_blocs(self, rang, fuit, H, K):
         """L'image d'une compo qui a des dossiers d'un bloc ou des calques d'effets"""
@@ -464,7 +479,7 @@ class Compo:
         return n
 
 
-def ouvre(scene, flou=True):
+def ouvre(scene, flou=True, modeles=None):
     """Prépare une compo. flou : avec son flou de mouvement ; la vue, elle, le montre net. Lève Refus, avec sa raison, si l'essai ne sait pas la dessiner"""
     w = bpy.context.window_manager.windows[0]
     if w.scene != scene:
@@ -473,7 +488,7 @@ def ouvre(scene, flou=True):
     scene.frame_set(scene.frame_current)
     lit_matieres.oublie()
     lit_formes._dernieres.clear()
-    c = Compo(scene, flou)
+    c = Compo(scene, flou, modeles)
     try:
         c.image()                                       # un calque penché ou deux calques confondus se disent dès l'ouverture
     except BaseException:
