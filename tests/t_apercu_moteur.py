@@ -2,7 +2,7 @@
 import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
-from bl_ext.user_default.nemo_kit import apercu_moteur as AM, finesse, moteur_2d
+from bl_ext.user_default.nemo_kit import apercu_cadre, apercu_moteur as AM, finesse, moteur_2d
 PART = os.environ.get("PARTIE") or "simple"; F = {"simple": [0, 30, 60], "lourd": [0, 40], "formes": [0, 30, 60]}[PART]
 def etat():
     """Tout ce que lire une compo pourrait laisser derrière soi"""
@@ -10,10 +10,16 @@ def etat():
 def monte():
     AG.reglages().apercu = True; AG.REPOS = 1e9; {"simple": simple, "lourd": lourd, "formes": formes}[PART](); C["la"] = moteur_2d.bibliotheque() is not None
     S().render.preview_pixel_size = "1"; print("INFO moteur", moteur_2d.bibliotheque(), "écran", bpy.context.preferences.system.pixel_size, flush=True); recadre()      # pleine taille, quel que soit l'écran
+def paire():
+    """Une image de taille paire, quelle que soit la fenêtre : sa moitié se compare alors point par point (demie). Impaire, la référence serait adoucie deux fois"""
+    r = AI.place(S())[3].region_3d
+    for _i in range(80):
+        if not any(n % 2 for n in apercu_cadre.mesure(S(), AI.place(S()))[2]): break
+        r.view_camera_zoom -= .05; r.update(); dessine(1)
 def posee():
     """La fenêtre a-t-elle fini de prendre sa place ? Sous Windows, elle s'agrandit parfois plusieurs secondes après le départ : l'image suivante n'aurait plus la même taille"""
     r = G("VIEW_3D", "WINDOW"); q = (W().width, W().height, r.width, r.height); pareil = C.get("taille") == q; C["taille"] = q
-    if not pareil: recadre()
+    if not pareil: recadre(); paire()
     return pareil
 def neuf():
     s = S(); ok("une compo neuve est au moteur, s'il existe ici", AM.permis(s) == C["la"], (AM.raison(s), finesse.MARQUE in s))
