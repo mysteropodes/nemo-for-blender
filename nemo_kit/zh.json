@@ -5008,7 +5008,7 @@
 "Les clés, les bords des calques et la tête de lecture s'accrochent aux temps quand on les tire": "拖动时，关键帧、图层边缘和播放头会吸附到节拍上",
 "Les commandes utilisées, avec leurs réglages. Ni nom de calque ou de fichier, ni texte tapé": "您使用过的命令及其设置。不包含图层名、文件名或输入的文字",
 "Les compos du projet": "项目的合成",
-"Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender": "2D 合成的计算速度快数倍。它无法绘制的合成仍由 Blender 处理",
+"Les compos en 2D et les modèles 3D importés se calculent plusieurs fois plus vite. Ce que nos moteurs ne savent pas dessiner reste à Blender": "2D 合成和导入的 3D 模型计算速度快数倍。引擎无法绘制的内容仍由 Blender 处理",
 "Les compos gardées dans le volet Modèles": "“模板”面板中保存的合成",
 "Les compos qui contiennent celle-ci, celles qu'elle contient, et les autres (Tab)": "包含此合成的合成、此合成包含的合成以及其他（Tab）",
 "Les copies": "副本播放",

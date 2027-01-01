@@ -5024,7 +5024,7 @@
 "Les clés, les bords des calques et la tête de lecture s'accrochent aux temps quand on les tire": "Keyframes, layer edges and the playhead snap to beats while you drag them",
 "Les commandes utilisées, avec leurs réglages. Ni nom de calque ou de fichier, ni texte tapé": "The commands you used, with their settings. No layer or file names, no typed text",
 "Les compos du projet": "The comps of the project",
-"Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender": "2D comps compute several times faster. Those it can't draw stay with Blender",
+"Les compos en 2D et les modèles 3D importés se calculent plusieurs fois plus vite. Ce que nos moteurs ne savent pas dessiner reste à Blender": "2D comps and imported 3D models compute several times faster. What our engines can't draw stays with Blender",
 "Les compos gardées dans le volet Modèles": "The comps saved in the Templates panel",
 "Les compos qui contiennent celle-ci, celles qu'elle contient, et les autres (Tab)": "Comps that contain this one, comps it contains, and the others (Tab)",
 "Les copies": "Copies play",

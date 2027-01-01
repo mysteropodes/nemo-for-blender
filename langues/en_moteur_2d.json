@@ -14,7 +14,7 @@
  "le moteur 2D a fait tomber Blender": "the 2D engine crashed Blender",
  "une scène 3D, ou un flou de profondeur": "a 3D scene, or depth blur",
  "Calculer avec le moteur 2D": "Compute with the 2D engine",
- "Les compos en 2D se calculent plusieurs fois plus vite. Celles qu'il ne sait pas dessiner restent à Blender": "2D comps compute several times faster. Those it can't draw stay with Blender",
+ "Les compos en 2D et les modèles 3D importés se calculent plusieurs fois plus vite. Ce que nos moteurs ne savent pas dessiner reste à Blender": "2D comps and imported 3D models compute several times faster. What our engines can't draw stays with Blender",
  "Nemo Kit : le moteur 2D a arrêté Blender la dernière fois, l'aperçu s'en passe. Les préférences du kit peuvent le rallumer.": "Nemo Kit: the 2D engine crashed Blender last time, the preview does without it. The kit's preferences can turn it back on.",
  "un calque ne se voit que dans la vue, ou qu'au rendu": "a layer only shows in the view, or only in the render"
 }

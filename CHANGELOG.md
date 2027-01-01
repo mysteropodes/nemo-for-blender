@@ -45,6 +45,9 @@
 - **3D models in a comp**: drop a `.glb`, `.gltf`, `.fbx` or `.obj` file on the comp, or *Import*, *3D Model*. The model becomes a layer: move it, turn it, give it keyframes, an opacity, a blend mode, effects, one of the ready-made looks. If the file has animations, the *3D Model* panel picks one, sets its speed and makes it loop. The project keeps the model: no need to hold on to the file.
   Good to know: a model cannot take a matte or be one; pre-compose it first, then give the matte to that comp. In a comp that shows a 3D scene, import the model into that scene.
 - **Environment image**: an image all around the comp lights the 3D models and shows in their reflections. Eight are ready to use (interior, studio, city, courtyard, forest, sunrise, sunset, night), or choose your own HDR or EXR. Its strength and rotation take keyframes, and *Show Image* puts it behind the layers. Flat layers keep their colors. A model that arrives in a comp without any light gets one by itself.
+- **Much faster preview of 3D models**: the kit now has its own 3D engine for the frames kept in memory, when a comp holds imported models, lights or shadows between layers. 2D and 3D layers are drawn together, with the animations, soft shadows and reflections of the models. Nothing to choose: Blender takes over by itself for what the engine cannot draw.
+  Good to know: exports are still computed by Blender, so an edge or a reflection may differ very slightly between the preview and the film. Glass, materials made of nodes, area lights, and effects or blend modes on a model go through Blender, which takes longer. On Macs with Apple silicon, Windows x64 and Linux x64.
+- **Animated texts and paths are ready sooner** in the preview kept in memory, with the same picture.
 
 **Fixed**
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
