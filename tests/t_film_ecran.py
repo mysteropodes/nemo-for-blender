@@ -1,7 +1,7 @@
 # Une compo posée « par sa caméra » : ce qu'on voit dans la vue est ce qu'on rend, à l'arrêt comme après un changement d'image
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from fusion_vue import *
-from bl_ext.user_default.nemo_kit import apercu_image, comp, comp_layer as cl, film_vue, filmed, folders, fx, precomp, units
+from bl_ext.user_default.nemo_kit import apercu_image, apercu_moteur, comp, comp_layer as cl, film_vue, filmed, folders, fx, precomp, units
 T = units.T(); K = {}; D = bpy.data
 def fond():
     with vue(): bpy.ops.nemo_kit.comp_settings(preset="CUSTOM", width=960, height=540, fps=25, seconds=2, color=(.05, .06, .08), mode="2D")
@@ -20,7 +20,10 @@ def penche(): K["k"].rotation_euler.y = .7; K["k"].scale = (.7, .7, 1); K["k"].u
 def teinte():
     with vue(): fx.add(bpy.context, K["k"], "invert")
     K["k"].update_tag(); folders.settle(S())
-def garde(on): return lambda: ok("l'aperçu en mémoire " + ("reprend" if on else "laisse une compo filmée à la vue"), bool(apercu_image.permis(S())) == on)
+def garde(filmee):
+    """L'aperçu garde aussi une compo filmée (ses images : t_apercu_film), mais jamais par le moteur 2D, qui ne sait pas la filmer"""
+    def f(): at = apercu_image.permis(S()); m = apercu_moteur.permis(S()); ok("l'aperçu en mémoire garde la compo, " + ("filmée, et c'est Blender qui la calcule" if filmee else "sans sa caméra"), bool(at) and not (filmee and m), (at, m))
+    return f
 def eteint(): K["k"].ak_par_camera = False
 def allume(): K["k"].ak_par_camera = True
 def temps():
@@ -48,6 +51,6 @@ def entier():
 def nette(): K["k"]["ak_opacite"] = 100.0; K["k"].update_tag(); cl.settle(S())
 P = [nette] + [g for k in (.5, .35, .2, .1) for g in (taille(k), rien, rien, quand(fine, 3, 240), rien, rien, petit(k))]
 DEBUT = [fond, rien, cadre, pose, rien, rien]          # PARTIE=1 : tel qu'il se rend ; PARTIE=2 : éteint, rallumé, réduit. Ensemble, trop long sans carte graphique
-L1 = [*E, garde(False), eteint, rien, rien, garde(True), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps]
+L1 = [*E, garde(True), eteint, rien, rien, garde(False), shot("film_eteint_vu"), allume, rien, rien, shot("film_rallume_vu"), temps]
 L2 = [image(24), rien, rien, taille(.35), rien, rien, entier, eteint, rien, rien, rien, allume, rien, rien, rien, entier, *P]
 Q = os.environ.get("PARTIE"); lance([*DEBUT, *(L1 if Q != "2" else []), *(L2 if Q != "1" else [])], .25)
