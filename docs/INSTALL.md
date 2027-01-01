@@ -4,7 +4,7 @@
 
 No experience with Blender needed. Do the steps in order.
 
-> **Version 0.8.9 is for Macs with Apple silicon, Windows and Linux (64-bit Intel or AMD).** The same file works on all three. Windows PCs with an ARM processor (Snapdragon, some Surface models) have [their own](#windows-pcs-with-an-arm-processor).
+> **Version 0.9.0 is for Macs with Apple silicon, Windows and Linux (64-bit Intel or AMD).** The same file works on all three. Windows PCs with an ARM processor (Snapdragon, some Surface models) have [their own](#windows-pcs-with-an-arm-processor).
 
 > **Already use Blender?** Your own workspaces and projects stay. You can [go back](#uninstall-and-get-the-old-blender-back).
 
@@ -18,8 +18,8 @@ No experience with Blender needed. Do the steps in order.
 
 | File | Where |
 |---|---|
-| `nemo_kit-0.8.9-windows-x64-mac-linux.zip` | the [Releases page](../../../releases) of this repository |
-| `nemo_kit-0.8.9-windows-arm.zip`, only for Windows PCs with an ARM processor | the same page |
+| `nemo_kit-0.9.0-windows-x64-mac-linux.zip` | the [Releases page](../../../releases) of this repository |
+| `nemo_kit-0.9.0-windows-arm.zip`, only for Windows PCs with an ARM processor | the same page |
 | Kease for Blender (optional) | [davideboscolo.com](https://davideboscolo.com/product/kease-extension-for-after-effects/) |
 
 **Do not unzip** the add-on files. On a Mac, Safari may unzip them by itself: turn off *Safari › Settings › General › Open "safe" files after downloading*, and download again.
@@ -32,7 +32,7 @@ The other PCs do not need this part, so the main file does not have it. If you s
 
 ## 3. Install Nemo Kit
 
-1. Open Blender, and drag `nemo_kit-0.8.9-windows-x64-mac-linux.zip` from the Finder (or your file manager) onto the Blender window.
+1. Open Blender, and drag `nemo_kit-0.9.0-windows-x64-mac-linux.zip` from the Finder (or your file manager) onto the Blender window.
 2. A small window opens. Keep **User Default** and **Enable Add-on** as they are, and click **OK**.
 
 ![Dropping the zip on Blender](media/install-02-drop-zip.png)
