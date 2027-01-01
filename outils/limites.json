@@ -254,6 +254,7 @@
    "fichiers",
    "film",
    "film_effets",
+   "film_apercu",
    "film_marques",
    "film_pile",
    "film_rendu",

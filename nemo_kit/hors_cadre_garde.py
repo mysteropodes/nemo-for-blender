@@ -51,6 +51,7 @@ def une_de_plus(scene, p):
     with apercu_image.ailleurs(scene, at, False):
         if scene.frame_current != f:
             scene.frame_set(f)
+        apercu_image.filme(scene, at, 4)
         at[3].region_3d.update()
         RESERVE.pose(cles[f], prend(scene, at, taille), 4 * taille[0] * taille[1], 1)
     return True

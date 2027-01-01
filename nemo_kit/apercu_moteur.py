@@ -6,7 +6,7 @@ import threading
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, apercu_modele3d, finesse, fusion_vue, rangement, refus_2d, tl_vue
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, apercu_modele3d, film_marques, finesse, fusion_vue, rangement, refus_2d, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
 NOM = "moteur 2D 5"                                     # dans la clé de chaque image : à changer si ses images changent
@@ -20,7 +20,7 @@ _la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False,
 
 def permis(scene):
     """Ses images viennent-elles du moteur, s'il ne refuse pas ?"""
-    return _voulu() and finesse.MARQUE in scene and not scene.render.film_transparent and refus_2d.reste(scene) is None and bibliotheque() is not None
+    return _voulu() and not film_marques.films(scene) and finesse.MARQUE in scene and not scene.render.film_transparent and refus_2d.reste(scene) is None and bibliotheque() is not None
 
 
 def nom(scene):

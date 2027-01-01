@@ -4,23 +4,25 @@ import itertools
 import time
 import bpy
 import numpy as np
-from . import apercu_fiche, apercu_lus, dossier, fusion_ordre, precomp, temps_lecture, tl_vue
+from . import apercu_fiche, apercu_lus, dossier, film_marques, fusion_ordre, precomp, temps_lecture, tl_vue
 from .apercu_fiche import bref
 from .units import T, backstage, gesture, in_comp
 
 _fiches, _sales, _leves, _doutes = {}, set(), {}, {}
+_legeres = {}                                           # {matière, décor ou arbre de nœuds: ce qui peut y changer sans que Blender signale un nœud}
+NOEUDS = bpy.types.Material, bpy.types.NodeTree, bpy.types.World
 _passagers = {}                                         # {élément: ce dont on doutait avant} : un calque animé déplacé sans clé. Changer d'image le remet en place, et le doute s'en va
 _numeros = itertools.count(1)                           # un doute n'a jamais le numéro d'un autre : ses images ne servent qu'à lui
-_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "yeux": None, "sauve": 0.0}
+_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0}
 FORME, PLACE, TEINTE = 1, 2, 4                          # ce que Blender dit avoir refait d'un élément
 _carte = {}                                             # la dernière rendue : {"quoi": de quoi elle dépend, "cles": {image: clé}}
 
 
 def oublie():
     """Autre projet, ou kit éteint : rien ne reste"""
-    for x in (_fiches, _sales, _leves, _doutes, _passagers, _carte):
+    for x in (_fiches, _sales, _leves, _doutes, _passagers, _carte, _legeres):
         x.clear()
-    _etat.update(version=_etat["version"] + 1, tout=True, image=None, muet=0, sauve=0.0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
+    _etat.update(version=_etat["version"] + 1, tout=True, arbres=True, image=None, muet=0, sauve=0.0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
 
 
 class muet:
@@ -41,9 +43,20 @@ def version():
 
 
 # ---------------------------------------------------------------- ce que Blender signale
+def _arbres(scene, dg):
+    """Un nœud retouché quelque part, même dans un calque que Blender ne suit pas : il le dit par sa sorte, sans dire lequel. Sans cela, les matières cachées n'ont pas à être relues"""
+    ici = scene.session_uid, scene.frame_current
+    if any(dg.id_type_updated(t) for t in ("MATERIAL", "NODETREE", "WORLD")) and (_etat.get("vu") == ici or not any(isinstance(u.id, NOEUDS) for u in dg.updates)):       # changer d'image recalcule celles qui sont animées
+        _etat["arbres"] = True
+    _etat["vu"] = ici
+
+
 @bpy.app.handlers.persistent
 def _change(scene, dg=None):
-    if _etat["muet"] or dg is None or not _fiches or not in_comp(scene) or backstage(scene):
+    if _etat["muet"] or dg is None or not _fiches:
+        return
+    _arbres(scene, dg)
+    if not in_comp(scene) or backstage(scene):
         return
     yeux, sur = [scene.render.preview_pixel_size, scene.ak_channel, scene.ak_exposure, scene.ak_see_shot, scene.ak_flot.look, *(o.hide_viewport for o in scene.objects)], False
     doute = yeux == _etat["yeux"] and time.perf_counter() > _etat["sauve"]       # montrer ou cacher un calque, régler la barre sous la compo, fait tout recalculer à Blender : une raison connue
@@ -51,7 +64,7 @@ def _change(scene, dg=None):
     seule = len(dg.updates) == 1                        # une scène est signalée avec chacun de ses calques : le doute, s'il y en a un, porte sur eux
     for u in dg.updates:
         x = u.id.original
-        if x.name.startswith(fusion_ordre.NAME):        # l'écran des modes de fusion : il montre l'image, il ne la change pas
+        if x.name.startswith((fusion_ordre.NAME, film_marques.PRISE)):       # l'écran des modes de fusion, l'image d'une compo filmée : ils montrent, ils ne changent rien
             continue
         if x.is_embedded_data:
             p = x.as_pointer()
@@ -94,7 +107,11 @@ def ombre():
 def _dans_l_ombre(vl):
     suivis = {x.original.session_uid for x in vl.depsgraph.ids}
     apercu_fiche.recharge()
-    return {k for k in _fiches if k not in suivis} | {x.session_uid for x in bpy.data.images}
+    K = {k for k in _fiches if k not in suivis} | {x.session_uid for x in bpy.data.images}
+    if not _etat["arbres"] and not _etat["tout"]:       # les plus longues à lire : seulement ce qui peut y changer sans un mot
+        K -= {x.session_uid for L in (bpy.data.materials, bpy.data.node_groups, bpy.data.worlds) for x in L if x.session_uid in K and _legeres.get(x.session_uid) == apercu_fiche.legere(x)}
+    _etat["arbres"] = False
+    return K
 
 
 # ---------------------------------------------------------------- les fiches
@@ -108,7 +125,7 @@ def _a_jour(scene, vl, plage, fin):
         _etat.update(plage=plage, tout=False)
         _etat["change"] = True
     _rassure(scene)
-    neuf, vus, todo = _etat.setdefault("neuf", set()), {}, [scene, *scene.objects]
+    neuf, vus, todo = _etat.setdefault("neuf", set()), {}, [scene, *scene.objects, *film_marques.mondes(scene)]
     while todo:
         x = todo.pop()
         k = x.session_uid
@@ -120,6 +137,8 @@ def _a_jour(scene, vl, plage, fin):
             if fin is not None and time.perf_counter() > fin:
                 return False
             g = apercu_fiche.fiche(x, *plage)
+            if isinstance(x, NOEUDS):
+                _legeres[k] = apercu_fiche.legere(x)
             if f is None or (f.fixe, f.entier) != (g.fixe, g.entier):
                 neuf.add(k)
             f = _fiches[k] = g
@@ -132,6 +151,7 @@ def _a_jour(scene, vl, plage, fin):
             todo.append(scene)
     for k in [k for k in _fiches if k not in vus]:
         del _fiches[k]
+        _legeres.pop(k, None)
         neuf.add(k)
     if _leves and not neuf and not _etat.pop("change", False) and _etat["image"] == scene.frame_current:
         L = [k for k in _leves.keys() & vus.keys() if not _filme(vus[k], _leves[k])]      # Blender a refait quelque chose, et rien de ce qu'on sait lire n'a changé
@@ -154,6 +174,8 @@ def _a_jour(scene, vl, plage, fin):
 
 def _filme(x, refait):
     """Une matière qui montre une vidéo : Blender la dit refaite à tout propos (vue recentrée, calque choisi). Sa fiche la lit en entier, et fait foi"""
+    if isinstance(x.get(film_marques.SHEET), int):                       # la feuille d'une compo filmée : elle est signalée chaque fois que son image est refaite
+        return True
     if isinstance(x, bpy.types.Object):
         M, su = [s.material for s in x.material_slots], not refait & PLACE
     else:
@@ -241,7 +263,7 @@ def calcule(scene, vl, a, b, vue, mot=_mot, rang=int):
     L = sorted(objs, key=lambda o: rang(o.session_uid))
     M = np.stack([objs[o] for o in L]) if L else np.zeros((0, b - a + 1), bool)
     suites, out = {o: _suite(o.session_uid) for o in L}, {}
-    base, z = _suite(scene.session_uid), a - _etat["plage"][0]
+    base, z = set().union(*(_suite(x.session_uid) for x in (scene, *film_marques.mondes(scene)))), a - _etat["plage"][0]
     groupes = {}
     for i in range(b - a + 1):
         groupes.setdefault(M[:, i].tobytes(), []).append(i)
@@ -308,6 +330,8 @@ def en_attente(scene):
     if _etat["plage"] is None or scene.frame_subframe:
         return True
     todo, vus = [scene, *scene.objects], set()
+    vl = bpy.context.view_layer if bpy.context.scene == scene else scene.view_layers[0]
+    suivis = {x.original.session_uid for x in vl.depsgraph.ids}       # hors de sa durée, dans la compo d'où il vient ou dans celle qu'on filme, un calque n'est pas à l'heure d'ici : sa valeur ne dit rien
     while todo:
         x = todo.pop()
         f = _fiches.get(x.session_uid)
@@ -315,7 +339,7 @@ def en_attente(scene):
             continue
         vus.add(x.session_uid)
         todo.extend(f.refs)
-        if _decale(scene, x):
+        if x.session_uid in suivis and _decale(scene, x):
             return True
     return False
 

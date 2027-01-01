@@ -68,6 +68,8 @@
 - Fast exports: a repeated layer keeps its whole gradient on each copy, instead of one gradient stretched over all of them.
 - Fast exports: layers no longer vanish when a comp holds more large pictures than the graphics card can take at once. Blender draws those comps.
 - No more holes in the letters of a font opened from a file, where their strokes cross, once an effect or an animation draws them. For texts already in a project, the *Text* panel shows *Repair*.
+- The green preview bar also fills when the comp shows another one through its own camera, and when a layer animated in another comp or outside its duration used to block it.
+- Large edits: the preview starts again much sooner after each gesture, because hidden materials are no longer read again for nothing.
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
 - **A duplicated text keeps its own color**: with a variable font or animated letters, a copy (duplicated, pasted, or in a duplicated comp) kept showing the color of the original, whatever color was chosen for it.
 - **The playhead stops at the start of the comp**: Page Up, J, I and the numbered markers could take it to a negative timecode. To go there on purpose, check *Allow Negative Frames* in Blender's preferences, *Animation* section.
