@@ -50,9 +50,10 @@ def _pinceau():
         i.vertex_out(s)
         i.fragment_out(0, "VEC4", "c")
         i.vertex_source("void main() { ou = tex; gl_Position = ModelViewProjectionMatrix * vec4(pos, 0.0, 1.0); }")
+        # un axe à la fois : sur Mac, comparer deux vecteurs ne donne pas un oui ou un non
         # comme les images gardées de l'aperçu : Blender repasse la surcouche de la vue en gamma 2,2
         i.fragment_source("""void main() {
-            vec4 k = clamp(ou, 0.0, 1.0) == ou ? texture(img, ou) : vec4(0.0);
+            vec4 k = ou.x >= 0.0 && ou.y >= 0.0 && ou.x <= 1.0 && ou.y <= 1.0 ? texture(img, ou) : vec4(0.0);
             c = vec4(pow(max(k.rgb + (1.0 - clamp(k.a, 0.0, 1.0)) * fond.rgb, vec3(0.0)), vec3(2.2)), 1.0); }""")
         _nuanceur.append(gpu.shader.create_from_info(i))
     return _nuanceur[0]
