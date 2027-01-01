@@ -42,7 +42,7 @@ def forme(triangles):
     me.update(calc_edges=True)
     me.shade_smooth()
     m = D.materials.new("Peau")
-    b = m.node_tree.nodes["Principled BSDF"]
+    b = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
     b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (.7, .25, .08, 1), .3
     me.materials.append(m)
     return D.objects.new("Personnage", me), P[:, 2]
@@ -161,6 +161,9 @@ def va():
                 break
             yield .1
         b, y, par = serie(c)
+        if x.shape != y.shape:
+            dit(n, "000 triangles : la fenêtre a changé de taille pendant la mesure, à relancer")
+            continue
         d = np.abs(x - y).max(2)
         garde(f"{n}_blender", x)
         garde(f"{n}_moteur", y)
