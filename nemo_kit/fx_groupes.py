@@ -1,7 +1,7 @@
 """Les effets à beaucoup de réglages les rangent par groupes, qu'on replie dans le volet comme dans la timeline"""
-from . import boite_table, cloneur_table, fx_feu_table, fx_grains_table, souligne_table
+from . import boite_table, cloneur_table, fract_table, fx_feu_table, fx_grains_table, souligne_table
 
-TABLES = {t.KIND: t for t in (fx_grains_table, boite_table, cloneur_table, souligne_table, fx_feu_table)}
+TABLES = {t.KIND: t for t in (fx_grains_table, boite_table, cloneur_table, souligne_table, fx_feu_table, *fract_table.TABLES)}
 GROUPS = {k: t.GROUPS for k, t in TABLES.items()}       # sorte d'effet → ses groupes
 WHERE = {(k, q[0]): g[0] for k, G in GROUPS.items() for g in G for q in g[3]}      # (sorte, réglage) → son groupe
 NAMES = {g[0]: g[1] for G in GROUPS.values() for g in G}

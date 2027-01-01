@@ -981,3 +981,20 @@ f t_edit_sons_ecran
 f t_edit_lourd_ecran
 f t_edit_rogne
 f t_edit_outils_ecran
+p t_fractales reglages
+p t_fractales image
+p t_fractales ellipse
+p t_fractales text
+p t_fractales formules1
+p t_fractales formules2
+p t_fractales couleurs
+p t_fractales puissances
+p t_fractales figures
+p t_fractales volumes
+p t_fractales bruits
+p t_fractales vie
+p t_fractales zoom
+p t_fractales vide
+p t_sans_kit fractales_plates
+p t_sans_kit fractales_volume
+f t_fractales_ecran

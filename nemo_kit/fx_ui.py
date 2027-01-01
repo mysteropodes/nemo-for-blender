@@ -1,7 +1,7 @@
 """Le panneau « Options d'effet » (à gauche, F3) : ce que montre chaque carte. La liste des effets à poser est dans fx_vitrine.py."""
 import bpy
 from . import fx_table_3d as table_3d, decor_objets, boite_ui, curves, expr_notes, fx_pile, panes, text_range_ui, souligne_ui, ecrire_ui
-from . import cloneur_ui, fx, fx_cartes as cartes, fx_degrade_ui, fx_dosage_ui, fx_feu_ui, fx_forme, fx_grains_ui, fx_lut, fx_maille_ui, fx_ops
+from . import cloneur_ui, fract_table, fx, fx_cartes as cartes, fx_degrade_ui, fx_dosage_ui, fx_feu_ui, fx_forme, fx_grains_ui, fx_groupes_ui, fx_lut, fx_maille_ui, fx_ops
 from .decor_marques import ailleurs
 from .fx import CATS, CHOICE, FX, J, L, S
 from .fx_table_plus import G
@@ -31,7 +31,7 @@ def idle(kind, key, o, i, t):
     return kind == "rough" and key in {"genre", "net"} and o.type == "GREASEPENCIL"      # sur un dessin, c'est le trait lui-même qui se creuse
 
 
-ICONS = {"Flou et netteté": "MATFLUID", "Correction colorimétrique": "COLOR", "Canal": "IMAGE_ALPHA", "Génération": "SHADERFX", "Style": "LIGHT_SUN",
+ICONS = {"Flou et netteté": "MATFLUID", "Correction colorimétrique": "COLOR", "Canal": "IMAGE_ALPHA", "Génération": "SHADERFX", fract_table.FAMILLE: "FORCE_VORTEX", "Style": "LIGHT_SUN",
          "Perspective": "MOD_THICKNESS", "Déformation": "MOD_WAVE", "Bruit et grain": "TEXTURE", "Temps": "TIME", "Simulation": "PHYSICS", "Transition": "ARROW_LEFTRIGHT", "Masquage par transparence": "EYEDROPPER", "Contrôles": "OPTIONS", "Texte": "FONT_DATA", "Formes": "CURVE_BEZCIRCLE"}
 
 
@@ -148,6 +148,8 @@ def body(c, o, i, kind, t):
         fx_grains_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "feu":
         fx_feu_ui.draw(c, o, i, params(kind, o, i), rows)
+    elif kind in fract_table.KINDS:
+        fx_groupes_ui.draw(c, o, i, kind, params(kind, o, i), rows)
     elif kind == "cloneur":
         cloneur_ui.draw(c, o, i, params(kind, o, i), rows)
     elif kind == "boite":

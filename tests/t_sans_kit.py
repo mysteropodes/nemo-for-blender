@@ -113,6 +113,20 @@ def feu_090():      # deux feux calculés : au bord d'un texte, et sur un calque
     sc.frame_end = 30; o = lay("TEXT", "t", (.2, .8, 1), x=-1, s=.6); o.data.body = "Feu"; q = lay("RECT", "a", (.4, .4, .4), x=.7, y=-.4, s=.12); cles(q, "location", (0, (.4, -.4, 0)), (30, (1.2, -.4, 0)))
     for n, z in enumerate((o, q)): i = fx.add(C, z, "feu"); z[fx.prop(i, "finesse")] = 0.0; z[fx.prop(i, "avance")] = .4; z[fx.prop(i, "couche")] = float(n); cles_id(z, fx.prop(i, "eclat"), (0, 60.0), (30, 130.0)); fx.rebuild(z); fx_feu_pose.calcule(z, i)
 @essai
+def fractales_plates():      # Mandelbrot en zoom profond, Julia qui se promène, Newton, Lyapounov, cercles, flocon : clés sur le zoom, les étapes et la coupe
+    sc.frame_end = 30
+    for n, (k, c, a, b, v) in enumerate((("fractale", "zoom", 3.0, 15.0, dict(lieu=2)), ("fractale", "danse", 0.0, 200.0, dict(julia=1, couleurs=1)), ("newton", "nx", 0.0, 3.0, dict(relief=1)), ("lyapunov", "zoom", -1.0, 1.0, {}), ("apollon", "coupe", 0.0, 90.0, {}), ("fracgeo", "etapes", 1.0, 5.0, dict(figure=6)))):
+        o = lay("TEXT" if n == 1 else "RECT", f"f{n}", (.7, .4, .1), x=-1.6 + n % 3 * 1.6, y=.5 - n // 3, s=.25); i = fx.add(C, o, k)
+        for q, w in v.items(): o[fx.prop(i, q)] = w
+        cles_id(o, fx.prop(i, c), (0, a), (30, b)); fx.rebuild(o)
+@essai
+def fractales_volume():      # un volume qui tourne, et un bruit qui boucle mélangé à son calque
+    sc.frame_end = 30
+    for n, (k, c, a, b, v) in enumerate((("frac3d", "tourne", 0.0, 90.0, dict(finesse=0)), ("bruit", "evolution", 0.0, 90.0, dict(melange=4, vitesse=100.0, boucle=1.0)))):
+        o = lay("RECT", f"f{n}", (.7, .4, .1), x=-.9 + n * 1.8, s=.35); i = fx.add(C, o, k)
+        for q, w in v.items(): o[fx.prop(i, q)] = w
+        cles_id(o, fx.prop(i, c), (0, a), (30, b)); fx.rebuild(o)
+@essai
 def encre_reglage_088():
     lay("RECT", "a", (.4, .4, .4), s=.3); q = lay("ADJUST", "e"); i = fx.add(C, q, "craie"); q[fx.prop(i, "tenue")] = 4.0; fx.add(C, q, "croise"); cles_id(q, fx.prop(i, "contraste"), (0, 0.0), (30, 80.0))
 def effets_090(PART):      # les vingt-cinq effets de la 0.9 sur des formes, un texte et une image découpée, avec des clés sur ce qui les anime
