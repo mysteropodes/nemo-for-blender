@@ -1,7 +1,7 @@
 """Le panneau « À plusieurs » : ouvrir le projet aux autres, copier une invitation, rejoindre, voir qui est là et le suivre. Rien ne part sur le réseau avant qu'on ait cliqué."""
 import bpy
 from bpy.props import EnumProperty, IntProperty, StringProperty
-from . import decor_marques, partage_code, partage_entree, partage_messages, partage_session as PS, remarques_ui
+from . import decor_marques, partage_code, partage_entree, partage_messages, ronds_personnes, partage_session as PS, remarques_ui
 from .reperes import partout
 
 VOLETS = []                                             # ce que d'autres fichiers ajoutent sous la liste des personnes : (place, contexte, session)
@@ -183,11 +183,17 @@ def _redessine():
     s = PS.ouverte()
     if s is not None and s.moi in s.gens:
         remarques_ui.MOI["teinte"] = s.gens[s.moi]["teinte"]
+    ronds_personnes.suit(s)
     remarques_ui.MOI["commente"] = s.gens.get(s.moi, {}).get("nom", s.nom) if s is not None and s.role == "commenter" else ""
     if bpy.context.window_manager.windows:
         for a in partout(bpy.context):
             if a.type in {"NLA_EDITOR", "VIEW_3D"}:
                 a.tag_redraw()
+
+
+def _ronds():
+    """Une arrivée ou un départ ne passe pas toujours par _redessine : les ronds se vérifient aussi au rythme du partage"""
+    ronds_personnes.suit(PS.ouverte())
 
 
 classes = (AK_OT_partage, AK_OT_partage_rejoint)
@@ -197,10 +203,13 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     PS.VOIR.append(_redessine)
+    partage_messages.REGARDE.append(_ronds)
 
 
 def unregister():
     PS.arrete()
     PS.VOIR.remove(_redessine)
+    partage_messages.REGARDE.remove(_ronds)
+    ronds_personnes.suit(None)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

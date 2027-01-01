@@ -1,6 +1,6 @@
 """En-têtes et barre d'outils d'After dans une compo. Menu Affichage pour retrouver ceux de Blender."""
 import bpy
-from . import apercu_lecture, cells_ui, comp_ui, dock_menus, edit_menus, edit_mode, feedback, filtre_animes, graph, kbar, keybar, onglets_compo, pen_choix_ui, rendu_fond_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline, legeres_ui
+from . import apercu_lecture, cells_ui, comp_ui, dock_menus, edit_menus, edit_mode, feedback, filtre_animes, graph, kbar, keybar, onglets_compo, ronds_personnes, pen_choix_ui, rendu_fond_ui, reperes, snap, tc, updates, viewer, voir, voir_barre, voir_vue, vue_timeline, legeres_ui
 from .reperes import in_comp
 from .skin import timecode
 
@@ -111,6 +111,7 @@ def topbar(self, context):
         if not reperes.at_space(context.workspace):     # une compo ouverte dans un espace de Blender : sa liste des scènes reste là, pour en revenir
             l.template_ID(context.window, "scene", new="scene.new")
         l.operator("nemo_kit.find", text="Rechercher une commande", icon="VIEWZOOM")
+        ronds_personnes.boutons(l)
         return
     r = l.row(align=True)
     for m in BAR:

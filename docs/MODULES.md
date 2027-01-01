@@ -1,6 +1,6 @@
 # Every file
 
-The 1047 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1048 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -990,6 +990,7 @@ Timeline, panels, menus, gestures, shortcuts.
 | `rig_volet.py` | Shapper : le volet et ses boutons |
 | `rive_vignettes.py` | Les artboards d'un .riv en images : à l'import d'un fichier qui en a plusieurs, et d'un clic dans le volet |
 | `rive_volet.py` | Le volet d'un calque Rive, en tête d'« Options d'effet » : ce qu'il joue et comment, puis ses contrôles, une ligne chacun, rangés par groupes comme dans le fichier |
+| `ronds_personnes.py` | Travailler à plusieurs : les ronds en haut à droite |
 | `roto_auto.py` | Le détourage d'un clic, comme le Roto Brush d'After : cliquer un sujet, il est suivi sur toute la vidéo et le fond s'en va |
 | `roto_moteur.py` | Le détourage automatique : écrire les images de la vidéo, les confier à un modèle local dans un autre programme, et garder le même sujet d'une image à l'autre |
 | `roto_retouche.py` | Retoucher un détourage au pinceau : ce qu'on ajoute ou retire sur une image suit le sujet sur les images voisines |
