@@ -474,7 +474,7 @@ def suivre(s):
 
 
 BAC = [None]                                            # où l'on est dans le bac à sable, donné par l'interface
-REGARDE = []                                            # de quoi relire la souris pendant un geste, donné par l'interface
+REGARDE = []                                            # donné par l'interface : relire la souris pendant un geste, vérifier les ronds des personnes
 
 
 def dit_ici(s):
