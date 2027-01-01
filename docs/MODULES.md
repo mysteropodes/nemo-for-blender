@@ -1,6 +1,6 @@
 # Every file
 
-The 1048 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1049 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -497,6 +497,7 @@ The comp, its layers, the effects, the render.
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |
 | `net_boucle.py` | Des calculs dans un groupe à eux, et une boucle dans le composite, qui n'en a pas : le tour est écrit une seule fois, dans un groupe de nœuds, et ce groupe se répète |
 | `net_nid.py` | Des groupes de nœuds dans un groupe |
+| `net_proche.py` | Chercher le point ou le bord le plus proche, sans le défaut de Blender 5.3 : il garde d'une image à l'autre un repérage du maillage, qui vise une mémoire rendue dès qu'un script a lu ce maillage |
 | `noeuds_2d.py` | Lire ce que vaut une prise d'une matière, sans carte graphique : les nœuds que le kit pose, calculés par numpy |
 | `noeuds_ecran_2d.py` | Les effets d'un calque d'effets, écrits dans le langage de la carte |
 | `nombres.py` | Écrire un calcul de nœuds comme une formule |

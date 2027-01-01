@@ -86,6 +86,7 @@
 - **Cut, Copy, Paste and Duplicate are no longer greyed out while you type a text**, edit the points of a shape or draw. From the layer's menu, the top menus or the timeline, the command first ends what you were doing, keeps your letters, then acts on the layer. The same goes for *Copy as SVG*, pre-compose, folders, arrange, time and matte commands.
   Good to know: with the mouse over the view, Ctrl+C and Ctrl+V (Cmd on a Mac) still copy and paste letters while you type.
 - **Splitting a layer while typing its text** lost the new letters in the second half: both halves now have them.
+- **A glow, a shadow or a blur no longer changes strength at random in Blender 5.3**, and Blender no longer stops on some of them. Older projects are fixed when you open them, and look the same.
 - **A project with expressions still opens when an antivirus has removed a file of the kit**: the values stay as they were, and the kit says what is missing.
 
 ## [0.8.9] - 2026-12-30, for Mac, Windows and Linux

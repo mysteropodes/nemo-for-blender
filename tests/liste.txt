@@ -18,6 +18,7 @@ l t_donnees
 l t_script_premier
 l t_ombres
 l t_effets_justes
+l t_proche_juste
 l t_halos_ordre
 l t_finesse
 l t_premiere_passe

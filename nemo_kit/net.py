@@ -1,5 +1,6 @@
 """Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud."""
 import bpy
+from . import net_proche
 
 
 class Net:
@@ -26,6 +27,7 @@ class Net:
         n.location = (self.x, self.y)
         for k, v in (vals or {}).items():
             self.put(n.inputs[k], v)
+        net_proche.sain(n)
         return n
 
     def math(self, op, *v):
