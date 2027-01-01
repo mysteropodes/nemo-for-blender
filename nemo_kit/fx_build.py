@@ -1,6 +1,6 @@
 """Monte la pile d'effets d'un calque : un modificateur par effet, dans le bon ordre, et les matières qui vont avec."""
 import bpy
-from . import boite, caches, fx_auras, fx_bend, fx_brule, fx_dedans, fx_dosage, fx_dosage_lu, fx_encre, fx_feu, fx_flou, fx_juste, fx_lentille, fx_noir, fx_passages, fx_plus, fx_remue, legeres, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
+from . import boite, caches, fx_auras, fx_bend, fx_brule, fx_dedans, fx_dosage, fx_dosage_lu, fx_encre, fx_feu, fx_flou, fx_juste, fx_lentille, fx_noir, fx_passages, fx_plus, fx_remue, legeres, matieres_copie, plume_masque, souligne, sous_texte      # noqa: F401 : fx_lentille et fx_remue rangent leurs calculs dans fx_bend et fx_plus
 from .fx_geo import MOD, VERSION, bulge, by_letter, deform, displace, echo, from_home, group, halo, mask, outline_bare, pin, tile, tile_image, turb, twirl, wave
 from .fx_noeuds import BOX, drive, image_node
 from .fx_pile import aim, carte, full, prop, stack
@@ -153,7 +153,7 @@ def clear(o):
     for c in [c for c in ad.drivers if c.data_path.startswith(f'modifiers["{MOD}')] if ad else ():
         ad.drivers.remove(c)
     for m in [m for m in o.modifiers if m.name.startswith(MOD)]:
-        o.modifiers.remove(m)
+        matieres_copie.enleve(o, m)
 
 
 def ordered(o, on, homes, letters, img):
