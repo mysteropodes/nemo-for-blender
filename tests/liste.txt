@@ -605,6 +605,7 @@ f apercu_rouvre formes
 f apercu_rouvre film
 f apercu_gestes
 f apercu_tire
+f scene_tiree
 f apercu_zoom simple
 f apercu_zoom reglages
 f apercu_zoom lourd
