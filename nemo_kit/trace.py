@@ -123,10 +123,13 @@ def edited(context, o):
 def _frame(scene, *_a):
     from .temps_lecture import clock
     from .blur import hour
-    led = None
+    led, heures = None, {}                              # relire le temps des dossiers pour chaque calque prendrait, dans un long film, plus que le dessin
     for o in scene.objects:
         if o.type == "CURVE" and "ak_trace" in o:
-            sh = at(o, clock(scene, hour(scene, o))(o))
+            h = hour(scene, o)
+            if h not in heures:
+                heures[h] = clock(scene, h)
+            sh = at(o, heures[h](o))
             if sh:
                 put(o, sh)
                 led = follow.led(scene) if led is None else led

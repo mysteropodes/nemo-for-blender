@@ -1,6 +1,9 @@
 """La planche des images du moteur 2D, telle que la carte la remplit (guillotiere 0.7 et vello_encoding 0.9, mêmes choix pas à pas) : ce qui n'y trouve pas de place ne se dessine pas, sans un mot.
 La refaire ici, en nombres seulement, dit avant le dessin si une image va manquer."""
+import random
+
 LIBRE, PRISE, BOITE, RIEN = range(4)
+PLEIN = .15                                             # mesuré sur 8 000 dessins tirés au sort : aucune image manquante ; à un quart, une
 COTE = 8192                                             # la planche commence à 1024 de côté, double quand il le faut, et s'arrête là
 
 
@@ -128,13 +131,15 @@ class Cases:
             k = p
 
 
-# Les images présentes, et depuis quel dessin chacune n'a plus servi. sens : dans quel ordre les vieilles s'en vont ; la carte, elle, le tire au sort
+# Les images présentes, et depuis quel dessin chacune n'a plus servi. sens : dans quel ordre les vieilles s'en vont, 1, -1 ou un tirage ; la carte, elle, le tire au sort
 class Case:
     def __init__(self, sens=1):
-        self.cases, self.la, self.tour, self.sens = Cases(1024), {}, 0, sens      # la : {image: [largeur, hauteur, nœud, dernier dessin]}
+        self.cases, self.la, self.tour, self.sens = Cases(1024), {}, 0, sens
+        self.hasard = False                             # des vieilles sont parties entre d'autres qui restent : la carte a pu choisir autrement
+        # la : {image: [largeur, hauteur, nœud, dernier dessin]}
 
-    def copie(self):
-        q = Case(self.sens)
+    def copie(self, sens=None):
+        q = Case(sens or self.sens)
         q.tour, q.la, c = self.tour, {k: list(v) for k, v in self.la.items()}, Cases(self.cases.cote)
         c.N, c.libres, c.vieux = [list(n) for n in self.cases.N], [list(n) for n in self.cases.libres], self.cases.vieux
         q.cases = c
@@ -158,9 +163,16 @@ class Case:
 
     def _vieilles(self):
         L = sorted((k for k, q in self.la.items() if q[3] < self.tour - 2), reverse=self.sens < 0)
+        if abs(self.sens) > 1:
+            random.Random(self.sens * 7919 + self.tour).shuffle(L)
         for k in L:
             self.cases.rend(self.la.pop(k)[2])
+        self.hasard |= len(L) > 1 and bool(self.la)
         return bool(L)
+
+    def serree(self):
+        """Ne peut plus grandir, et pleine à PLEIN ou plus : là, l'ordre tiré au sort peut décider si une image entre"""
+        return self.cases.cote == COTE and sum(q[0] * q[1] for q in self.la.values()) > PLEIN * COTE * COTE
 
     def dessine(self, images):
         """images : [(numéro, largeur, hauteur)], dans l'ordre du dessin → tout y est-il ?"""

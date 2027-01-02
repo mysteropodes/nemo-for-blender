@@ -78,6 +78,7 @@ class Lecture:
     def __init__(self, o, marques=None, tenues=None):
         self.o, self.marques, self.tenues, self.points, self._vu = o, marques or {}, tenues or {}, None, {}
         self._amont = {}                                # entrée → la sortie qui l'alimente : Blender relit tous ses fils à chaque question
+        self._rates = None                              # {nœud : ce qui l'a empêché d'être un nombre}, tant qu'une recette s'écrit
         self.nette = False                              # vrai : rendre l'image d'avant son flou
         self._nette = None                              # l'image d'avant son flou, gardée tant que seule la force du flou bouge
         self._sans_flou = None                          # pendant la lecture d'une image floue : les réglages lus comme nuls, pour l'avoir nette
@@ -109,7 +110,14 @@ class Lecture:
                 f = getattr(self, "n_" + q.node.type.lower(), None)
                 if f is None:
                     refus.non(f"sa matière emploie un nœud que l'essai ne lit pas ({q.node.name}, {q.node.type})", self.o)
-                self._vu[cle] = f(q.node, q)
+                if self._rates and cle in self._rates:
+                    raise self._rates[cle].with_traceback(None)
+                try:
+                    self._vu[cle] = f(q.node, q)
+                except (Varie, refus.Refus) as e:
+                    if self._rates is not None:
+                        self._rates[cle] = e
+                    raise
             v, avant = self._vu[cle], q.type
         v = np.asarray(v, float)
         if avant == "RGBA" and v.shape[-1:] == (4,):

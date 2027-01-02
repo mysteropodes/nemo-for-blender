@@ -4,7 +4,7 @@ import contextlib
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from . import anim2d, apercu_cadre, apercu_cles, apercu_course, apercu_moteur, apercu_objectif, film_apercu, fusion_tranches, fusion_vue, ombres
+from . import anim2d, apercu_cadre, apercu_cles, apercu_course, apercu_moteur, apercu_objectif, film_apercu, fusion_tranches, fusion_vue, lit_posees, ombres
 from .comp import frame
 from .units import in_comp
 
@@ -326,7 +326,7 @@ def ailleurs(scene, at, longue=True, pour=""):
     ici, sous = scene.frame_current, scene.frame_subframe
     _chez_soi()
     at[0].view_layer.update()                           # ce que Blender a encore à signaler, avant qu'on cesse de l'écouter
-    with apercu_cles.muet(), anim2d.comme_lu(scene, at[0].view_layer), _a_part(), film_apercu.a_part(_gpu.setdefault("films", {})):
+    with apercu_cles.muet(), lit_posees.serie(), anim2d.comme_lu(scene, at[0].view_layer), _a_part(), film_apercu.a_part(_gpu.setdefault("films", {})):
         try:
             apercu_moteur.seance(scene, longue, pour)
             yield

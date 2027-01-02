@@ -1,9 +1,11 @@
 """Les compos posées dans celle que lit le moteur 2D, pour l'aperçu : on ne lit que celles qui se voient. Un film monté en contient des dizaines, l'une après l'autre ; les ouvrir toutes prendrait plus de temps que de les dessiner.
 Et le temps de chaque calque : celui de la compo posée où il est."""
+import contextlib
 import bpy
 from . import comp_lu, film_marques, refus_2d, temps_lecture
 
 TEMPS = {'["ak_remap"]', '["ak_image"]', '["ak_case"]'}  # le temps d'une compo posée : Blender le calcule, son contenu le suit
+_serie = {}                                             # pendant une série d'images : les compos posées de celle qu'on regarde
 _heure = [None, None]                                   # (compo, image), et la fonction calque → son image
 
 
@@ -31,7 +33,9 @@ def oublie():
 
 # ---------------------------------------------------------------- lesquelles
 def groupes(scene):
-    """{contrôle d'une compo posée ici: ce qu'elle dessine}. Celles qu'elle contient elle-même en font partie"""
+    """{contrôle d'une compo posée ici: ce qu'elle dessine}. Celles qu'elle contient elle-même en font partie. Lu une fois par série d'images : l'aperçu, pendant ce temps, est seul à toucher au projet"""
+    if _serie.get("compo") == scene.session_uid:
+        return _serie["groupes"]
     out, D = {}, None
 
     def walk(c):
@@ -45,7 +49,20 @@ def groupes(scene):
             D = D or {o for o in refus_2d.kit("fusion_ordre").drawn(scene, lambda o: o.type != "EMPTY" and not comp_lu.dossier.is_ctl(o))}
             out[k] = [p] if p is not None else [o for o in q.all_objects if o in D]
     walk(scene.collection)
+    if "ouverte" in _serie:
+        _serie.update(compo=scene.session_uid, groupes=out)
     return out
+
+
+@contextlib.contextmanager
+def serie():
+    """Une série d'images de l'aperçu"""
+    _serie.clear()
+    _serie["ouverte"] = True
+    try:
+        yield
+    finally:
+        _serie.clear()
 
 
 def montree(o):

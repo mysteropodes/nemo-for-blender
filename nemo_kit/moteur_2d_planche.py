@@ -5,6 +5,7 @@ import numpy as np
 from .moteur_2d_case import Case
 
 PHOTO, HALOS = 5, (1, 2, 6)                             # les genres de calque qui ont leur image à eux : une photo adoucie ; un flou, une lueur, un bord doux
+TIRAGES = 1, -1, 2, 3, 4, 5
 COTE = 4096                                             # le plus grand côté d'un halo, et la largeur de l'image qui les porte tous
 TRIS = (lambda w, h: w * h, lambda w, h: (max(w, h), min(w, h)), lambda w, h: (h, w), lambda w, h: (w, h))      # les plus grandes d'abord : selon ce qu'on appelle grande, l'une ou l'autre de ces rangées tient
 
@@ -20,7 +21,7 @@ def _moities(w, h):
 
 class Planche:
     def __init__(self):
-        self.vues = Case(), Case(-1)                    # ce que la carte tire au sort : deux façons de le faire, les deux doivent passer
+        self.vues = [Case()]                            # une seule tant que rien n'est tiré au sort ; ensuite TIRAGES façons de le faire, qui doivent toutes passer
         self.images = {}                                # {numéro: [ses tailles, de la pleine à la plus réduite ; sa matrice ; le rang de chacune]}
         self.photos, self.fondus = {}, {}               # {(numéro, emploi): (taille, rang)} ; {forme: la plus petite et la plus grande largeur de son bord}
         self.page, self.combien, self._rang = None, 0, 0        # l'image des halos : (taille, rang), et combien elle en a déjà porté
@@ -112,7 +113,12 @@ class Planche:
         if all(q[0] in v.la for q in L for v in self.vues):
             return all([v.dessine(L) for v in self.vues]) and None
         V = [v.copie() for v in self.vues]
-        if all([v.dessine(L) for v in V]):
+        bon = all([v.dessine(L) for v in V])
+        if len(V) == 1 and (V[0].hasard or not bon):    # un tirage au sort : il faudra que tous passent
+            self.vues = [self.vues[0].copie(n) for n in TIRAGES]
+            V = [v.copie() for v in self.vues]
+            bon = all([v.dessine(L) for v in V])
+        if bon and not any(v.hasard and v.serree() for v in V):
             self.vues = V
             return None
         if self.point is None:

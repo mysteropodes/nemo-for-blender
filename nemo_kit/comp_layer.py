@@ -7,7 +7,7 @@ Ici : accorder, poser, détacher, annuler, veiller. À côté : comp_lien.py (qu
 import functools
 import bpy
 from mathutils import Matrix
-from . import dossier, dossier_effets, dossiers_lus, expose_habit, film_marques, folder_time, folders, precomp, temps_lecture
+from . import apercu_cles, dossier, dossier_effets, dossiers_lus, expose_habit, film_marques, folder_time, folders, precomp, temps_lecture
 from .comp_cadre import _clockwork, _spans, crop, ensure_frame
 from .comp_copie import _deep, _transfer
 from .comp_empreinte import sign
@@ -505,7 +505,7 @@ def ask():
 
 @bpy.app.handlers.persistent
 def _watch(scene, *_a):
-    if not _busy[0] and hasattr(scene, "objects") and HERE in scene and not backstage(scene):
+    if not _busy[0] and hasattr(scene, "objects") and HERE in scene and not backstage(scene) and not apercu_cles.en_sourdine():      # l'aperçu qui se remplit ne change rien au projet
         ask()
 
 

@@ -35,17 +35,21 @@ class Recette:
     def _vide(self, o, marques=None, doux=False, sans=None):
         self.o, self.marques, self.sans, self._doux = o, marques, sans, doux
         self.images, self.places, self.avant, self.flou, self.fonctions = [], [], None, None, []
+        self._ecrite = False                            # tant qu'elle s'écrit, le projet ne bouge pas : chaque nœud ne se lit qu'une fois
         self.nette, self.bruite = False, False          # un bord net, ou un tirage par échantillon : plusieurs lectures par point
         self._prises, self._lignes, self._vu, self._lectures, self._sources = [], [], {}, {}, {}
 
     def _ecrit(self, rend):
+        self._ecrite = True
+        for L in self._lectures.values():
+            L._vu, L._rates = {}, None
         self.code = "\n".join([*self.fonctions, "fn recette(e: Endroit) -> vec4<f32> {", *("    " + x for x in self._lignes), f"    return {rend};", "}", ""])
 
     # ---------------------------------------------------------------- les nombres
     def _lecture(self, pile):
         if pile not in self._lectures:
             q = self._lectures[pile] = Lecture(self.o, self.marques, FLOU_FAIT if self._doux else None)
-            q._sans_flou = self.sans
+            q._sans_flou, q._rates = self.sans, None if self._ecrite else {}
         return self._lectures[pile]
 
     def _nombre(self, prend, large=1):
@@ -76,7 +80,8 @@ class Recette:
         L = self._lecture(pile)
         try:
             with np.errstate(all="ignore"):
-                L._vu, L.points = {}, None
+                if self._ecrite:
+                    L._vu, L.points = {}, None
                 L.lit(prise, sorte)
             i = self._nombre(lambda: L.lit(prise, sorte))
             return f"V[{i}].x" if sorte == "VALUE" else f"V[{i}].xyz"
