@@ -1,6 +1,7 @@
 """Le flou d'une image, calculé d'un coup. Le kit la lit en 32 endroits tirés en cloche autour de chaque point ; ici, un calcul exact qui leur ressemble. La carte lit les endroits lointains dans des versions réduites de l'image : le milieu du flou est donc plus net qu'une cloche, et ses bords vont plus loin. Deux cloches l'imitent ensemble (mesuré de 6 à 90 pixels)."""
 import numpy as np
 from . import refus_2d as refus
+from .noeuds_fils import fils
 
 ETENDUE = 3                                             # où s'arrête une cloche, en écarts
 FORT = 50                                               # au-delà, l'écart avec le kit commencerait à se voir : Blender s'en charge
@@ -76,7 +77,7 @@ def reglages(o, arbre, sauf):
 def _avant(prise, sorte, operation):
     """Le nœud qui calcule cette prise, s'il est de cette sorte, en passant les mélanges qui n'en gardent que le second"""
     while prise.is_linked:
-        n = prise.links[0].from_node
+        n = fils(prise)[0].from_node
         if n.type == "MIX" and not n.inputs[0].is_linked and n.inputs[0].default_value == 1 and (n.data_type == "FLOAT" or n.blend_type == "MIX" and not n.clamp_result):
             prise = n.inputs[3 if n.data_type == "FLOAT" else 7]
             continue
@@ -91,7 +92,7 @@ def boucle(couleur, varies):
     c, a = _avant(couleur, "VECT_MATH", "DIVIDE"), _avant(varies[0], "MATH", "DIVIDE")
     if c is None or a is None or not c.inputs[0].is_linked or not a.inputs[0].is_linked:
         return None
-    x, y = c.inputs[0].links[0].from_node, a.inputs[0].links[0].from_node
+    x, y = fils(c.inputs[0])[0].from_node, fils(a.inputs[0])[0].from_node
     return x if x == y and x.type == "REPEAT_OUTPUT" else None
 
 

@@ -23,6 +23,8 @@ def plan(compo, objets):
     z, out, simple = {o: F.level(o) for o in objets}, [], True
     suite = None                                        # ce qui se suit au même endroit : ses calques peuvent passer l'un devant l'autre, et une scène 3D entre eux
     for op in F.program(s, objets) or [(-F.FAR, F.FAR, None)]:
+        if op[0] == "fx" and op[1] in compo.hors:
+            continue
         if op != "(" and len(op) == 3 and op[0] != "fx":
             if isinstance(op[2], tuple):
                 refus.non("une compo posée est filmée par sa propre caméra")
@@ -41,7 +43,7 @@ def plan(compo, objets):
             op = ")", refus.mode(op[1])
         out.append(op)
     loin = F.cuts(s)
-    haut = [o for o in C.adjusts(s) if o not in loin and any(q[2] for q in refus.kit("fx_pile").stack(o))]
+    haut = [o for o in C.adjusts(s) if o not in loin and o not in compo.hors and any(q[2] for q in refus.kit("fx_pile").stack(o))]
     if simple and not haut:
         return None
     out += [("fx", o, True) for o in haut]

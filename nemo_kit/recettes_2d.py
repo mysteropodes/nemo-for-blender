@@ -4,6 +4,7 @@ import math
 import numpy as np
 from . import lit_flou_image, lit_video, refus_2d as refus
 from .noeuds_2d import COMBIEN, FLOU_FAIT, Lecture, Varie
+from .noeuds_fils import fils
 
 SOURCES, PLACES = 4, 12                                 # images lues, et nombres par point de la surface, au plus
 TOURS = {1: 96, 2: 24, 3: 8}                            # lectures d'un flou directionnel, selon combien se suivent
@@ -82,7 +83,7 @@ class Recette:
         except (Varie, refus.Refus):
             if not prise.is_linked:
                 raise
-        q = prise.links[0].from_socket
+        q = fils(prise)[0].from_socket
         cle = pile, q.node.name, q.identifier
         if cle not in self._vu:
             f = getattr(self, "e_" + q.node.type.lower(), None)

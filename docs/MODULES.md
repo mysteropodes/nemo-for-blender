@@ -1,6 +1,6 @@
 # Every file
 
-The 1056 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1058 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -457,6 +457,7 @@ The comp, its layers, the effects, the render.
 | `lit_perspective.py` | Un calque penché, ou vu de biais par une caméra en perspective |
 | `lit_pile.py` | Ce qui se compose d'un bloc : les dossiers qui ont leur propre mode ou leur propre opacité, et les calques d'effets, qui agissent sur l'image de ce qui est dessous |
 | `lit_plume.py` | Le contour progressif à largeur variable d'un masque : ce que vaut la largeur à chaque point de son bord |
+| `lit_posees.py` | Les compos posées dans celle que lit le moteur 2D, pour l'aperçu : on ne lit que celles qui se voient |
 | `lit_surface.py` | La surface d'un morceau, en triangles : gardée seulement quand sa matière y lit ce qu'une règle droite ne dit pas (une image tordue, une valeur qui change d'un point à l'autre) |
 | `lit_video.py` | Les images d'une vidéo ou d'une suite, lues une par une par Blender dans une copie à part : la compo ne voit rien bouger |
 | `maille_butee.py` | La butée d'un os posé sur une image : jusqu'où il plie |
@@ -503,6 +504,7 @@ The comp, its layers, the effects, the render.
 | `net_proche.py` | Chercher le point ou le bord le plus proche, sans le défaut de Blender 5.3 : il garde d'une image à l'autre un repérage du maillage, qui vise une mémoire rendue dès qu'un script a lu ce maillage |
 | `noeuds_2d.py` | Lire ce que vaut une prise d'une matière, sans carte graphique : les nœuds que le kit pose, calculés par numpy |
 | `noeuds_ecran_2d.py` | Les effets d'un calque d'effets, écrits dans le langage de la carte |
+| `noeuds_fils.py` | Les fils qui arrivent à une prise |
 | `nombres.py` | Écrire un calcul de nœuds comme une formule |
 | `nommer.py` | Donner un nom à un calque, un dossier ou une compo posée ; les expressions qui le citent suivent |
 | `noms_texte.py` | Un calque de texte porte le nom de son contenu, et le suit tant qu'on ne l'a pas renommé soi-même |

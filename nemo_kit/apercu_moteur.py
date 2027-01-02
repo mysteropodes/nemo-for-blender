@@ -6,7 +6,7 @@ import threading
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, apercu_modele3d, film_marques, finesse, fusion_vue, rangement, refus_2d, tl_vue
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_envoi, apercu_modele3d, finesse, fusion_vue, lit_posees, rangement, refus_2d, temps_lecture, tl_vue
 from .moteur_2d import Moteur, bibliotheque
 
 NOM = "moteur 2D 5"                                     # dans la clé de chaque image : à changer si ses images changent
@@ -15,12 +15,12 @@ _moteurs = {}                                           # {(largeur, hauteur): l
 _couts = {}                                             # ce que coûte d'ouvrir puis de fermer une compo
 _refus = {}                                             # {compo: (l'état refusé, la raison)}
 _passage = [None]                                      # la texture où l'image arrive avant d'être réduite
-_la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False, "panne": None, "neuf": True, "temoin": "", "essai": False}
+_la = {"compo": None, "scene": None, "long": False, "serie": "", "lance": False, "panne": None, "neuf": True, "temoin": "", "essai": False, "posees": frozenset()}
 
 
 def permis(scene):
     """Ses images viennent-elles du moteur, s'il ne refuse pas ?"""
-    return _voulu() and not film_marques.films(scene) and finesse.MARQUE in scene and not scene.render.film_transparent and refus_2d.reste(scene) is None and bibliotheque() is not None
+    return _voulu() and finesse.MARQUE in scene and not scene.render.film_transparent and refus_2d.reste(scene) is None and bibliotheque() is not None
 
 
 def nom(scene):
@@ -29,7 +29,12 @@ def nom(scene):
 
 def raison(scene):
     """Pourquoi Blender dessine cette compo, ou rien"""
-    return _refus.get(scene.session_uid, (None, ""))[1]
+    return next((r for (u, _q), (_e, r) in reversed(_refus.items()) if u == scene.session_uid), "")
+
+
+def qui(scene):
+    """La compo, et celles qu'elle montre en ce moment parmi les compos posées dedans : chaque partie d'un film monté a sa vitesse, et ses raisons d'aller à Blender"""
+    return scene.session_uid, _la["posees"]
 
 
 # ---------------------------------------------------------------- le moteur
@@ -136,7 +141,7 @@ def ferme():
         except (ReferenceError, RuntimeError) as e:     # le projet a changé pendant la lecture
             print("Nemo Kit, aperçu :", e)
         bpy.context.view_layer.update()
-        _couts[_la["scene"]] = _la["cout"] + time.perf_counter() - t
+        _couts[_la["scene"], _la["posees"]] = _la["cout"] + time.perf_counter() - t
 
 
 def duree(court):
@@ -152,7 +157,7 @@ def _compo(scene):
     """La compo ouverte, avec tout ce qui ne change pas déjà envoyé. None : pas cette fois"""
     if _la["compo"] is not None:
         return _la["compo"]
-    if _couts.get(scene.session_uid, LONG) > LEGER and not _la["long"]:
+    if _couts.get(qui(scene), LONG) > LEGER and not _la["long"]:
         return None
     m = _moteur(scene)
     if m is None or not apercu_modele3d.pret(scene):
@@ -170,13 +175,13 @@ def _compo(scene):
     apercu_modele3d.ouvre(c, m)
     m.fond(*c.fond)
     c.envoie(m)
-    _la["cout"] = _couts[scene.session_uid] = time.perf_counter() - t
+    _la["cout"] = _couts[qui(scene)] = time.perf_counter() - t
     return c
 
 
 def _perd(scene):
     """Blender va-t-il plus vite ici ? Tant qu'on ne le sait pas, il fait les premières images, le temps de comparer"""
-    k = scene.session_uid
+    k = qui(scene)
     if not _la["serie"]:
         return False
     if _la["compo"] is None and apercu_course.temps(k, False) is None:
@@ -189,12 +194,30 @@ def _comme_la_vue(c):
     return all(o.hide_render == o.hide_viewport or o.display_type == "WIRE" for o in (*c.calques_kit, *c.modeles))
 
 
+def _posees(scene, f):
+    """Ce que la compo montre à l'image f parmi celles qui sont posées dedans. Il faut y être pour le savoir ; Blender, s'il la dessine, n'aura plus à y venir"""
+    G = lit_posees.groupes(scene) if temps_lecture.used(scene) else ()
+    if G and (scene.frame_current != f or scene.frame_subframe):
+        scene.frame_set(f)
+    return lit_posees.montrees(G) if G else frozenset()
+
+
 def prend(scene, at, f, texture):
     """L'image f de la compo, à la taille que garde l'aperçu, ou None : à Blender. texture : de quoi en avoir une de cette taille"""
     if _la["scene"] != scene.session_uid or not permis(scene) or bpy.context.mode != "OBJECT":
         return None
+    try:
+        return _prend(scene, at, f, texture)
+    except refus_2d.Ailleurs:                           # une autre partie du film
+        ferme()
+        return _prend(scene, at, f, texture)
+
+
+def _prend(scene, at, f, texture):
+    if _la["compo"] is None:
+        _la["posees"] = _posees(scene, f)
     etat = apercu_cles.version()
-    if _refus.get(scene.session_uid, (None,))[0] == etat:
+    if _refus.get(qui(scene), (None,))[0] == etat:
         return None
     from . import lit_instants, lit_video
     try:
@@ -205,12 +228,12 @@ def prend(scene, at, f, texture):
         c = _compo(scene)
         if c is None:
             return None
-        apercu_course.commence(scene.session_uid, True, _la["lance"])
+        apercu_course.commence(qui(scene), True, _la["lance"])
         _la["lance"] = True
         m = _moteurs[c.largeur, c.hauteur]
         points = lit_instants.dessine(c, m, f)
         if neuve and lit_video.ouvertes():              # chaque ouverture recharge les films
-            _la["cout"] = _couts[scene.session_uid] = time.perf_counter() - t
+            _la["cout"] = _couts[qui(scene)] = time.perf_counter() - t
         if not _comme_la_vue(c):
             raise refus_2d.Refus("un calque ne se voit que dans la vue, ou qu'au rendu")
         at[3].region_3d.update()
@@ -227,12 +250,14 @@ def prend(scene, at, f, texture):
         if _la["neuf"]:                                 # la première est passée : la carte s'en sort
             _la["neuf"] = False
         return tex
+    except refus_2d.Ailleurs:
+        raise
     except refus_2d.Refus as e:
-        _refus[scene.session_uid] = etat, str(e)
+        _refus[qui(scene)] = etat, str(e)
     except Exception:                                   # un défaut du moteur : plus d'essai jusqu'à la prochaine ouverture de Blender
         traceback.print_exc()
         if apercu_modele3d.fautif():
-            _refus[scene.session_uid] = etat, "le moteur 3D s'est arrêté"
+            _refus[qui(scene)] = etat, "le moteur 3D s'est arrêté"
         else:
             _la["panne"] = True
     finally:

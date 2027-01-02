@@ -290,7 +290,7 @@ def prend(scene, at, f, n):
     tex = apercu_moteur.prend(scene, at, f, _texture)
     if tex is not None:
         return tex, tex.width * tex.height * 4, max(n, scene.eevee.taa_samples or 16)
-    apercu_course.blender(scene.session_uid, n)
+    apercu_course.blender(apercu_moteur.qui(scene), n)
     if not _va(scene, at, f, n):
         return None
     q, dg = apercu_cadre.mesure(scene, at), at[0].view_layer.depsgraph

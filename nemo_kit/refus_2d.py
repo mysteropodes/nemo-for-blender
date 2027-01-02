@@ -2,10 +2,15 @@
 import importlib
 import bpy
 from . import couleurs_vue, decor_marques
+from .noeuds_fils import fils
 
 
 class Refus(Exception):
     """La compo demande quelque chose que l'essai ne sait pas faire"""
+
+
+class Ailleurs(Refus):
+    """Une compo posée qui n'était pas lue vient de se montrer : ouvrir de nouveau (lit_posees.py)"""
 
 
 SANS_FORME = {"CAMERA", "LIGHT", "ARMATURE", "LATTICE", "SPEAKER", "LIGHT_PROBE"}
@@ -104,7 +109,8 @@ def ranges():
     return {o for c in bpy.data.collections if c.hide_render or c.hide_viewport for o in c.objects}
 
 
-def calque(s, o, masques):
+def calque(s, o, masques, lus=()):
+    """lus : ce que l'essai relit en plus sur ce calque-ci"""
     if kit("fx_dosage_lu").dessinees(o):                # le moteur éteint la découpe des caches, qui range aussi ces zones-là
         non("effet limité à un masque dessiné", o)
     d = o.data
@@ -120,10 +126,10 @@ def calque(s, o, masques):
         non(f"modificateur {', '.join(m.name for m in o.modifiers)}", o)
     if o.instance_type != "NONE" or not o.visible_camera or o.is_holdout:
         non("copies, ou calque invisible pour la caméra", o)
-    autres = {c for c in courbes(o) if not suivie(c)}
+    autres = {c for c in courbes(o) if not suivie(c) and c not in lus}
     if autres:
         non(f"animation que l'essai ne suit pas ({', '.join(sorted(autres))})", o)
-    if o.type == "FONT" and kit("source_text").body(o, s.frame_current) is not None:
+    if o.type == "FONT" and kit("source_text").body(o, kit("lit_posees").case(o)) is not None:
         non("son texte change dans le temps", o)
     if o.type != "MESH" and (d.extrude or d.bevel_depth or d.bevel_object):
         non("forme en relief", o)
@@ -141,7 +147,7 @@ def matiere(o, m):
     if "ak_mode" in courbes(m):
         non("mode de fusion animé", o)
     s = next((n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
-    lien = s.inputs["Surface"].links if s else ()
+    lien = fils(s.inputs["Surface"]) if s else ()
     b = lien[0].from_node if lien else None
     if b is None or b.type != "BSDF_PRINCIPLED" or s.inputs["Displacement"].is_linked or s.inputs["Volume"].is_linked:
         non("matière particulière", o)
@@ -163,7 +169,7 @@ def matiere(o, m):
 def eclairee(o, b):
     """Cette matière partage-t-elle sa couleur entre l'ambiance et les lampes, comme le fait eclairage.branche ?"""
     k = kit("eclairage")
-    L = [b.inputs[n].links[0].from_node if b.inputs[n].is_linked else None for n in ("Base Color", "Emission Strength")]
+    L = [fils(b.inputs[n])[0].from_node if b.inputs[n].is_linked else None for n in ("Base Color", "Emission Strength")]
     if all(n is not None and n.name.startswith(k.TAG) for n in L) == k.est(o):
         return k.est(o)
     return non("éclairé d'une façon particulière", o)
@@ -186,7 +192,7 @@ def _courte(o, prise, lecture):
         if prise.type != "VALUE":
             return None
         return float(prise.default_value) if not courbes(prise.id_data) else lambda: prise.default_value
-    n = prise.links[0].from_node
+    n = fils(prise)[0].from_node
     if n.type == "ATTRIBUTE":
         k = n.attribute_name
         if n.attribute_type == "GEOMETRY" or n.attribute_type == "VIEW_LAYER" or k not in o and k not in (o.data or ()):

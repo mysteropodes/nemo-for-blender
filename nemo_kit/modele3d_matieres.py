@@ -4,6 +4,7 @@ import numpy as np
 import bpy
 from . import refus_2d as refus
 from .moteur_3d import MATIERE
+from .noeuds_fils import fils
 
 ZERO = ("Transmission Weight", "Subsurface Weight", "Coat Weight", "Sheen Weight", "Thin Film Thickness", "Anisotropic")
 BORDS = {"REPEAT": 0, "EXTEND": 1}
@@ -31,7 +32,7 @@ def _place(prise, o):
     M = np.eye(3)[:2]
     if not prise.is_linked:
         return M
-    l = prise.links[0]
+    l = fils(prise)[0]
     n = l.from_node
     if n.type == "REROUTE":
         return _place(n.inputs[0], o)
@@ -50,8 +51,8 @@ def _place(prise, o):
 # ---------------------------------------------------------------- une valeur : un nombre, et l'image qui le multiplie
 def _amont(prise):
     """Le nœud qui entre dans cette prise, et par où il sort, ou (None, None)"""
-    while prise.is_linked and not prise.links[0].is_muted:
-        s = prise.links[0].from_socket
+    while prise.is_linked and not fils(prise)[0].is_muted:
+        s = fils(prise)[0].from_socket
         if s.node.type != "REROUTE":
             return s.node, s
         prise = s.node.inputs[0]

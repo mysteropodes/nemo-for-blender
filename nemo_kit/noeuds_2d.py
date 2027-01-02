@@ -3,6 +3,7 @@ Un seul nombre quand rien ne dépend de l'endroit ; sinon une valeur par point. 
 import bpy
 import numpy as np
 from . import lit_flou_image, lit_video, refus_2d as refus
+from .noeuds_fils import fils
 
 POIDS = np.array((.2126, .7152, .0722))
 FLOU_FAIT = {"ak_a": 1.0, "ak_doux": 1.0, "ak_fini": 0.0}       # le moteur dessine lui-même ce que ces marques du flou fin adoucissent
@@ -97,7 +98,7 @@ class Lecture:
         sorte = sorte or prise.type
         qui = prise.as_pointer()
         if qui not in self._amont:
-            q = prise.links[0].from_socket if prise.is_linked else None
+            q = fils(prise)[0].from_socket if prise.is_linked else None
             self._amont[qui] = q and (q, (q.node.name, q.identifier))
         if self._amont[qui] is None:
             v, avant = self.propre(prise), prise.type

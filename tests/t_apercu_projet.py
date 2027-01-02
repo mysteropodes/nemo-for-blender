@@ -1,10 +1,10 @@
-"""L'aperçu d'un vrai projet, donné par USAGE_PROJET=<fichier.blend> : dans chaque compo, l'image de nos moteurs est celle de Blender, telle quelle puis avec un modèle 3D posé devant. USAGE_COMPO=<début du nom> : seulement ces compos-là. Travaille sur une copie. Sans projet donné, rien à faire"""
-import os, shutil, sys, tempfile; sys.path.insert(0, os.path.dirname(__file__))
+"""L'aperçu d'un vrai projet, donné par USAGE_PROJET=<fichier.blend> : dans chaque compo, l'image de nos moteurs est celle de Blender, telle quelle puis avec un modèle 3D posé devant. USAGE_COMPO=<début du nom> : seulement ces compos-là. USAGE_IMAGES=<combien> : images par compo, 3 sinon. Travaille sur une copie. Sans projet donné, rien à faire"""
+import os, shutil, sys, tempfile, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
 import modeles_essai
 from bl_ext.user_default.nemo_kit import apercu_moteur as AM, modele3d
-PROJET, SEUL, V = os.environ.get("USAGE_PROJET"), os.environ.get("USAGE_COMPO", ""), {"faux": [], "barre": [], "moteur": 0, "blender": {}}
+N = int(os.environ.get("USAGE_IMAGES", 3)); PROJET, SEUL, V = os.environ.get("USAGE_PROJET"), os.environ.get("USAGE_COMPO", ""), {"faux": [], "barre": [], "moteur": 0, "blender": {}}
 comps = lambda: [s for s in bpy.data.scenes if s.get("ak_compo") and "ak_scene_fx" not in s]
 def ouvre():
     d = os.path.join(OUT, "copie"); shutil.copytree(os.path.dirname(PROJET), d, ignore=lambda q, L: [n for n in L if n.endswith((".mp4", ".zip")) or n.endswith(".blend") and n != os.path.basename(PROJET)], dirs_exist_ok=True)
@@ -17,14 +17,15 @@ def va(n, avec):
         o.keyframe_insert("rotation_euler", frame=S().frame_start); o.rotation_euler.z = 3; o.keyframe_insert("rotation_euler", frame=S().frame_end)
     return True
 def regarde(n, avec):
-    recadre(); calme(); s = S(); q = n + (" + 3D" if avec else ""); memoire(q); a, b = s.frame_start, s.frame_end; F = [a + (b - a) * k // 6 for k in (1, 3, 5)]
-    L = []; f0 = AM.prend; AM.prend = lambda *z: (lambda t: (L.append(t is not None), t)[1])(f0(*z)); g = prises(F, 8); AM.prend = f0
+    recadre(); calme(); s = S(); q = n + (" + 3D" if avec else ""); memoire(q); a, b = s.frame_start, s.frame_end; F = [a + (b - a) * (2 * k + 1) // (2 * N) for k in range(N)]
+    L = []; f0 = AM.prend; AM.prend = lambda *z: (lambda t: (L.append(t is not None), t)[1])(f0(*z)); t = time.perf_counter(); g = prises(F, 8); t = time.perf_counter() - t; AM.prend = f0
     if not g: V["barre"].append(q); print("INFO", q, "pas d'aperçu", flush=True); return True
     if not any(L) and not AM.raison(s) and C.get("fois", 0) < 25: C["fois"] = C.get("fois", 0) + 1; return False      # nos moteurs s'ouvrent à côté : on repasse
     C["fois"] = 0
     if carte() is None: V["barre"].append(q)
     if not any(L): V["blender"][q] = AM.raison(s); print("INFO", q, "dessinée par Blender :", AM.raison(s), flush=True); return True
-    V["moteur"] += 1; AG.reglages().apercu_moteur = False; v = prises(F, 8); AG.reglages().apercu_moteur = True
+    V["moteur"] += 1; AG.reglages().apercu_moteur = False; u = time.perf_counter(); v = prises(F, 8); u = time.perf_counter() - u; AG.reglages().apercu_moteur = True
+    print("INFO TEMPS", q, "moteurs", round(t * 1000 / N), "ms par image, ouvertures comprises, Blender", round(u * 1000 / N), "; laissées à Blender :", [f for f, x in zip(F, L) if not x], AM.raison(s), flush=True)
     for f in F:
         d = np.abs(g[f] - v[f]).max(2); net = float(np.abs(flou((g[f] - v[f]) / 255, 9)).max() * 255); bon = d.mean() < 4 and net < 40 and (d > 32).mean() < .02
         print("INFO", "pareille" if bon else "AUTRE", q, f, "moyen", round(float(d.mean()), 2), "lissé", round(net, 1), "> 32 :", round(float((d > 32).mean() * 100), 2), "%", flush=True)

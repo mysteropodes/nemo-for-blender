@@ -4,6 +4,7 @@ import numpy as np
 import bpy
 from . import refus_2d as refus
 from .noeuds_2d import Lecture
+from .noeuds_fils import fils
 from .recettes_2d import Recette
 
 PAS = 64                                                # lectures le long d'un flou directionnel, en rotation ou en zoom
@@ -77,7 +78,7 @@ class RecetteEcran(Recette):
         if not prise.is_linked:
             v = prise.default_value
             return str(float(v[3])) if hasattr(v, "__len__") and len(v) > 3 else "1.0"
-        q = prise.links[0].from_socket
+        q = fils(prise)[0].from_socket
         n, k = q.node, q.node.type
         I = n.inputs
         if k == "IMAGE":
@@ -106,7 +107,7 @@ class RecetteEcran(Recette):
 
     # ---------------------------------------------------------------- lire l'image
     def _image_seule(self, prise):
-        if not prise.is_linked or prise.links[0].from_node.type != "IMAGE":
+        if not prise.is_linked or fils(prise)[0].from_node.type != "IMAGE":
             refus.non("effet qui relit autour de lui une image déjà changée", self.o)
 
     def e_image(self, n, q, pile):
@@ -248,7 +249,7 @@ fn irise(uv: vec3<f32>, force: f32) -> vec4<f32> {
 def vaut(o):
     """Une fonction : la part d'un calque d'effets qui se voit maintenant (son opacité, son œil, son entrée et sa sortie)"""
     def part():
-        image = bpy.context.scene.frame_current
+        image = refus.kit("lit_posees").case(o)
         dedans = o.get("ak_duree", 0) < .5 or o.get("ak_entree", 0) - .5 <= image <= o.get("ak_sortie", 0) + .5
         return float(np.clip(o.get("ak_vis", 1.0) * dedans * o.get("ak_opacite", 100.0) * .01, 0, 1))
     return part

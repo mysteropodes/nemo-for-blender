@@ -64,6 +64,8 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
 - **Much faster preview of 3D models**: the kit now has its own 3D engine for the frames kept in memory, when a comp holds imported models, lights or shadows between layers. 2D and 3D layers are drawn together, with the animations, soft shadows and reflections of the models. Nothing to choose: Blender takes over by itself for what the engine cannot draw.
   Good to know: exports are still computed by Blender, so an edge or a reflection may differ very slightly between the preview and the film. Glass, materials made of nodes, area lights, and effects or blend modes on a model go through Blender, which takes longer. On Macs with Apple silicon, Windows x64 and Linux x64.
 - **Animated texts and paths are ready sooner** in the preview kept in memory, with the same picture.
+- **Films made of placed comps are previewed by our engines too**: a comp that shows other comps, one after the other or on top of each other, no longer goes entirely through Blender. Only the comps visible at that moment are read, so a long film starts as quickly as a short one. A comp shown through its own camera, or holding a 3D model, is still drawn by Blender, for the time it is on screen only.
+- The preview of a comp with large materials or many effects starts several times sooner.
 
 **Fixed**
 - **Layers or 3D models missing from some frames**, in the preview and in fast exports, when a comp renews many large pictures from one frame to the next: the graphics card kept too many old ones. The same when many pictures of very different sizes come at once: the card then left one out without a word. The kit now foresees it and makes room first; when they cannot all fit, Blender draws the comp.

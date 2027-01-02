@@ -2,7 +2,7 @@
 ouvre(scene) trie les calques et prend leurs formes une fois ; image() ne relit ensuite que ce qui bouge. Ce qu'il faut envoyer au moteur (formes, images) attend dans envoie()."""
 import numpy as np
 import bpy
-from . import lit_calculs, lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_video, refus_2d as refus
+from . import lit_calculs, lit_effets, lit_formes, lit_instants, lit_lettres, lit_masques, lit_matieres, lit_perspective, lit_pile, lit_plume, lit_posees, lit_video, refus_2d as refus
 from .moteur_2d import CALQUE, FERME, FLOU, LUEUR, OUVRE, PLEIN
 
 NET = .3 / 100                                          # un flou plus court que ce tiers de pixel ne se voit pas : la forme nette suffit
@@ -16,7 +16,8 @@ class Compo:
         self.scene, r = scene, scene.render
         ordre = self._ordre = refus.kit("fusion_ordre")
         refus.compo(scene, modeles is not None)
-        objets = [o for o in ordre.drawn(scene, lambda o: True) if o.type != "EMPTY" or o.instance_type != "NONE"]
+        self.hors, self._guette = (set(), ()) if flou else lit_posees.hors(scene)      # dans l'aperçu, les compos posées qui ne se voient pas ne se lisent pas
+        objets = [o for o in ordre.drawn(scene, lambda o: o not in self.hors) if o.type != "EMPTY" or o.instance_type != "NONE"]
         self.modeles = [o for o in objets if modeles and refus.kit("decor_marques").modele(o)]
         for o in self.modeles:
             modeles(scene, o)
@@ -28,7 +29,7 @@ class Compo:
         self.calques_kit = sorted((o for o in objets if o != self.decor), key=ordre.level)
         masques = refus.ranges()
         for o in self.calques_kit:
-            refus.calque(scene, o, masques)
+            refus.calque(scene, o, masques, lit_posees.TEMPS if not flou and o.type == "MESH" and not o.data.vertices else ())
             for x in lit_masques.sources(o):
                 lit_masques.verifie(o, x)
         self.eclaires = {o for o in self.calques_kit if refus.kit("eclairage").est(o)}     # leur lumière vient du moteur 3D (modele3d_eclaires.py)
@@ -88,6 +89,7 @@ class Compo:
             self.pile.ferme()
         self.instants.ferme()
         lit_video.ferme()
+        lit_matieres.oublie()
         if self._note:
             bpy.app.handlers.frame_change_post.remove(self._note)
             self._note = None
@@ -293,6 +295,7 @@ class Compo:
         ici = {o: i for i, o in enumerate(self.scene.objects)}
         self._combien, self._rangs, self._sujets = len(ici), np.array([ici[x] for x, _o in P], np.intp), [x for x, _o in P]
         self._matrices = np.empty(self._combien * 16, np.float32)
+        self._dehors = np.array([ici[o] for o in self._guette], np.intp)
         self._caches, self._voiles = np.empty(self._combien, bool), np.empty(self._combien, bool)
         self._cadre(self._oeil())
         self._camera_fixe = self.decor is None and not self.instants.large and not self._remue(self.scene.camera) and not refus.courbes(self.scene.camera.data)
@@ -349,6 +352,8 @@ class Compo:
         O.foreach_get("matrix_world", self._matrices)
         O.foreach_get("hide_render", self._caches)
         O.foreach_get("hide_viewport", self._voiles)
+        if not self._caches[self._dehors].all():
+            raise refus.Ailleurs("une autre compo posée se montre")
         if not self._camera_fixe:
             self._cadre(self._oeil())
         M = self._matrices.reshape(-1, 4, 4)[self._rangs].transpose(0, 2, 1).astype(np.float64)      # Blender range par colonnes
@@ -498,6 +503,7 @@ def ouvre(scene, flou=True, modeles=None):
     scene.frame_set(scene.frame_current)
     lit_matieres.oublie()
     lit_formes._dernieres.clear()
+    lit_posees.oublie()
     c = Compo(scene, flou, modeles)
     try:
         c.image()                                       # un calque penché ou deux calques confondus se disent dès l'ouverture

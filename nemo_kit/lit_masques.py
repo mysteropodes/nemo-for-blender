@@ -1,6 +1,6 @@
 """Les masques et les caches d'un calque : un groupe d'images d'opacité, qui ne garde du calque que ce qu'il montre. Mêmes règles que `caches.py` et `mattes_image.py` du kit."""
 import numpy as np
-from . import refus_2d as refus
+from . import lit_posees, refus_2d as refus
 from .lit_effets import RAYON, Ligne, bord, ferme, halos, ouvre
 from .lit_lettres import OPACITE
 from .lit_matieres import PX, Habit
@@ -51,7 +51,7 @@ def _suivi(scene, x, chemin, defaut):
                 for b in s.channelbags:
                     for c in b.fcurves:
                         if c.data_path == chemin and b.slot_handle == ad.action_slot_handle:
-                            return lambda: float(c.evaluate(scene.frame_current_final))
+                            return lambda: float(c.evaluate(lit_posees.image(x)))
     return lambda: float(x.get(nom, defaut))
 
 
@@ -60,12 +60,12 @@ def _valeur(scene, x, dossier):
     p, t = _suivi(scene, x, '["ak_opacite"]', 100.0), _suivi(scene, x, '["ak_trans"]', 0.0)
     r = "ak_rendu" in x
 
-    def dedans(q, image):
+    def dedans(q):
+        image = lit_posees.case(q)
         return q.get("ak_duree", 0) < .5 or q.get("ak_entree", 0) - .5 <= image <= q.get("ak_sortie", 0) + .5
 
     def vaut():
-        image = scene.frame_current_final
-        if not dedans(x, image) or dossier is not None and not (dossier.get("ak_visible", 1) and dedans(dossier, image)):
+        if not dedans(x) or dossier is not None and not (dossier.get("ak_visible", 1) and dedans(dossier)):
             return 0.0
         return min(1.0, max(0.0, p() / 100 * (1 - t() + (float(x["ak_rendu"]) if r else 0))))
     return vaut

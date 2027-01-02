@@ -1,8 +1,9 @@
 """L'habit d'une forme : la couleur, l'opacité et, si elles changent d'un point à l'autre, l'image qui les remplace (dégradé, calque image, volet, effet de couleur)."""
 import os
 import numpy as np
-from . import lit_calculs, lit_flou_image, lit_video, refus_2d as refus
+from . import lit_calculs, lit_flou_image, lit_video, noeuds_fils, refus_2d as refus
 from .noeuds_2d import FLOU_FAIT, POIDS, Lecture, Points, Varie, ecran
+from .noeuds_fils import fils
 
 PX = 100.0                                              # pixels de la compo pour une unité (comp.py)
 GRAND, DOUX = 1024, 192                                 # points de côté, au plus, d'une image calculée ici ; bien moins quand rien n'y est net
@@ -16,6 +17,7 @@ _AMONTS = {}                                            # entrée → les nœuds
 def oublie():
     """Une autre compo s'ouvre : ses matières ont pu changer"""
     _AMONTS.clear()
+    noeuds_fils.oublie()
 
 
 def _amonts(prise):
@@ -33,7 +35,7 @@ def _amonts(prise):
                 L.append(n)
                 pile += list(n.inputs)[::-1]
             else:
-                pile += [(l.from_node,) for l in s.links][::-1]
+                pile += [(l.from_node,) for l in fils(s)][::-1]
         _AMONTS[cle] = L
     return _AMONTS[cle]
 
@@ -57,7 +59,7 @@ def _facteurs(o, prise):
 
     def cache(n):
         return n.type == "ATTRIBUTE" and n.attribute_name.startswith("ak_m") and n.attribute_name[4:].isdigit() or n.type == "TEX_COORD" and n.object in S
-    while prise.is_linked and (n := prise.links[0].from_node).type == "MATH" and n.operation == "MULTIPLY" and (not n.use_clamp or n.name.startswith("AK_Opacite")):      # celle du calque est déjà entre 0 et 1
+    while prise.is_linked and (n := fils(prise)[0].from_node).type == "MATH" and n.operation == "MULTIPLY" and (not n.use_clamp or n.name.startswith("AK_Opacite")):      # celle du calque est déjà entre 0 et 1
         if not (S and _contient(n.inputs[1], cache)):
             out.append(n.inputs[1])
         prise = n.inputs[0]
@@ -243,14 +245,14 @@ def _prises(o, m):
     if m.surface_render_method != "BLENDED":
         refus.non("matière qui n'est pas en fondu", o)
     s = next((n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
-    b = s.inputs["Surface"].links[0].from_node if s and s.inputs["Surface"].is_linked else None
+    b = fils(s.inputs["Surface"])[0].from_node if s and s.inputs["Surface"].is_linked else None
     if b is None or s.inputs["Displacement"].is_linked or s.inputs["Volume"].is_linked:
         refus.non("matière particulière", o)
     if b.type == "BSDF_PRINCIPLED":
         return *refus.matiere(o, m), False
-    amont = [q.links[0].from_node if q.is_linked else None for q in b.inputs if q.type == "SHADER"]
+    amont = [fils(q)[0].from_node if q.is_linked else None for q in b.inputs if q.type == "SHADER"]
     if b.type == "MIX_SHADER" and refus.kit("eclairage").est(o) and amont[1] and amont[1].type == "ADD_SHADER":      # un contour éclairé (eclairage.nuance)
-        L = [q.links[0].from_node if q.is_linked else None for q in amont[1].inputs]
+        L = [fils(q)[0].from_node if q.is_linked else None for q in amont[1].inputs]
         if [n and n.type for n in L] == ["EMISSION", "BSDF_DIFFUSE"] and amont[0] and amont[0].type == "BSDF_TRANSPARENT":
             return L[0].inputs[0], b.inputs[0], False
     e, clair = next((n for n in amont if n and n.type == "EMISSION"), None), next((n for n in amont if n and n.type == "BSDF_TRANSPARENT"), None)
