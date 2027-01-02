@@ -79,6 +79,7 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
 - The green preview bar also fills when the comp shows another one through its own camera, and when a layer animated in another comp or outside its duration used to block it.
 - The green preview bar no longer empties when you press play on a comp with effects or pictures: a warning that Blender adds while it plays was taken for a change. It also fills in longer runs when nobody touches the mouse.
 - Large edits: the preview starts again much sooner after each gesture, because hidden materials are no longer read again for nothing.
+- Large edits: dragging the playhead over the green bar shows the kept pictures at once, and the bar fills by itself as soon as the mouse rests, without having to play the comp first. The whole comp used to be read again after every click and mouse move.
 - A layer attached to a parent that grows or shrinks keeps its place in the stack: it depended on the frame the playhead was on, could pass in front of its neighbors, and made the green bar lose frames.
 - Only one playhead in the timeline, the blue one: it now follows the preview while it plays and while you drag it, instead of staying behind a second green one.
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.

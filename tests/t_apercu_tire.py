@@ -3,15 +3,16 @@ import os, sys, time; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
 from bl_ext.user_default.nemo_kit import apercu_tete
-N = []
+N, SIGNALE = [], []
 bpy.app.handlers.frame_change_post.append(lambda s, *_a: N.append(s.frame_current))
+bpy.app.handlers.depsgraph_update_post.append(lambda s, dg: SIGNALE.append([u.id.name for u in dg.updates][:5]))
 def monte(): SON.FORT[0] = 0.0; AG.reglages().apercu = True; AG.REPOS = 1e9; simple(50); S().frame_set(0); recadre(); sp = A("VIEW_3D").spaces.active; sp.overlay.show_overlays = sp.show_gizmo = False; bpy.ops.ed.undo_push(message="départ")
 def ou(f): r = G("DOPESHEET_EDITOR", "WINDOW"); return r.x + r.view2d.view_to_region(f, 0, clip=False)[0] + 1, r.y + r.height - T.px(8)
 def va(f, **m): return lambda: ev(*ou(f), **m)
 def prend(f): return lambda: ev(*ou(f), "LEFTMOUSE", "PRESS")
 def lache(f): return lambda: ev(*ou(f), "LEFTMOUSE", "RELEASE")
 def echap(f): return lambda: ev(*ou(f), "ESC", "PRESS")
-def zero(): N.clear()
+def zero(): N.clear(); SIGNALE.clear()
 def montre(f, q=""): return lambda: ok(f"image {f} montrée sans calcul{q}", AL._lit.get("f") == f and AL._lit.get("tex") is not None and not N, (AL._lit.get("f"), S().frame_current, N))
 def calcule(f): return lambda: ok(f"image {f} pas gardée : la compo y va", AL._lit.get("tex") is None and S().frame_current == f and f in N, (AL._lit.get("f"), S().frame_current, N))
 def fini(f, q): return lambda: ok(q, S().frame_current == f and not AL._lit and not AG._vie["lit"] and not W().modal_operators, (S().frame_current, dict(AL._lit), [m.bl_idname for m in W().modal_operators]))
@@ -22,7 +23,9 @@ def tetes():
     q = np.array(bpy.context.preferences.themes[0].common.anim.playhead)[:3]; X = np.nonzero((np.abs(z - q).max(2) < .06).mean(0) > .6)[0] / k
     V = np.nonzero(((z[..., 1] > .6) & (z[..., 0] < .4) & (z[..., 2] < .55)).mean(0) > .6)[0]; x = r.view2d.view_to_region(30, 0, clip=False)[0]
     ok("une seule tête de lecture, à l'image tirée", len(X) and abs(X - x).max() < 4 and not len(V), (X.tolist()[:8], round(x), V.tolist()[:4]))
+# plusieurs dessins de suite sans rendre la main, comme pour une photo, laissent un instant à la copie de Blender le numéro montré : on lit au passage suivant
 def immobile(): apercu_tete.rend(); ok("et la compo n'a pas bougé", S().frame_current == 0 and W().view_layer.depsgraph.scene_eval.frame_current == 0, (S().frame_current, W().view_layer.depsgraph.scene_eval.frame_current))
+def rien_refait(): ok("Blender n'a rien recalculé pendant le geste", not SIGNALE and not N, (SIGNALE[:3], N))
 def pareil(): ecart("tiree", "vraie", "tirée 30", 1.0)
 def heure(): from bl_ext.user_default.nemo_kit import headers; ok("le temps affiché suit", headers._tc_get(S()).endswith(headers.timecode(S(), 30)[-2:]) and headers.timecode(S(), 30) == headers._tc_get(S()), headers._tc_get(S()))
 def pas_lecture(): ok("ce n'est pas une lecture", not AL.en_lecture() and AL.tete(S()) == 30)
@@ -41,9 +44,11 @@ def sans(): ok("rien de gardé : le geste de Blender", not AL._lit and S().frame
 # ---------- un gros projet : relire les fiches prend bien plus que le temps d'un geste
 FICHE = AC.apercu_fiche.fiche
 def lente(q):
-    def f(*a): C["fiches"] = C.get("fiches", 0) + 1; time.sleep(.015); return FICHE(*a)
+    def f(*a): C["fiches"] = C.get("fiches", 0) + 1; C["pendant"] = C.get("pendant", 0) + bool(AL._lit.get("tire")); time.sleep(.015); return FICHE(*a)
     def g(): C["fiches"] = 0; AC.apercu_fiche.fiche = f if q else FICHE; AC.ombre(); AC._etat.update(tout=True)
     return g
+def ombre(): C["pendant"] = 0; AC.ombre()
+def aussitot(f): return lambda: ok(f"gros projet, rien de signalé : l'image {f} vient dès l'appui, sans rien relire", AL._lit.get("f") == f and lue() and not N and not C["pendant"], (AL._lit.get("f"), lue(), C["pendant"]))
 def part(f): return lambda: ok(f"gros projet : la tête part tout de suite à l'image {f}, sans rien calculer", AL.tete(S()) == f and AL._lit.get("tire") and not N, (AL.tete(S()), S().frame_current, N))
 def lue(): return AL._lit.get("tex") is not None
 def dit_fiches(): print("INFO fiches relues", C["fiches"], flush=True); zero()
@@ -76,7 +81,8 @@ def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
 def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
 def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))
 V_ = [lambda: S().frame_set(5), rien, ouvre, *[rien] * 5, quand(pret, 1, 200), remplis, rien, quand(pret, 3, 200), note_("v5"), rien, quand(pret, 3, 200), lambda: C.__setitem__("n", VV._vie["compte"]), va(6), prend(6), rien, va(30), rien, rien, peint(30), note_("v30"), suit, damier(True), sien, damier(False), lache(30), rien, rien, quand(pret, 1, 200), note_("fin"), rattrape]
-lance([monte, *[rien] * 5, remplis, rien, rien, zero, va(5), prend(5), rien, montre(5), va(12), rien, montre(12), va(30), rien, montre(30), heure, pas_lecture, fige("tiree"), immobile, lache(30), rien, rien, rien, fini(30, "lâchée, la compo est à l'image choisie"), fige("vraie"), pareil, tetes,
+i = LENTE.index(dit_fiches); LENTE[i + 1:i + 1] = [echap(25), rien, rien, ombre, va(8), prend(8), aussitot(8), va(25), rien, aussitot(25), zero]
+lance([monte, *[rien] * 5, remplis, rien, rien, zero, va(5), prend(5), rien, montre(5), va(12), rien, montre(12), va(30), rien, montre(30), heure, pas_lecture, fige("tiree"), rien, immobile, rien_refait, lache(30), rien, rien, rien, fini(30, "lâchée, la compo est à l'image choisie"), fige("vraie"), pareil, tetes,
        annule, rien, rien, fini(0, "un seul Annuler pour le geste"), remplis, rien, zero, va(8), prend(8), rien, va(25), rien, montre(25), echap(25), rien, rien, fini(0, "Échap rend l'image d'avant"), lache(25), rien,
        trou, va(18), prend(18), rien, montre(18), va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, " après un trou"), echap(22), rien, rien, fini(0, "Échap après un calcul rend aussi l'image d'avant"), lache(22), rien, vitesse,
        son(True), va(12), prend(12), rien, blender, lache(12), rien, rien, fini(12, "relâchée"), son(False), rien, *LENTE, vide_, va(15), prend(15), rien, sans, lache(15), rien, rien, fini(15, "relâchée, sans aperçu"), *V_], .1)

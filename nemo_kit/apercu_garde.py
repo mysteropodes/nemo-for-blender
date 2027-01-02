@@ -9,6 +9,7 @@ from .units import T, gesture, in_comp
 RESERVE = Reserve(1 << 30)
 REPOS, SOIN, TOUR, TOT = .6, 2.5, .04, 1.2                        # secondes sans geste avant de remplir, puis avant d'affiner ; avant d'ouvrir une compo lourde au moteur 2D : TOT ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
+PAUSE = .006                                            # entre deux morceaux de relecture : la main passe à Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
 A_COTE = []                                             # (le veut-on dans cette compo ? ; en calculer un de plus) : ce qui se garde en plus du cadre, une fois celui-ci prêt (hors_cadre_garde.py)
 _vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
@@ -51,6 +52,13 @@ def plan(scene, budget=None):
     a, b = zone(scene)
     cles = apercu_cles.carte(scene, q[0][0].view_layer, a, b, q[1], budget)
     return (q[0], cles, a, b) if cles else None
+
+
+def su(scene):
+    """Le plan d'après ce qu'on sait déjà, sans rien relire ; None si quelque chose a pu changer"""
+    q = apercu_image.permis(scene)
+    c = q and apercu_cles.sue(scene, q[0][0].view_layer, q[1])
+    return (q[0], c[2], c[0], c[1]) if c and c[:2] == zone(scene) else None
 
 
 def pretes(scene):
@@ -160,6 +168,15 @@ def libre():
     return not gesture() and not any(w.screen.is_animation_playing for w in wm.windows) and not bpy.app.is_job_running("RENDER")
 
 
+def _relit(scene):
+    """Un morceau de la relecture. Ce qu'elle trouve elle-même de changé n'est pas un nouveau geste : sans cela, elle recommencerait tout"""
+    v = apercu_cles.version()
+    p = plan(scene, .02)
+    if apercu_cles.version() != v:
+        _vie.update(su=(scene.session_uid, scene.frame_current, apercu_cles.version()), couvre=None)
+    return p
+
+
 def _tour():
     """Minuteur. Rend le temps à attendre avant le suivant"""
     c = bpy.context
@@ -171,16 +188,19 @@ def _tour():
         return .3
     depuis = _bouge(s)
     if depuis < REPOS:
-        if depuis > .1 and apercu_cles.derniere(s) is None:        # la barre dit vite ce qui reste bon
-            plan(s, .01)
-            T().redraw()
-        return .1 if apercu_cles.derniere(s) is None else min(.3, max(.05, REPOS - depuis))
+        if depuis > .1 and (apercu_cles.derniere(s) is None or apercu_cles.en_cours()):       # la barre dit vite ce qui reste bon, et tout est relu quand le repos commence
+            avant = apercu_cles.derniere(s)
+            _relit(s)
+            if apercu_cles.derniere(s) is not avant:
+                T().redraw()
+            return PAUSE
+        return min(.3, max(.05, REPOS - depuis))
     try:
         limite()
-        p = plan(s, .02)
+        p = _relit(s)
         if p is None or apercu_cles.en_attente(s):
             _vie["couvre"] = None
-            return .02 if apercu_cles.en_cours() else .5
+            return PAUSE if apercu_cles.en_cours() else .5
         soigne = depuis > SOIN * (2 if duree(s) > .12 else 1)     # une image longue à affiner retarderait le prochain geste : on attend d'être sûr
         q = suivante(s, p, soigne, s.frame_current)
         if q is None:

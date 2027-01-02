@@ -41,7 +41,8 @@ class AK_OT_head_apercu(bpy.types.Operator):
             return {"CANCELLED"}
         s = context.scene
         self.depart = self.f = s.frame_current
-        self.su, self.attend = None, False
+        self.sur = self.su = apercu_garde.su(s)             # rien n'a été signalé : ce que la barre dit prêt se montre tout de suite, et la relecture attend le lâcher
+        self.attend = False
         apercu_lecture._lit.update(scene=s.session_uid, tire=True, tex=None, f=None, region=0)
         self.minuteur = context.window_manager.event_timer_add(BUDGET, window=context.window)
         context.window_manager.modal_handler_add(self)
@@ -60,6 +61,8 @@ class AK_OT_head_apercu(bpy.types.Operator):
     def plan(self, s):
         """Ce qui est gardé. Une image calculée en route fait tout relire : en attendant, ce qu'on savait depuis l'appui reste vrai, le geste ne change pas la compo.
         À l'appui, on ne sait peut-être rien encore : la tête suit déjà la souris, et l'image vient dès que la compo est relue"""
+        if self.sur:
+            return self.sur
         p = apercu_garde.plan(s, BUDGET)
         fini = bool(p) or not apercu_cles.en_cours()
         if fini:

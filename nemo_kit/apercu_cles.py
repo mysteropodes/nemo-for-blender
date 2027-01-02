@@ -4,7 +4,7 @@ import itertools
 import time
 import bpy
 import numpy as np
-from . import apercu_fiche, apercu_lus, dossier, film_marques, fusion_ordre, precomp, temps_lecture, tl_vue
+from . import apercu_fiche, apercu_lus, apercu_yeux, dossier, film_marques, fusion_ordre, precomp, temps_lecture, tl_vue
 from .apercu_fiche import bref
 from .units import T, backstage, gesture, in_comp
 
@@ -306,11 +306,14 @@ def carte(scene, vl, a, b, vue, budget=None):
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
     if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
         return None
+    yeux = apercu_yeux.releve(scene, vl)
+    if _carte.get("quoi") == (*quoi, _etat["version"]) and _carte["yeux"] == yeux:       # tout est relu, et rien n'a changé
+        return _carte["cles"]
     films = {}
     cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue, films=films)
     if cles != _carte.get("cles"):
         _etat["version"] += 1
-    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films)
+    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films, yeux=yeux)
     return cles
 
 
@@ -336,6 +339,12 @@ def probable(scene):
     if not q or q[0] != scene.session_uid:
         return None
     return _carte["cles"] if q[-1] == _etat["version"] or _etat["image"] != scene.frame_current or not gesture() else None
+
+
+def sue(scene, vl, vue):
+    """(première, dernière, {image: clé}) d'après la dernière carte, si rien n'a été signalé depuis ; sinon None. Pour montrer ce que la barre dit prêt sans rien relire : un geste qui ne change pas la compo"""
+    q = _carte.get("quoi")
+    return (*q[2:4], _carte["cles"]) if derniere(scene) and not _etat["tout"] and (q[1], q[4]) == (vl.name, vue) else None
 
 
 def en_cours():
