@@ -41,5 +41,5 @@ q = o.modifiers.new("A", "NODES"); q.node_group = G; o.hide_viewport = False; q.
 from bl_ext.user_default.nemo_kit import apercu_fiche as AF
 avant = AF.fiche(o, 1, 10).fixe, len(q.node_warnings); vl.update(); bpy.context.evaluated_depsgraph_get(); apres = AF.fiche(o, 1, 10).fixe, len(q.node_warnings)
 ok("les alertes d'un calque, connues une fois calculé, ne changent pas sa fiche", avant[1] == 0 and apres[1] == 1 and avant[0] == apres[0], (avant[1], apres[1]))
-p = bpy.data.images.new("p", 4, 4); p.file_format = "PNG"; avant = AF.fiche(p, 1, 10).fixe; p.file_format = "TARGA"
-ok("le format d'une image, connu une fois son fichier ouvert, ne change pas sa fiche", avant == AF.fiche(p, 1, 10).fixe)
+p = bpy.data.images.new("p", 4, 4); p.file_format = "PNG"; avant = AF.fiche(p, 1, 10).fixe; p.file_format = "TARGA"; p.resolution = (5000, 5000)
+ok("le format et la résolution d'une image, connus une fois son fichier ouvert, ne changent pas sa fiche", avant == AF.fiche(p, 1, 10).fixe)

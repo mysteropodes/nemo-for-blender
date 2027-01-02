@@ -28,7 +28,7 @@ SAUF = {
     "LayerCollection": {"collection"},
     "Collection": {"name", "objects", "all_objects", "collection_children", "collection_objects", "children_recursive", "exporters", "active_exporter_index", "color_tag", "ak_teinte", "ak_teinte_choisie", "ak_ouvert"},
     "PoseBone": {"matrix", "matrix_channel", "head", "tail", "motion_path"},
-    bpy.types.Image.__name__: {"name", "pixels", "bindcode", "frame_duration", "render_slots", "has_data", "file_format"},       # le format n'est connu qu'une fois le fichier ouvert
+    bpy.types.Image.__name__: {"name", "pixels", "bindcode", "frame_duration", "render_slots", "has_data", "file_format", "resolution"},       # le format et la résolution ne sont connus qu'une fois le fichier ouvert
     "ImageUser": {"frame_current"},
     "NodeLink": {"from_node", "to_node", "from_socket", "to_socket"},
     "NodeTree": {"name", "view_center", "annotation", "grease_pencil", "active_input", "active_output"},
