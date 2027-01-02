@@ -32,3 +32,14 @@ a = T_.new("ShaderNodeAttribute"); a.attribute_type, a.attribute_name = "VIEW_LA
 ok("lue par une matière, écrite entre crochets", change("matière 2", .7) == 10)
 ok("une note ne change toujours rien", change("ak_taille", [1, 1, 1]) == 0)
 AC.oublie(); ok("oublié puis relu, même réponse", change("piloté", .9) == 10 and change("ak_web_dit", "x") == 0)
+
+# ce que Blender n'écrit qu'une fois le calque calculé ou le fichier ouvert : les alertes d'un groupe de nœuds, le format d'une image. Lire le film n'est pas le changer
+o.driver_remove("location"); G = bpy.data.node_groups.new("Alerte", "GeometryNodeTree"); G.interface.new_socket("G", in_out="INPUT", socket_type="NodeSocketGeometry"); G.interface.new_socket("G", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+i, w, z = G.nodes.new("NodeGroupInput"), G.nodes.new("GeometryNodeWarning"), G.nodes.new("NodeGroupOutput"); w.inputs[0].default_value = True; w.inputs[1].default_value = "x"; G.links.new(i.outputs[0], z.inputs[0])
+n = G.nodes.new("GeometryNodeSwitch"); n.input_type = "GEOMETRY"; G.links.new(w.outputs[0], n.inputs[0]); G.links.new(i.outputs[0], n.inputs[1]); G.links.new(i.outputs[0], n.inputs[2]); G.links.new(n.outputs[0], z.inputs[0])
+q = o.modifiers.new("A", "NODES"); q.node_group = G; o.hide_viewport = False; q.show_viewport = True; C0 = cles()
+from bl_ext.user_default.nemo_kit import apercu_fiche as AF
+avant = AF.fiche(o, 1, 10).fixe, len(q.node_warnings); vl.update(); bpy.context.evaluated_depsgraph_get(); apres = AF.fiche(o, 1, 10).fixe, len(q.node_warnings)
+ok("les alertes d'un calque, connues une fois calculé, ne changent pas sa fiche", avant[1] == 0 and apres[1] == 1 and avant[0] == apres[0], (avant[1], apres[1]))
+p = bpy.data.images.new("p", 4, 4); p.file_format = "PNG"; avant = AF.fiche(p, 1, 10).fixe; p.file_format = "TARGA"
+ok("le format d'une image, connu une fois son fichier ouvert, ne change pas sa fiche", avant == AF.fiche(p, 1, 10).fixe)

@@ -4,6 +4,8 @@ import os
 import platform
 import sys
 import numpy as np
+from .moteur_2d_planche import Planche
+from .refus_2d import Refus
 
 U, F, P = C.c_uint32, C.c_float, C.c_void_p
 PORTES = (("nm2_ouvre", P, (U, U)), ("nm2_erreur", U, (P, U)), ("nm2_carte", U, (P, P, U)), ("nm2_fond", None, (P, F, F, F, F)),
@@ -15,8 +17,7 @@ PLEIN, FLOU, LUEUR, OUVRE, FERME, PHOTO, DOUX = range(7)                # les ge
 LUMIERE, GARDE, PERCE, PLUS_GRAND, UN_SEUL = range(32, 37)      # les modes du moteur, après ceux du kit
 LARGE = 22                                              # nombres par sommet d'une matière calculée par la carte
 SOI = "ak_rendu_de"                                     # sur la scène de passage d'un export : la compo qu'elle rend (film_2d.py)
-PLANCHE = .6 * 8192 ** 2                                # points d'images neuves avant de faire de la place : la carte les range toutes sur une planche de 8192 de côté, garde celles des deux derniers dessins, et oublie sans le dire ce qui n'y tient plus
-VIDE = 3_999_999                                        # numéro d'une image d'un point, qui ne sert qu'à cela
+VIDE = 3_999_999                                        # numéro d'une image d'un point, qui ne sert qu'à faire de la place sur la planche
 TEMPS = ("preparation", "dessin", "retour", "total")
 
 
@@ -48,7 +49,7 @@ class Moteur:
             f = getattr(self._b, nom)
             f.restype, f.argtypes = rend, prend
         self.largeur, self.hauteur = largeur, hauteur
-        self._poses, self._neuves = 0.0, 0.0            # points des images envoyées : avant le prochain dessin, depuis que la planche a été vidée
+        self._planche = Planche()
         self.en_route = 0                               # images parties, pas encore arrivées
         self._neuf, self._avant, self._remplie = True, b"", None        # quelque chose a-t-il été envoyé depuis la dernière image ? ses calques ; le tableau qui la montre
         self.sortie, self.temps = np.zeros((hauteur, largeur, 4), np.uint8), np.zeros(4, np.float64)
@@ -93,6 +94,7 @@ class Moteur:
         self.cadres[numero] = (*q.min(0), *q.max(0)) if len(q) else (0, 0, 0, 0)
         if largeurs is not None:
             largeurs = np.ascontiguousarray(largeurs, np.float32)
+            self._planche.fondus[numero] = (float(np.abs(largeurs).min()), float(np.abs(largeurs).max())) if len(largeurs) else (0, 0)
             self._verifie(self._b.nm2_largeurs(self._change(), numero, len(largeurs), largeurs.ctypes.data))
 
     def peinture(self, numero, pixels, matrice, droite=False, reduit=False, large=False, vue=False):
@@ -100,7 +102,7 @@ class Moteur:
         droite : couleurs non multipliées par l'opacité ; sinon multipliées en linéaire puis codées en sRGB. reduit : elle pourra être montrée bien plus petite.
         large : linéaire et sans plafond, chaque point rangé dans deux (tranches_3d.py). vue : la table des couleurs d'une vue (couleurs_vue.py)"""
         pixels, matrice = np.ascontiguousarray(pixels, np.uint8), np.array(matrice, np.float32)
-        self._poses += pixels.shape[0] * pixels.shape[1] * (4 / 3 if reduit else 1)
+        self._planche.pose(numero, (pixels.shape[1], pixels.shape[0]), matrice, reduit)
         self._verifie(self._b.nm2_peinture(self._change(), numero, pixels.shape[1], pixels.shape[0], pixels.ctypes.data, droite + 2 * reduit + 4 * large + 8 * vue, matrice.ctypes.data))
 
     def source(self, numero, pixels):
@@ -110,17 +112,19 @@ class Moteur:
 
     def calcul(self, numero, taille, matrice, code, valeurs, lues, sommets, finesse=1, fixe=False, bouche=False, vue=False):
         """Une image que la carte calcule. code : la fonction recette() ; lues : (numéro, 1 si c'est une matière déjà calculée) ; sommets : trois par triangle, LARGE nombres chacun"""
-        self._poses += taille[0] * taille[1]
+        self._planche.calcule(numero, tuple(taille), matrice)
         code, valeurs, sommets, lues = code.encode(), np.ascontiguousarray(valeurs, np.float32), np.ascontiguousarray(sommets, np.float32), np.array(lues, np.uint32).reshape(-1, 2)
         d = Demande(code, valeurs.ctypes.data, lues.ctypes.data, sommets.ctypes.data, len(code), valeurs.size, len(lues), len(sommets), (U * 2)(*taille), finesse, fixe + 2 * bouche + 4 * vue, (F * 6)(*matrice))
         self._verifie(self._b.nm2_calcul(self._change(), numero, C.byref(d)))
 
     def a_part(self, numero, taille, calques):
         """Des calques dessinés à part, sur rien, dans une image que lira une matière"""
+        self._place(calques)
         self._verifie(self._b.nm2_a_part(self._change(), numero, *taille, len(calques), calques.ctypes.data))
 
     def floute(self, vers, de, ecart, tendu, lue=False):
         """Une image calculée, adoucie en cloche dans une autre. ecart : en points ; lue : comme une image que le kit adoucit (lit_flou_image.py)"""
+        self._planche.copie(vers, de)
         self._verifie(self._b.nm2_floute(self._change(), vers, de, ecart, bool(tendu) | 2 * lue))
 
     def image(self, calques, rapporte=True):
@@ -131,7 +135,7 @@ class Moteur:
         pile = calques.tobytes()
         if self._neuf or pile != self._avant:
             self._neuf, self._avant, self._remplie = True, pile, None
-            self._place()
+            self._place(calques)
             self._verifie(self._b.nm2_image(self._ouvert(), len(calques), calques.ctypes.data, self.sortie.ctypes.data if rapporte else None, self.temps.ctypes.data if rapporte else None))
             self._neuf, self._remplie = False, self.sortie if rapporte else None
             return self._remplie
@@ -141,19 +145,22 @@ class Moteur:
             self._remplie = self.arrive(self.sortie)
         return self.sortie if rapporte else None
 
-    def _place(self):
-        """Trop d'images neuves depuis un moment : trois dessins d'un seul point, et la planche peut oublier les anciennes"""
-        self._neuves += self._poses
-        if self._neuves > PLANCHE:
+    def _place(self, calques):
+        """La carte range les images d'un dessin sur une planche, et laisse de côté sans le dire celles qui n'y entrent plus. Quand cela va arriver : trois dessins d'un seul point, et elle oublie les
+        anciennes ; puis les nouvelles, dans un ordre où toutes trouvent leur place. Lève Refus s'il n'y en a pas"""
+        C = self._planche.prepare(calques, self.cadres)
+        if C is None:
+            return
+        if VIDE not in self.cadres:
             self.forme(VIDE, [4], [(0, 0), (1, 0), (1, 1), (0, 1)])
-            self.peinture(VIDE, np.zeros((1, 1, 4), np.uint8), (1, 0, 0, 1, 0, 0))
-            q = np.zeros(1, CALQUE)
-            q["forme"] = q["peinture"] = VIDE
-            q["opacite"], q["matrice"] = 1.0, (1, 0, 0, 1, 0, 0)
-            for _ in range(3):
-                self._verifie(self._b.nm2_image(self._ouvert(), 1, q.ctypes.data, None, None))
-            self._neuves = self._poses
-        self._poses = 0.0
+            self._verifie(self._b.nm2_peinture(self._change(), VIDE, 1, 1, bytes(4), 0, (F * 6)(1, 0, 0, 1, 0, 0)))
+        q = np.zeros(1, CALQUE)
+        q["forme"] = q["peinture"] = VIDE
+        q["opacite"], q["matrice"] = 1.0, (1, 0, 0, 1, 0, 0)
+        for L in (q, q, q) if C is False or not len(C) else (q, q, q, C):
+            self._verifie(self._b.nm2_image(self._ouvert(), len(L), L.ctypes.data, None, None))
+        if C is False:
+            raise Refus("trop de grandes images à la fois pour la carte graphique")
 
     def part(self):
         """L'image dessinée part vers la mémoire ; on peut préparer la suivante sans l'attendre"""

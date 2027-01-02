@@ -1,6 +1,6 @@
 # Every file
 
-The 1054 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
+The 1056 files of `nemo_kit/`, by level. A file only uses its own level or the ones above it in this page.
 
 The sentences are the ones at the top of each file, in French like the rest of the source. [Architecture](ARCHITECTURE.md) explains the main ones in English.
 
@@ -493,6 +493,8 @@ The comp, its layers, the effects, the render.
 | `modeles.py` | Mes modèles : des compos gardées hors de tout projet, dans le dossier du kit, à reposer dans n'importe lequel |
 | `modes.py` | Modes de fusion d'Adobe et du web → ceux de Nemo Kit |
 | `moteur_2d.py` | Le moteur 2D, vu de Python : l'enveloppe du contrat (CONTRAT.md) |
+| `moteur_2d_case.py` | La planche des images du moteur 2D, telle que la carte la remplit (guillotiere 0.7 et vello_encoding 0.9, mêmes choix pas à pas) : ce qui n'y trouve pas de place ne se dessine pas, sans un mot |
+| `moteur_2d_planche.py` | Ce que chaque dessin du moteur 2D demande à la planche des images (moteur_2d_case.py), et dans quel ordre les y ranger quand elles ne tiennent pas comme elles viennent |
 | `moteur_3d.py` | Le moteur 3D de l'aperçu, vu de Python : l'enveloppe de sa bibliothèque (moteur_3d/CONTRAT.md) |
 | `multiparent.py` | Multi Parent : un calque suit plusieurs parents, chacun avec une influence de 0 à 100 % qui s'anime, et passe de l'un à l'autre sans sauter |
 | `net.py` | Petit constructeur de nœuds : net("Type", {entrée: valeur ou prise}, attribut=…) → nœud |

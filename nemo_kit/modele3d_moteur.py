@@ -3,7 +3,7 @@ Le moteur 2D garde les calques ; les modèles lui arrivent en images transparent
 L'export, lui, reste à Blender, comme toute compo où quelque chose n'est pas reconnu."""
 import numpy as np
 import bpy
-from . import lit_calculs, modele3d_eclaires as eclaires, modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
+from . import modele3d_eclaires as eclaires, modele3d_lumieres as lumieres, modele3d_pieces as pieces, place_3d, refus_2d as refus
 from .reperes import TRANCHE
 from .moteur_3d import EFFACE, OMBRE, PLACE, PLEIN, RECOIT, VUE
 
@@ -28,6 +28,18 @@ def accepte(scene, o):
     autres = {c for c in refus.courbes(o) if not refus.suivie(c) and c != f'["{refus.kit("matiere3d").VOILE}"]' and not c.startswith('["ak_modele3d')}
     if autres:
         refus.non(f"animation que le moteur ne suit pas ({', '.join(sorted(autres))})", o)
+
+
+def _utile(points, x, y):
+    """Ce morceau d'image sans ses bords vides → (lui, et où il commence). Il n'en reste rien : une image de taille nulle"""
+    q = points.view(np.uint32)[..., 0]
+    L = np.flatnonzero(q.any(1))
+    if not len(L):
+        return points[:0, :0], x, y
+    a, b = int(L[0]), int(L[-1]) + 1
+    C = np.flatnonzero(q[a:b].any(0))
+    c, d = int(C[0]), int(C[-1]) + 1
+    return points[a:b, c:d], x + c, y + a
 
 
 class Modeles:
@@ -176,7 +188,6 @@ class Modeles:
         coupes = []
         rangs = sorted(set().union(*ici))
         places = [self._morceau(self._rectangle(B[[rang in q for q in ici]])) for rang in rangs]
-        lit_calculs.tient((), None, self.compo.surface + sum(ou[2] * ou[3] for ou in places if ou))
         for n, (rang, ou) in enumerate(zip(rangs, places)):
             if ou:
                 coupes.append((int(fins[rang]) if rang >= 0 else 0, self._image(n, (rang, ou), ou, lambda r=rang, ou=ou: self.m3.tranche(r, *ou), calques.dtype)))
@@ -244,12 +255,18 @@ class Modeles:
 
     def _image(self, n, cle, ou, rend, sorte):
         """Ce que rend le moteur 3D, dans le moteur 2D, comme une image posée sur un rectangle"""
-        if self.faites.get(n) != cle:
-            x, y, l, h = ou
-            self.m.forme(PREMIER + n, [4], np.array([(x, y), (x + l, y), (x + l, y + h), (x, y + h)], np.float32))
-            self.m.peinture(PREMIER + n, rend(), (1, 0, 0, 1, x, y))
-            self.faites[n] = cle
+        if self.faites.get(n, (None,))[0] != cle:
+            points, (x, y, l, h) = rend(), ou
+            if n < LUMIERES:                            # une tranche est souvent presque vide : la carte n'a pas de place à perdre
+                points, x, y = _utile(points, x, y)
+                h, l = points.shape[:2]
+            if l and h:
+                self.m.forme(PREMIER + n, [4], np.array([(x, y), (x + l, y), (x + l, y + h), (x, y + h)], np.float32))
+                self.m.peinture(PREMIER + n, points, (1, 0, 0, 1, x, y))
+            self.faites[n] = cle, bool(l and h)
             self.temps["passages"] += 1
+        if not self.faites[n][1]:                       # aucun modèle n'y passe
+            return np.zeros(0, sorte)
         p = np.zeros(1, sorte)
         p["forme"] = p["peinture"] = PREMIER + n
         p["opacite"], p["matrice"] = 1.0, (1, 0, 0, 1, 0, 0)

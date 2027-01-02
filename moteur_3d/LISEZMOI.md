@@ -17,7 +17,7 @@ cp target/release/libnemo_3d.dylib ../nemo_kit/moteurs/nemo_3d_macos_arm64.dylib
 blender --python mesure.py -- <dossier d'images>      # le kit installé : le temps d'une image par Blender, puis par le moteur, et l'écart
 ```
 
-Les essais du kit sont `tests/t_apercu_modele3d.py` et `tests/t_apercu_eclaire.py`.
+Les essais du kit sont `tests/t_apercu_modele3d.py`, `tests/t_apercu_modele_reel.py` (un modèle détaillé, ou le tien : `MODELE=<fichier.glb>`) et `tests/t_apercu_eclaire.py`.
 
 ## Ce que Blender garde
 
@@ -25,7 +25,7 @@ Verre, vernis, velours et peau ; les matières faites d'autres nœuds que ceux d
 
 ## Les écarts connus
 
-Les bords et les très petits détails d'un relief frémissent un peu autrement : quatre points de contrôle par pixel au lieu de seize images. Une flamme très vive derrière un objet à moitié transparent est un peu moins claire.
+Les bords et les très petits détails d'un relief frémissent un peu autrement : quatre points de contrôle par pixel au lieu de seize images. De même, les petits reflets d'un métal brillant au relief marqué. Une flamme très vive derrière un objet à moitié transparent est un peu moins claire.
 
 ## Mesures
 

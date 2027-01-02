@@ -28,7 +28,7 @@ SAUF = {
     "LayerCollection": {"collection"},
     "Collection": {"name", "objects", "all_objects", "collection_children", "collection_objects", "children_recursive", "exporters", "active_exporter_index", "color_tag", "ak_teinte", "ak_teinte_choisie", "ak_ouvert"},
     "PoseBone": {"matrix", "matrix_channel", "head", "tail", "motion_path"},
-    bpy.types.Image.__name__: {"name", "pixels", "bindcode", "frame_duration", "render_slots", "has_data"},
+    bpy.types.Image.__name__: {"name", "pixels", "bindcode", "frame_duration", "render_slots", "has_data", "file_format"},       # le format n'est connu qu'une fois le fichier ouvert
     "ImageUser": {"frame_current"},
     "NodeLink": {"from_node", "to_node", "from_socket", "to_socket"},
     "NodeTree": {"name", "view_center", "annotation", "grease_pencil", "active_input", "active_output"},
@@ -36,6 +36,7 @@ SAUF = {
              "label", "hide", "warning_propagation", "panel_states", "bl_label", "bl_description", "bl_icon", "bl_width_default", "bl_width_min", "bl_width_max", "bl_height_default", "bl_height_min", "bl_height_max"},
     "NodeSocket": {"node", "show_expanded", "description", "is_linked", "hide_value", "link_limit"},
     "Modifier": {"show_expanded", "is_active", "execution_time", "use_pin_to_last"},
+    "NodesModifier": {"node_warnings", "show_group_selector", "show_manage_panel", "open_output_attributes_panel", "open_manage_panel", "open_bake_panel", "open_named_attributes_panel", "open_bake_data_blocks_panel", "open_warnings_panel"},      # les alertes viennent du dernier calcul, et disparaissent hors de la durée du calque
     "Constraint": {"show_expanded", "active", "error_location", "error_rotation"},
     "TextCurve": {"edit_format"},
     "ID": {"name"},

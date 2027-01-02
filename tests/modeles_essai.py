@@ -40,3 +40,18 @@ def plie(d):
         p.rotation_euler = 0, 0, 0; sl = a.animation_data.action_slot; a.animation_data.action = None; q = a.animation_data.nla_tracks.new(); q.name = nom; q.strips.new(nom, 0, ac).action_slot = sl
     exporte(d, "plie", [a, t]); s.render.fps = fps
     for o in (t, a): D.objects.remove(o)
+def detaille(d, finesse=6):
+    """Une pierre sculptée cerclée de métal : 80 000 triangles à la finesse 6, seize fois plus à 8 ; couleur, relief, métal et rugosité en images"""
+    import numpy as np
+    from mathutils import noise
+    n = 512; y, x = np.mgrid[:n, :n] / n; vague = lambda a, b, p: np.sin(2 * np.pi * (a * x + b * y) + p); D = bpy.data
+    h = .5 + .18 * vague(7, 3, 0) * vague(2, 9, 1) + .12 * vague(23, 17, 2) + .08 * vague(41, -37, 3); r = (np.sin(2 * np.pi * 6 * y) > .8).astype(float)
+    def image(nom, c, droite=False):
+        i = D.images.new(nom, n, n); i.colorspace_settings.name = "Non-Color" if droite else "sRGB"; i.pixels.foreach_set(np.dstack([*c, np.ones((n, n))]).astype(np.float32).ravel()); i.pack(); return i
+    dx, dy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 2, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 2; l = np.sqrt(dx * dx + dy * dy + 1)
+    m = _matiere("Pierre", (1, 1, 1), 0, image("couleur", [np.where(r, a, b * (.5 + h * .7)) for a, b in ((.95, .5), (.75, .36), (.35, .28))])); T = m.node_tree; N, lie = T.nodes.new, T.links.new; b = next(q for q in T.nodes if q.type == "BSDF_PRINCIPLED")
+    t = N("ShaderNodeTexImage"); t.image = image("matiere", [np.zeros((n, n)), np.where(r, .3, .45 + .4 * h), r], True); q = N("ShaderNodeSeparateColor"); lie(t.outputs[0], q.inputs[0]); lie(q.outputs[1], b.inputs["Roughness"]); lie(q.outputs[2], b.inputs["Metallic"])
+    t = N("ShaderNodeTexImage"); t.image = image("relief", [-dx / l * .5 + .5, -dy / l * .5 + .5, .5 / l + .5], True); q = N("ShaderNodeNormalMap"); lie(t.outputs[0], q.inputs["Color"]); lie(q.outputs[0], b.inputs["Normal"])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=5 * 2 ** finesse, ring_count=2 * 2 ** finesse); o = bpy.context.object; o.name = "Statue"; o.data.materials.append(m)
+    for v in o.data.vertices: v.co *= 1 + .22 * noise.fractal(v.co * 1.7, 1, 2, 4)
+    bpy.ops.object.shade_smooth(); _seuls([o]); f = os.path.join(d, "detaille.glb"); bpy.ops.export_scene.gltf(filepath=f, use_selection=True); D.objects.remove(o); return f

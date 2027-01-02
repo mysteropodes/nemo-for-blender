@@ -66,7 +66,7 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
 - **Animated texts and paths are ready sooner** in the preview kept in memory, with the same picture.
 
 **Fixed**
-- **Layers or 3D models missing from some frames**, in the preview and in fast exports, when a comp renews many large pictures from one frame to the next: the graphics card kept too many old ones.
+- **Layers or 3D models missing from some frames**, in the preview and in fast exports, when a comp renews many large pictures from one frame to the next: the graphics card kept too many old ones. The same when many pictures of very different sizes come at once: the card then left one out without a word. The kit now foresees it and makes room first; when they cannot all fit, Blender draws the comp.
 - **Working together**: a project you share no longer carries the names of your folders, and a shared render gives the work of a stuck computer to the others. The computer you lend keeps room on its disk.
 - **Deleting a folder's control** in the view no longer fills the project with copies of it.
 - Blender no longer closes by itself while you drag the playhead in a comp with adjustment layers or with a comp shown by its own camera.
@@ -74,6 +74,7 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
 - Fast exports: layers no longer vanish when a comp holds more large pictures than the graphics card can take at once. Blender draws those comps.
 - No more holes in the letters of a font opened from a file, where their strokes cross, once an effect or an animation draws them. For texts already in a project, the *Text* panel shows *Repair*.
 - The green preview bar also fills when the comp shows another one through its own camera, and when a layer animated in another comp or outside its duration used to block it.
+- The green preview bar no longer empties when you press play on a comp with effects or pictures: a warning that Blender adds while it plays was taken for a change. It also fills in longer runs when nobody touches the mouse.
 - Large edits: the preview starts again much sooner after each gesture, because hidden materials are no longer read again for nothing.
 - Only one playhead in the timeline, the blue one: it now follows the preview while it plays and while you drag it, instead of staying behind a second green one.
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
