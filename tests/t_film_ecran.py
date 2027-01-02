@@ -22,7 +22,7 @@ def teinte():
     K["k"].update_tag(); folders.settle(S())
 def garde(filmee):
     """L'aperçu garde aussi une compo filmée (ses images : t_apercu_film), mais jamais par le moteur 2D, qui ne sait pas la filmer"""
-    def f(): at = apercu_image.permis(S()); m = apercu_moteur.permis(S()); ok("l'aperçu en mémoire garde la compo, " + ("filmée, et c'est Blender qui la calcule" if filmee else "sans sa caméra"), bool(at) and not (filmee and m), (at, m))
+    def f(): at = apercu_image.permis(S()); m = apercu_moteur.permis(S()); ok("l'aperçu en mémoire garde la compo, " + ("filmée, et nos moteurs la dessinent" if filmee else "sans sa caméra"), bool(at) and bool(m or not filmee), (at, m))
     return f
 def eteint(): K["k"].ak_par_camera = False
 def allume(): K["k"].ak_par_camera = True

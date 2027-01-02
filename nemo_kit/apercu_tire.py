@@ -1,6 +1,7 @@
-"""L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, Blender calcule l'image comme d'habitude. Au lâcher, la compo rejoint l'image choisie."""
+"""L'aperçu en mémoire : tirer la tête de lecture. Au-dessus des images gardées, la vue les montre et rien ne se recalcule ; ailleurs, l'image se calcule comme pour la barre verte, se montre, et reste gardée. Au lâcher, la compo rejoint l'image choisie."""
 import bpy
 from . import apercu_cadre, apercu_cles, apercu_garde, apercu_image, apercu_lecture, apercu_tete, tete_butee, voir
+from .apercu_memoire import ordre
 from .tempo import holds
 from .tl_tete import nearest
 from .units import T, in_comp, in_timeline
@@ -42,7 +43,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
         s = context.scene
         self.depart = self.f = s.frame_current
         self.sur = self.su = apercu_garde.su(s)             # rien n'a été signalé : ce que la barre dit prêt se montre tout de suite, et la relecture attend le lâcher
-        self.attend = False
+        self.attend, self.part = False, None
         apercu_lecture._lit.update(scene=s.session_uid, tire=True, tex=None, f=None, region=0)
         self.minuteur = context.window_manager.event_timer_add(BUDGET, window=context.window)
         context.window_manager.modal_handler_add(self)
@@ -82,14 +83,36 @@ class AK_OT_head_apercu(bpy.types.Operator):
             apercu_garde._vie["lit"] = True
             apercu_cadre.DESSOUS.coupe(p[0][3])
             L.update(f=f, tex=apercu_garde.RESERVE.prend(k), region=p[0][2].as_pointer())
-        else:
+        elif not (k and self.calcule(s, p, f)):
             self.rend()
             if s.frame_current != f:
                 s.frame_set(f)
         redessine(s)
 
+    def calcule(self, s, p, f):
+        """Une image qui manque : par le plus rapide, et gardée pour quand la main repassera. La compo reste ouverte d'un pas à l'autre. False : pas possible, Blender la montrera"""
+        R, k = apercu_garde.RESERVE, p[1][f]
+        if self.part is None:
+            self.part = apercu_image.ailleurs(s, p[0])
+            self.part.__enter__()
+        R.allege(R.rangs(p[1], ordre(f, p[2], p[3])), apercu_garde.octets(s, p[0]))
+        if not apercu_garde.fait(s, p[0], f, k, apercu_garde.premiers(s)):
+            return False
+        apercu_garde._vie["lit"] = True
+        apercu_cadre.DESSOUS.coupe(p[0][3])
+        apercu_lecture._lit.update(f=f, tex=R.prend(k), region=p[0][2].as_pointer())
+        return True
+
+    def referme(self):
+        """La compo revient à l'image d'où elle était partie"""
+        q, self.part = self.part, None
+        if q is not None:
+            q.__exit__(None, None, None)
+            apercu_cles.revient()
+
     def rend(self):
         """La vue redevient celle de Blender"""
+        self.referme()
         apercu_lecture._lit.update(f=None, tex=None, region=0)
         apercu_cadre.DESSOUS.rend()
         apercu_garde._vie["lit"] = False
@@ -118,6 +141,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
 
     def finit(self, context, ici):
         s = context.scene
+        self.referme()
         if ici:
             bpy.ops.anim.change_frame("EXEC_DEFAULT", True, frame=self.f)      # par Blender : un seul Annuler pour le geste
         elif s.frame_current != self.depart:
@@ -129,6 +153,10 @@ class AK_OT_head_apercu(bpy.types.Operator):
         if self.minuteur:
             context.window_manager.event_timer_remove(self.minuteur)
             self.minuteur = None
+        try:
+            self.referme()
+        except Exception as e:                          # un autre projet : la compo n'existe déjà plus
+            print("Nemo Kit, aperçu :", e)
         if apercu_lecture._lit.get("tire"):
             self.rend()
             apercu_lecture._lit.clear()

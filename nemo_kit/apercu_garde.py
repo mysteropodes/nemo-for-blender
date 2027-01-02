@@ -183,6 +183,7 @@ def _tour():
     s = c.scene
     if not _vie["marche"]:
         return None
+    apercu_cles.passe()
     if not actif() or s is None or not in_comp(s) or not libre():
         geste()
         return .3

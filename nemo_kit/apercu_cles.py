@@ -13,7 +13,8 @@ _legeres = {}                                           # {matière, décor ou a
 NOEUDS = bpy.types.Material, bpy.types.NodeTree, bpy.types.World
 _passagers = {}                                         # {élément: ce dont on doutait avant} : un calque animé déplacé sans clé. Changer d'image le remet en place, et le doute s'en va
 _numeros = itertools.count(1)                           # un doute n'a jamais le numéro d'un autre : ses images ne servent qu'à lui
-_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0}
+_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0, "saut": 0, "retouche": 0}
+SUITE = 2                                               # passages du minuteur : ce que Blender signale d'ici là après un changement d'image vient de lui
 FORME, PLACE, TEINTE = 1, 2, 4                          # ce que Blender dit avoir refait d'un élément
 _carte = {}                                             # la dernière rendue : {"quoi": de quoi elle dépend, "cles": {image: clé}}
 
@@ -55,6 +56,7 @@ def _arbres(scene, dg):
 def _change(scene, dg=None):
     if _etat["muet"] or dg is None or not _fiches:
         return
+    _ailleurs(scene)
     _arbres(scene, dg)
     if not in_comp(scene) or backstage(scene):
         return
@@ -82,6 +84,32 @@ def _change(scene, dg=None):
         sur = True
     if sur:
         _etat["version"] += 1
+        _etat["retouche"] += not _etat["saut"]
+
+
+@bpy.app.handlers.persistent
+def _saute(scene, _dg=None):
+    """La compo est allée à une autre image : des calques s'y montrent ou s'y cachent, et Blender dit alors presque tout refait. Tout sera relu au repos, mais rien n'a été retouché"""
+    if not _etat["muet"]:
+        _ailleurs(scene)
+
+
+def _ailleurs(scene):
+    """Par la timeline, Blender signale ses calques avant de dire qu'il a changé d'image"""
+    ici = scene.session_uid, scene.frame_current
+    if _etat.get("ici") != ici:
+        _etat["ici"] = ici
+        revient()
+
+
+def revient():
+    """La compo vient de changer d'image, ou de revenir à la sienne"""
+    _etat["saut"] = SUITE
+
+
+def passe():
+    """Un passage du minuteur : Blender a eu la main, et dit ce qu'il avait à dire"""
+    _etat["saut"] = max(0, _etat["saut"] - 1)
 
 
 @bpy.app.handlers.persistent
@@ -302,18 +330,20 @@ def carte(scene, vl, a, b, vue, budget=None):
     quoi = scene.session_uid, vl.name, a, b, vue
     _rassure(scene)
     if _carte.get("quoi") == (*quoi, _etat["version"]) and not _sales and not _etat["ombre"]:
+        _carte["retouche"] = _etat["retouche"]
         return _carte["cles"]
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
     if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
         return None
     yeux = apercu_yeux.releve(scene, vl)
     if _carte.get("quoi") == (*quoi, _etat["version"]) and _carte["yeux"] == yeux:       # tout est relu, et rien n'a changé
+        _carte["retouche"] = _etat["retouche"]
         return _carte["cles"]
     films = {}
     cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue, films=films)
     if cles != _carte.get("cles"):
         _etat["version"] += 1
-    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films, yeux=yeux)
+    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films, yeux=yeux, retouche=_etat["retouche"])
     return cles
 
 
@@ -342,9 +372,11 @@ def probable(scene):
 
 
 def sue(scene, vl, vue):
-    """(première, dernière, {image: clé}) d'après la dernière carte, si rien n'a été signalé depuis ; sinon None. Pour montrer ce que la barre dit prêt sans rien relire : un geste qui ne change pas la compo"""
+    """(première, dernière, {image: clé}) d'après la dernière carte, si rien n'a été retouché depuis ; sinon None. Pour montrer ce que la barre dit prêt sans rien relire, pendant un geste qui ne change pas la compo"""
     q = _carte.get("quoi")
-    return (*q[2:4], _carte["cles"]) if derniere(scene) and not _etat["tout"] and (q[1], q[4]) == (vl.name, vue) else None
+    if not q or not _carte["cles"] or (q[0], q[1], q[4]) != (scene.session_uid, vl.name, vue) or _etat["tout"] or _etat.get("neuf") or _carte["retouche"] != _etat["retouche"]:
+        return None
+    return (*q[2:4], _carte["cles"]) if _carte["yeux"] == apercu_yeux.releve(scene, vl) else None
 
 
 def en_cours():
@@ -391,7 +423,7 @@ def _decale(scene, x):
     return False
 
 
-HOOKS = (("depsgraph_update_post", _change), ("undo_post", _annule), ("redo_post", _annule), ("save_pre", _enregistre), ("save_post", _enregistre), ("save_post_fail", _enregistre))
+HOOKS = (("depsgraph_update_post", _change), ("frame_change_post", _saute), ("undo_post", _annule), ("redo_post", _annule), ("save_pre", _enregistre), ("save_post", _enregistre), ("save_post_fail", _enregistre))
 
 
 def branche(on):
