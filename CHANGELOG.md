@@ -1,6 +1,8 @@
 # Changelog
 
-## [0.9.0] - withdrawn on 2027-01-01, a few hours after it came out; corrected version in progress
+## [0.9.0] - 2027-01-02, for Mac, Windows and Linux
+
+This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdrawn a few hours later: install this one over it by hand, as both have the same number.
 
 **New**
 - **The Edit space**, next to Motion and 2D Animation: a sandbox without edges where your edits, images, videos and sounds lie side by side, with your notes. Open an edit full size to cut it, come back out, try another version next to it. Drag an arrow from one edit to the next, enclose them in an area, and the area becomes a film that follows the arrows, with a transition on each of them.
