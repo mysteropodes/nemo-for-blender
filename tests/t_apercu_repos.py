@@ -34,4 +34,9 @@ def froid():
 def remue(): C["k"] += 1; AG.geste(True); AG._tour()       # le minuteur de Blender, lui, attend la fin du dessin
 def lu_(): remue(); return not AC.en_cours() or C["k"] > 400
 def lue_(): C["lent"] = 0; ok("la compo finit de se lire même si la souris ne s'arrête pas", not AC.en_cours() and C["fiches"] <= 2 * len(AC._fiches), (C["k"], C["fiches"], len(AC._fiches)))
-lance([monte, *[rien] * 5, compte, carte, rien, inchange, oeil, rien, part, quand(parti, 1, 200), seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 300), rempli, froid, lambda: [None for _ in range(400) if not lu_()], lue_], .1)
+def passe():
+    """La souris ne s'arrête jamais, même pendant que la vue se dessine"""
+    C["tour"], C["souris"] = AG.libre, 0; AG.libre = lambda: (AG.geste(True), C.update(souris=C["souris"] + 1), C["tour"]())[2]
+def barre(): return len(AG.pretes(S())) > 3
+def barree(): AG.libre = C["tour"]; ok("et la barre avance, la souris toujours en mouvement", barre() and C["souris"] > 3, (len(AG.pretes(S())), C["souris"]))
+lance([monte, *[rien] * 5, compte, carte, rien, inchange, oeil, rien, part, quand(parti, 1, 200), seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 300), rempli, froid, lambda: [None for _ in range(400) if not lu_()], lue_, passe, quand(barre, 1, 100), barree], .1)

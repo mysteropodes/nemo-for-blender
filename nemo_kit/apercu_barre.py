@@ -51,7 +51,10 @@ def _regle():
     apercu_tete.montre(c.scene, apercu_lecture.image())
 
 
-# ---------------------------------------------------------------- la souris qui bouge arrête le remplissage
+# ---------------------------------------------------------------- un clic, une touche arrêtent le remplissage ; la souris qui passe le ralentit
+_appui = [None]                                         # où était le dernier clic : même un bouton l'a pris pour lui, le mouvement d'après le dit
+
+
 class AK_OT_apercu_guet(bpy.types.Operator):
     "La souris a bougé"
     bl_idname = "nemo_kit.apercu_guet"
@@ -59,7 +62,9 @@ class AK_OT_apercu_guet(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def invoke(self, context, event):
-        apercu_garde.geste(event.type == "MOUSEMOVE")
+        ou = event.mouse_prev_press_x, event.mouse_prev_press_y
+        apercu_garde.geste(event.type == "MOUSEMOVE" and ou == _appui[0])
+        _appui[0] = (event.mouse_x, event.mouse_y) if event.value == "PRESS" and "MOUSE" in event.type else ou
         if event.value == "PRESS" and event.type in {"LEFTMOUSE", "RIGHTMOUSE"}:
             apercu_cles.touche()
         return {"PASS_THROUGH"}

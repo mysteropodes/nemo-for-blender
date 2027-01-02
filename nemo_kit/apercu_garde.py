@@ -1,4 +1,4 @@
-"""L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit. Pendant un temps mort, un petit morceau à la fois ; au premier geste, tout s'arrête."""
+"""L'aperçu en mémoire : les images gardées, et l'ordre où on les remplit. Pendant un temps mort, un petit morceau à la fois ; au premier geste, tout s'arrête. Une souris qui ne fait que bouger n'arrête rien : la main garde seulement sa part du temps."""
 import time
 import traceback
 import bpy
@@ -13,7 +13,7 @@ FILE = .12                                              # secondes : entre deux 
 PAUSE = .006                                            # entre deux morceaux de relecture : la main passe à Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
 A_COTE = []                                             # (le veut-on dans cette compo ? ; en calculer un de plus) : ce qui se garde en plus du cadre, une fois celui-ci prêt (hors_cadre_garde.py)
-_vie = {"geste": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
+_vie = {"geste": 0.0, "souris": 0.0, "su": None, "couvre": None, "duree": {}, "marche": False, "faute": 0, "lit": False, "chaud": False, "vu": 0.0, "ronde": 0.0, "tete": (None, None, None)}
 
 
 def reglages():
@@ -156,11 +156,14 @@ def suivante(scene, p, soigne, tete):
 
 # ---------------------------------------------------------------- pendant un temps mort
 def geste(souris=False):
-    """La souris ou le clavier vient de servir. souris : elle a seulement bougé ; tant qu'elle n'arrête pas, aucun clic n'a pu se glisser entre deux mouvements, et ce qui est relu le reste"""
+    """La souris ou le clavier vient de servir. souris : elle a seulement bougé, et le remplissage continue ; tant qu'elle n'arrête pas, aucun clic n'a pu se glisser entre deux mouvements, et ce qui est relu le reste"""
     t = time.perf_counter()
-    suite = souris and t - _vie["geste"] < FILE
-    _vie["geste"], _vie["couvre"] = t, None
-    apercu_course.coupe()
+    suite = souris and t - max(_vie["geste"], _vie["souris"]) < FILE
+    if souris:
+        _vie["souris"] = t
+    else:
+        _vie["geste"], _vie["couvre"] = t, None
+        apercu_course.coupe()
     if not _vie["lit"] and not suite:                                 # pendant la lecture, un clic l'arrête ; la souris qui passe ne change rien
         apercu_cles.ombre()
 
@@ -200,13 +203,14 @@ def _tour():
         geste()
         return .3
     depuis = _bouge(s)
+    calme = time.perf_counter() - _vie["souris"]        # la souris qui passe
     if depuis < REPOS:
         if depuis <= .1 and apercu_cles.en_cours():     # la main bouge encore : par tout petits morceaux
             _relit(s, .008)
             return .02
         if depuis > .1 and (apercu_cles.derniere(s) is None or apercu_cles.en_cours()):       # la barre dit vite ce qui reste bon, et tout est relu quand le repos commence
             avant = apercu_cles.derniere(s)
-            _relit(s)
+            _relit(s, .008 if calme < FILE else .02)
             if apercu_cles.derniere(s) is not avant:
                 T().redraw()
             return PAUSE
@@ -217,7 +221,7 @@ def _tour():
         if p is None or apercu_cles.en_attente(s):
             _vie["couvre"] = None
             return PAUSE if apercu_cles.en_cours() else .5
-        soigne = depuis > SOIN * (2 if duree(s) > .12 else 1)     # une image longue à affiner retarderait le prochain geste : on attend d'être sûr
+        soigne = min(depuis, calme) > SOIN * (2 if duree(s) > .12 else 1)     # une image longue à affiner retarderait le prochain geste : on attend d'être sûr
         q = suivante(s, p, soigne, s.frame_current)
         if q is None:
             if _vie["couvre"]:                          # le dernier morceau de barre
@@ -230,7 +234,7 @@ def _tour():
                 T().redraw()
                 return .004
             return .01 if apercu_range.une_de_plus(RESERVE, s, p) else .4        # rien d'autre à faire : ce qui est calculé se range sur le disque
-        return _remplit(s, p, *q, soigne, depuis > TOT)
+        return _remplit(s, p, *q, soigne, depuis > TOT, calme < REPOS)
     except Exception:                                   # une panne d'aperçu ne doit pas revenir en boucle
         _vie["faute"] += 1
         _vie["couvre"] = None
@@ -238,7 +242,8 @@ def _tour():
         return 5.0 if _vie["faute"] < 5 else None
 
 
-def _remplit(s, p, f, n, soigne, longue):
+def _remplit(s, p, f, n, soigne, longue, main):
+    """main : la souris bouge encore ; des passages plus courts, et du temps pour elle entre deux"""
     at, cles, t, tete = p[0], p[1], time.perf_counter(), s.frame_current
     ici, vue = cles.get(tete), apercu_image.cadrage(s, at)
     with apercu_image.ailleurs(s, at, longue, "remplit"):
@@ -246,7 +251,7 @@ def _remplit(s, p, f, n, soigne, longue):
             if not fait(s, at, f, cles[f], n):
                 apercu_image.reveille(at)
                 return .5
-            q = suivante(s, p, soigne, tete) if time.perf_counter() - t < apercu_moteur.duree(TOUR) else None
+            q = suivante(s, p, soigne, tete) if time.perf_counter() - t < apercu_moteur.duree(TOUR, main) else None
             if q is None:
                 break
             f, n = q
@@ -259,6 +264,9 @@ def _remplit(s, p, f, n, soigne, longue):
     if maintenant - _vie["vu"] > .15:
         _vie["vu"] = maintenant
         T().redraw()
+    if main:
+        apercu_course.coupe()
+        return max(.04, .5 * (maintenant - t))
     return .004
 
 
