@@ -10,6 +10,7 @@ RESERVE = Reserve(1 << 30)
 REPOS, SOIN, TOUR, TOT = .6, 2.5, .04, 1.2                        # secondes sans geste avant de remplir, puis avant d'affiner ; avant d'ouvrir une compo lourde au moteur 2D : TOT ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
 FILE = .12                                              # secondes : entre deux mouvements d'une souris qui ne s'arrête pas
+FLANE = 3.0                                             # secondes sans clic : la souris qui bouge encore ne prépare rien, les passages s'allongent
 PAUSE = .006                                            # entre deux morceaux de relecture : la main passe à Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
 A_COTE = []                                             # (le veut-on dans cette compo ? ; en calculer un de plus) : ce qui se garde en plus du cadre, une fois celui-ci prêt (hors_cadre_garde.py)
@@ -234,7 +235,7 @@ def _tour():
                 T().redraw()
                 return .004
             return .01 if apercu_range.une_de_plus(RESERVE, s, p) else .4        # rien d'autre à faire : ce qui est calculé se range sur le disque
-        return _remplit(s, p, *q, soigne, depuis > TOT, calme < REPOS)
+        return _remplit(s, p, *q, soigne, depuis > TOT, (2 if depuis > FLANE else 1) if calme < REPOS else 0)
     except Exception:                                   # une panne d'aperçu ne doit pas revenir en boucle
         _vie["faute"] += 1
         _vie["couvre"] = None
@@ -243,7 +244,7 @@ def _tour():
 
 
 def _remplit(s, p, f, n, soigne, longue, main):
-    """main : la souris bouge encore ; des passages plus courts, et du temps pour elle entre deux"""
+    """main : la souris bouge encore ; des passages plus courts, et du temps pour elle entre deux. 1 : on vient de cliquer, 2 : plus depuis un moment"""
     at, cles, t, tete = p[0], p[1], time.perf_counter(), s.frame_current
     ici, vue = cles.get(tete), apercu_image.cadrage(s, at)
     with apercu_image.ailleurs(s, at, longue, "remplit"):
@@ -266,7 +267,8 @@ def _remplit(s, p, f, n, soigne, longue, main):
         T().redraw()
     if main:
         apercu_course.coupe()
-        return max(.04, .5 * (maintenant - t))
+        _vie["souris"] += maintenant - t                # aucun mouvement n'a pu arriver pendant ce passage : il ne compte pas comme un arrêt
+        return .05 if main > 1 else max(.04, .5 * (maintenant - t))
     return .004
 
 

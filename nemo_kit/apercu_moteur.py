@@ -144,14 +144,14 @@ def ferme():
         _couts[_la["scene"], _la["posees"]] = _la["cout"] + time.perf_counter() - t
 
 
-def duree(court, main=False):
-    """Combien de temps d'affilée calculer : ouvrir une compo, et rendre la main à la vue, ne valent le coup que pour beaucoup d'images. main : la souris bouge encore"""
+def duree(court, main=0):
+    """Combien de temps d'affilée calculer : ouvrir une compo, et rendre la main à la vue, ne valent le coup que pour beaucoup d'images. main : la souris bouge encore (apercu_garde._remplit)"""
     if not _la["long"]:
         return court
     if _la["compo"] is None:                            # Blender dessine : rendre la main après chaque image coûterait presque autant qu'elle
-        return LEGER if main else SUITE
+        return (SUITE, LEGER, SUITE)[main]
     if main:
-        return max(2 * LEGER, _la["cout"])
+        return max(main * 2 * LEGER, _la["cout"] * (1 + main) / 2)
     return max(SUITE, min(LONG, 6 * _la["cout"]), 1.5 * _la["cout"])
 
 
