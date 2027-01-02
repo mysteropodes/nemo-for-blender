@@ -13,8 +13,8 @@ _legeres = {}                                           # {matière, décor ou a
 NOEUDS = bpy.types.Material, bpy.types.NodeTree, bpy.types.World
 _passagers = {}                                         # {élément: ce dont on doutait avant} : un calque animé déplacé sans clé. Changer d'image le remet en place, et le doute s'en va
 _numeros = itertools.count(1)                           # un doute n'a jamais le numéro d'un autre : ses images ne servent qu'à lui
-_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0, "saut": 0, "retouche": 0}
-SUITE = 2                                               # passages du minuteur : ce que Blender signale d'ici là après un changement d'image vient de lui
+_etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0, "saut": 0, "quand": 0.0, "retouche": 0}
+SUITE, ATTENTE = 2, .6                                   # passages du minuteur, une fois ces secondes passées : ce que Blender signale d'ici là après un changement d'image vient de lui
 FORME, PLACE, TEINTE = 1, 2, 4                          # ce que Blender dit avoir refait d'un élément
 _carte = {}                                             # la dernière rendue : {"quoi": de quoi elle dépend, "cles": {image: clé}}
 
@@ -104,12 +104,18 @@ def _ailleurs(scene):
 
 def revient():
     """La compo vient de changer d'image, ou de revenir à la sienne"""
-    _etat["saut"] = SUITE
+    _etat.update(saut=SUITE, quand=time.perf_counter())
+
+
+def touche():
+    """Un clic ailleurs que sur la tête de lecture : ce qui suit peut être une retouche"""
+    _etat["saut"] = 0
 
 
 def passe():
     """Un passage du minuteur : Blender a eu la main, et dit ce qu'il avait à dire"""
-    _etat["saut"] = max(0, _etat["saut"] - 1)
+    if time.perf_counter() - _etat["quand"] > ATTENTE:
+        _etat["saut"] = max(0, _etat["saut"] - 1)
 
 
 @bpy.app.handlers.persistent

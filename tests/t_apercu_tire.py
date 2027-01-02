@@ -42,7 +42,8 @@ def vitesse():
 def son(q): return lambda: setattr(S(), "use_audio_scrub", q)
 def blender(): ok("avec le son en tirant, c'est le geste de Blender", not AL._lit and S().frame_current == 12, (dict(AL._lit), S().frame_current))
 def vide_(): bpy.ops.nemo_kit.apercu_vide(); zero()
-def sans(): ok("rien de gardé : le geste de Blender", not AL._lit and S().frame_current == 15, (dict(AL._lit), S().frame_current))
+def rallume(): AG.reglages().apercu = True; S().frame_set(0)
+def eteint(): ok("aperçu éteint : le geste de Blender", not AL._lit and S().frame_current == 12, (dict(AL._lit), S().frame_current))
 # ---------- un gros projet : relire les fiches prend bien plus que le temps d'un geste
 FICHE = AC.apercu_fiche.fiche
 def lente(q):
@@ -90,8 +91,8 @@ def damier(q): return lambda: setattr(voir.etat["V1"], "damier", q)
 def sien(): ok("avec sa transparence, il garde son image", VB.gardee(voir.etat["V1"], S()) is None)
 def rattrape(): ok("relâchée, il finit à la même place", None not in (C["v30"], C["fin"]) and abs(C["fin"] - C["v30"]) < .01 and voir.etat["V1"].fait[1] == 30, (C["v30"], C["fin"], voir.etat["V1"].fait[1]))
 V_ = [lambda: S().frame_set(5), rien, ouvre, *[rien] * 5, quand(pret, 1, 200), remplis, rien, quand(pret, 3, 200), note_("v5"), rien, quand(pret, 3, 200), lambda: C.__setitem__("n", VV._vie["compte"]), va(6), prend(6), rien, va(30), rien, rien, peint(30), note_("v30"), suit, damier(True), sien, damier(False), lache(30), rien, rien, quand(pret, 1, 200), note_("fin"), rattrape]
-i = LENTE.index(dit_fiches); LENTE[i + 1:i + 1] = [echap(25), rien, rien, ombre, va(8), prend(8), aussitot(8), va(25), rien, aussitot(25), lambda: C.update(remue=True), lache(25), rien, signale, va(8), prend(8), aussitot(8), va(30), rien, aussitot(30), echap(30), rien, lache(30), lambda: C.update(remue=False), lambda: S().frame_set(12), rien, va(25), prend(25), quand(lue, 1, 60), zero]
+i = LENTE.index(dit_fiches); LENTE[i + 1:i + 1] = [echap(25), rien, rien, ombre, va(8), prend(8), aussitot(8), va(25), rien, aussitot(25), lambda: C.update(remue=True), lache(25), rien, signale, va(8), prend(8), aussitot(8), va(30), rien, aussitot(30), lache(30), rien, va(30), prend(30), rien, lache(30), rien, zero, va(8), prend(8), aussitot(8), echap(8), rien, lache(30), lambda: C.update(remue=False), lambda: S().frame_set(12), rien, va(25), prend(25), quand(lue, 1, 60), zero]
 lance([monte, *[rien] * 5, remplis, rien, rien, zero, va(5), prend(5), rien, montre(5), va(12), rien, montre(12), va(30), rien, montre(30), heure, pas_lecture, fige("tiree"), rien, immobile, rien_refait, lache(30), rien, rien, rien, fini(30, "lâchée, la compo est à l'image choisie"), fige("vraie"), pareil, tetes,
        annule, rien, rien, fini(0, "un seul Annuler pour le geste"), remplis, rien, zero, va(8), prend(8), rien, va(25), rien, montre(25), echap(25), rien, rien, fini(0, "Échap rend l'image d'avant"), lache(25), rien,
        trou, va(18), prend(18), rien, montre(18), va(20), rien, rien, calcule(20), fige("trou_tire"), lache(20), rien, rien, rien, fini(20, "lâchée sur une image calculée en route"), fige("trou_vrai"), trou_pareil, lambda: S().frame_set(0), rien, remplis, trou, va(18), prend(18), rien, va(20), rien, rien, calcule(20), zero, va(22), rien, montre(22, " après un trou"), echap(22), rien, rien, fini(0, "Échap après un calcul rend aussi l'image d'avant"), lache(22), rien, vitesse,
-       son(True), va(12), prend(12), rien, blender, lache(12), rien, rien, fini(12, "relâchée"), son(False), rien, *LENTE, vide_, va(15), prend(15), rien, sans, lache(15), rien, rien, fini(15, "relâchée, sans aperçu"), *V_], .1)
+       son(True), va(12), prend(12), rien, blender, lache(12), rien, rien, fini(12, "relâchée"), son(False), rien, *LENTE, vide_, quand(lambda: AG.su(S()) is not None, 1, 60), va(15), prend(15), rien, rien, calcule(15), lache(15), rien, rien, fini(15, "relâchée, barre vide au départ"), lambda: setattr(AG.reglages(), "apercu", False), va(12), prend(12), rien, eteint, lache(12), rien, rien, fini(12, "relâchée, sans aperçu"), rallume, *V_], .1)

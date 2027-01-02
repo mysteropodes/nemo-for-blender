@@ -17,7 +17,7 @@ def possible(context):
         return False
     if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
         return False
-    return bool(apercu_garde.pretes(s) and apercu_image.permis(s))
+    return bool(apercu_image.permis(s) and (apercu_garde.pretes(s) or apercu_garde.su(s)))
 
 
 def redessine(s):
@@ -142,10 +142,11 @@ class AK_OT_head_apercu(bpy.types.Operator):
     def finit(self, context, ici):
         s = context.scene
         self.referme()
-        if ici:
+        if ici and not s.frame_current == self.depart == self.f:      # lâchée d'où elle était partie : rien à changer, et Blender ne dit pas tout refait
             bpy.ops.anim.change_frame("EXEC_DEFAULT", True, frame=self.f)      # par Blender : un seul Annuler pour le geste
-        elif s.frame_current != self.depart:
+        elif not ici and s.frame_current != self.depart:
             s.frame_set(self.depart)
+        apercu_cles.revient()                           # ce que Blender signale maintenant vient de là
         self.cancel(context)
         return {"FINISHED" if ici else "CANCELLED"}
 

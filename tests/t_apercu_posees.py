@@ -45,5 +45,9 @@ def compare():
         ok(f"image {f} : celle de Blender", d.mean() < 3 and net < (32 if logiciel() else 24), ("moyen", round(float(d.mean()), 2), "net", round(net), "max", int(d.max())))
 def remplit():
     n = remplis(8); ok("rempli : la barre est pleine", n == 16 and bonnes(AG.plan(S())) == 16, (n, AM._la["panne"]))
+def avance():
+    """Chaque compo posée a sa propre heure, qui change à chaque image : ce n'est pas une retouche, et la tête se retire aussitôt"""
+    s = S(); ok("le plan est su", AG.su(s) is not None); f = s.frame_current; s.frame_set(9 if f != 9 else 2); bpy.context.view_layer.update()
+    ok("à une autre image, sans rien relire, il l'est encore", AG.su(s) is not None); s.frame_set(f)
 fin = [rien] * 3
-lance([origines, rien, film, *fin, recadre, *fin, compte, ouvre, quand(ouvert, 1, 60), calme, compare, *fin, remplit], .2)
+lance([origines, rien, film, *fin, recadre, *fin, compte, ouvre, quand(ouvert, 1, 60), calme, compare, *fin, remplit, avance], .2)
