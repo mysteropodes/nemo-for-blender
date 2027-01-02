@@ -7,7 +7,7 @@ def monte():
     AG.reglages().apercu = True; PROJETS[P](); S().frame_set(0); recadre(); f = AG.fait
     def g(*a): t = time.perf_counter(); r = f(*a); FAIT.append((t, time.perf_counter())); return r
     AG.fait = g; f2 = AG.geste
-    def h(): f2(); C.get("envoi") and ATT.append((C.pop("envoi"), time.perf_counter()))
+    def h(*a): f2(*a); C.get("envoi") and ATT.append((C.pop("envoi"), time.perf_counter()))
     AG.geste = h
 def bouge_(): r = G("VIEW_3D", "WINDOW"); C["n"] = len(FAIT); C["k"] = C.get("k", 0) + 1; C["envoi"] = time.perf_counter(); W().event_simulate(type="MOUSEMOVE", value="NOTHING", x=r.x + 300 + C["k"] * 3, y=r.y + 200)
 def apres():

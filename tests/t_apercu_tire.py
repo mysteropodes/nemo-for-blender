@@ -56,7 +56,7 @@ def remue(s, *_a):
     """Changer d'image montre et cache des calques : Blender dit alors toute la compo refaite"""
     if C.get("remue"): [o.update_tag() for o in s.objects]
 bpy.app.handlers.frame_change_post.append(remue)
-def signale(): ok("le lâcher a bien fait tout signaler", AC.derniere(S()) is None, AC.version()); C["pendant"] = 0; zero()
+def signale(): ok("le lâcher a bien fait tout signaler", any(len(q) > 2 for q in SIGNALE), SIGNALE[:3]); C["pendant"] = 0; zero()
 def retouche(): C["vieille"] = AG.RESERVE.images[carte_sue()[8]][0]; o = next(o for o in S().objects if o.type not in {"CAMERA", "LIGHT"}); o.location.x += .1; bpy.context.view_layer.update(); zero()
 def perime(f): return lambda: ok("un calque retouché : plus d'image d'avant à l'appui", AL._lit.get("tex") is None or AL._lit["tex"] != C["vieille"], (AL._lit.get("f"), lue()))
 def part(f): return lambda: ok(f"gros projet : la tête part tout de suite à l'image {f}, sans rien calculer", AL.tete(S()) == f and AL._lit.get("tire") and not N, (AL.tete(S()), S().frame_current, N))

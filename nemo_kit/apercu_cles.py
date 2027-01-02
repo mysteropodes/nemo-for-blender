@@ -143,6 +143,15 @@ def ombre():
     _etat["ombre"] = True
 
 
+# le temps d'une relecture pressée : seulement ce que Blender a signalé. Ce qu'il ne dit pas se relira juste après
+class au_plus_court:
+    def __enter__(self):
+        _etat["ombre"] = False
+
+    def __exit__(self, *_a):
+        _etat["ombre"] = True
+
+
 def _dans_l_ombre(vl):
     suivis = {x.original.session_uid for x in vl.depsgraph.ids}
     apercu_fiche.recharge()
@@ -164,7 +173,7 @@ def _a_jour(scene, vl, plage, fin):
         _etat.update(plage=plage, tout=False)
         _etat["change"] = True
     _rassure(scene)
-    neuf, vus, todo = _etat.setdefault("neuf", set()), {}, [scene, *scene.objects, *film_marques.mondes(scene)]
+    neuf, vus, lus, todo = _etat.setdefault("neuf", set()), {}, 0, [scene, *scene.objects, *film_marques.mondes(scene)]
     while todo:
         x = todo.pop()
         k = x.session_uid
@@ -173,8 +182,9 @@ def _a_jour(scene, vl, plage, fin):
         vus[k] = x
         f = _fiches.get(k)
         if f is None or k in _sales:
-            if fin is not None and time.perf_counter() > fin:
+            if fin is not None and lus >= 3 and time.perf_counter() > fin:       # toujours un peu : sur une très grosse compo, retrouver où l'on en était prend déjà tout ce temps
                 return False
+            lus += 1
             g = apercu_fiche.fiche(x, *plage)
             if isinstance(x, NOEUDS):
                 _legeres[k] = apercu_fiche.legere(x)

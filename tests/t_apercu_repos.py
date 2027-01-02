@@ -28,4 +28,10 @@ def part():
 def parti(): return "t" in C
 def seul(): print("INFO premier calcul après", round(C.get("t", -1), 2), "s,", C["fiches"], "fiches relues sur", len(AC._fiches), flush=True); ok("le calcul part seul", parti()); vite("dès la fin du repos, la relecture est faite", C.get("t", 99) < 1.2, C.get("t")); ok("chaque fiche n'est relue qu'une fois", C["fiches"] <= len(AC._fiches) * 1.5, (C["fiches"], len(AC._fiches)))
 def rempli(): ok("et la barre se remplit sans lecture", len(AG.pretes(S())) > 3 and not AL._lit, len(AG.pretes(S())))
-lance([monte, *[rien] * 5, compte, carte, rien, inchange, oeil, rien, part, quand(parti, 1, 200), seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 300), rempli], .1)
+def froid():
+    """Un projet qui s'ouvre : rien n'est lu, et la souris ne s'arrête pas"""
+    AG.vide(); AC.oublie(); C["fiches"] = 0; C["lent"] = .01; C["k"] = 0
+def remue(): C["k"] += 1; AG.geste(True); AG._tour()       # le minuteur de Blender, lui, attend la fin du dessin
+def lu_(): remue(); return not AC.en_cours() or C["k"] > 400
+def lue_(): C["lent"] = 0; ok("la compo finit de se lire même si la souris ne s'arrête pas", not AC.en_cours() and C["fiches"] <= 2 * len(AC._fiches), (C["k"], C["fiches"], len(AC._fiches)))
+lance([monte, *[rien] * 5, compte, carte, rien, inchange, oeil, rien, part, quand(parti, 1, 200), seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 300), rempli, froid, lambda: [None for _ in range(400) if not lu_()], lue_], .1)

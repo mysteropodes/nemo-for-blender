@@ -11,13 +11,13 @@ BUDGET = .02                                            # secondes pour relire l
 
 
 def possible(context):
-    """Les images gardées peuvent-elles servir pour ce geste ? Sinon c'est celui de Blender : son écouté en tirant, aimant de Blender, pelure à voir, rien de gardé"""
+    """Les images gardées peuvent-elles servir pour ce geste ? Sinon c'est celui de Blender : son écouté en tirant, aimant de Blender, pelure à voir, compo qui ne se garde pas"""
     s = context.scene
     if apercu_lecture._lit or not in_comp(s) or not apercu_garde.actif() or any(w.screen.is_animation_playing for w in context.window_manager.windows):
         return False
     if s.use_audio_scrub or s.tool_settings.use_snap_playhead or s.show_subframe or s.ak_2d and (s.ak_onion or context.mode != "OBJECT"):
         return False
-    return bool(apercu_image.permis(s) and (apercu_garde.pretes(s) or apercu_garde.su(s)))
+    return bool(apercu_image.permis(s))
 
 
 def redessine(s):
@@ -76,7 +76,7 @@ class AK_OT_head_apercu(bpy.types.Operator):
         s, L, self.f = context.scene, apercu_lecture._lit, f
         p = self.plan(s)
         k = p and p[1].get(f)
-        if self.attend:
+        if self.attend and apercu_cles.connue():
             apercu_garde._vie["lit"] = True
             L.update(f=f, tex=None, region=0)
         elif k in apercu_garde.RESERVE:

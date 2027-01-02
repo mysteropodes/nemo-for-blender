@@ -9,6 +9,8 @@ from .units import T, in_comp
 ARRET = {"SPACE", "NUMPAD_0", "ESC", "RET"}             # arrêtent la lecture, sans rien faire d'autre
 PASSE = {"MOUSEMOVE", "INBETWEEN_MOUSEMOVE", "TIMER", "TIMER_REPORT", "NONE", "WINDOW_DEACTIVATE", "LEFT_SHIFT", "RIGHT_SHIFT", "LEFT_CTRL", "RIGHT_CTRL", "LEFT_ALT", "RIGHT_ALT", "OSKEY",
          "WHEELUPMOUSE", "WHEELDOWNMOUSE", "TRACKPADPAN", "TRACKPADZOOM", "MOUSESMARTZOOM", "TIMER_REGION", "TIMER_AUTOSAVE", "TIMER_JOBS", "TIMER0", "TIMER1", "TIMER2"}
+VERIFIE = .004                                          # secondes de relecture à chaque passage, pendant la lecture
+_clic = [None]                                          # où était le clic qui vient d'arrêter la lecture
 _lit = {}                                               # la lecture en cours ; vide : rien ne se lit
 
 
@@ -40,7 +42,7 @@ def joue(context=None, revient=False):
     if _lit:
         arrete(revient)
         return {"FINISHED"}
-    if any(w.screen.is_animation_playing for w in c.window_manager.windows) or not in_comp(c.scene) or not apercu_garde.actif() or not apercu_garde.plan(c.scene):
+    if any(w.screen.is_animation_playing for w in c.window_manager.windows) or not in_comp(c.scene) or not apercu_garde.actif() or not apercu_garde.vite(c.scene):
         return bpy.ops.screen.animation_play()
     return bpy.ops.nemo_kit.apercu_lit("INVOKE_DEFAULT")
 
@@ -76,6 +78,12 @@ class AK_OT_apercu_joue(bpy.types.Operator):
     def poll(cls, context):
         return in_comp(context.scene)
 
+    def invoke(self, context, event):
+        ou, _clic[0] = _clic[0], None
+        if ou is not None and ou == (event.mouse_prev_press_x, event.mouse_prev_press_y):      # le clic qui a arrêté la lecture arrive ensuite au bouton : il ne la relance pas
+            return {"FINISHED"}
+        return self.execute(context)
+
     def execute(self, context):
         joue(context)
         return {"FINISHED"}
@@ -90,8 +98,8 @@ class AK_OT_apercu_lit(bpy.types.Operator):
     def invoke(self, context, event):
         s = context.scene
         apercu_garde.limite()
-        apercu_cles.ombre()
-        p = apercu_garde.plan(s)
+        p = apercu_garde.vite(s)
+        apercu_cles.ombre()                             # vérifié en lisant : un départ n'attend pas
         if _lit or p is None:
             return {"CANCELLED"}
         a, b = self.portee(s, p)
@@ -129,6 +137,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
             if event.type in PASSE or event.value not in {"PRESS", "DOUBLE_CLICK"}:
                 return {"PASS_THROUGH"}
             self.finit(context, event.type != "ESC")
+            _clic[0] = (event.mouse_x, event.mouse_y) if event.type == "LEFTMOUSE" else None
             return {"FINISHED"} if event.type in ARRET else {"FINISHED", "PASS_THROUGH"}
         except Exception:
             self.finit(context, False)
@@ -139,7 +148,7 @@ class AK_OT_apercu_lit(bpy.types.Operator):
         s = context.scene
         if s.session_uid != _lit["scene"]:
             return False
-        p = apercu_garde.plan(s)
+        p = self.plan(s)
         if p is None:
             return False
         R, a, b = apercu_garde.RESERVE, _lit["a"], _lit["b"]
@@ -157,6 +166,19 @@ class AK_OT_apercu_lit(bpy.types.Operator):
             _lit["sautees"] += max(0, saut - 1)
             self.montre(p, f)
         return True
+
+    def plan(self, s):
+        """Celui du départ, tant que rien n'a changé ; ce qui reste à vérifier se relit un peu à chaque passage"""
+        if apercu_cles.en_cours():
+            apercu_garde.plan(s, VERIFIE)
+        q = apercu_image.permis(s)
+        if not q:
+            return None
+        quoi = apercu_cles.version(), apercu_garde.zone(s), q[1], q[0][0].view_layer.name
+        if _lit.get("quoi") != quoi:
+            _lit["cles"] = apercu_garde.vite(s)
+            _lit["quoi"] = apercu_cles.version(), *quoi[1:]
+        return _lit["cles"] and (q[0], *_lit["cles"][1:])
 
     def montre(self, p, f):
         t = apercu_garde.RESERVE.prend(p[1][f])

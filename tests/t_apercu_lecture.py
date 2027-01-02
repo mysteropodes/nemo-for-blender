@@ -38,8 +38,26 @@ def compo2():
     with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT")
 def rien_ne_reste(q): return lambda: (ok("plus rien ne se lit, " + q, not AL.en_lecture() and not AG._vie["lit"] and not au_calme.lecture()), etat(q)())
 S_ = lambda n: [suis] * n
+# ---------- le bouton : le clic qui arrête la lecture arrive ensuite à lui
+def bouton_(): k = bpy.context.window_manager.keyconfigs.addon.keymaps.new(name="3D View", space_type="VIEW_3D"); C["bouton"] = k, k.keymap_items.new("nemo_kit.apercu_joue", "LEFTMOUSE", "RELEASE", any=True, head=True)
+def sans_bouton(): C["bouton"][0].keymap_items.remove(C["bouton"][1])
+def clique(v, dx=0): return lambda: (lambda r: ev(r.x + 300 + dx, r.y + 200, "LEFTMOUSE", v) if v else ev(r.x + 300 + dx, r.y + 200))(G("VIEW_3D", "WINDOW"))
+def lit_(q, oui): return lambda: ok(q, AL.en_lecture() == oui, AL.en_lecture())
+BOUTON = [bouton_, clique(None), clique("PRESS"), clique("RELEASE"), rien, rien, lit_("le bouton lance la lecture", True), *S_(4), clique("PRESS"), rien, clique("RELEASE"), *[rien] * 25, lit_("le même bouton l'arrête, et elle ne repart pas", False), clique("PRESS"), rien, clique("RELEASE"), rien, rien, lit_("un clic de plus la relance", True), stop, rien, rien, sans_bouton]
+# ---------- le départ n'attend pas : ce qui reste à relire l'est en lisant
+def lourde(): C["fiche"] = AC.apercu_fiche.fiche; C["lus"] = 0; AC.ombre(); AC.apercu_fiche.fiche = lambda *a: (time.sleep(.02), C.update(lus=C["lus"] + 1), C["fiche"](*a))[2]
+def part_(): AC.ombre(); C["lus"] = 0; t = time.perf_counter(); AL.joue(); C["depart"] = C["lus"]; print("INFO départ", round((time.perf_counter() - t) * 1000), "ms", C["lus"], "fiches", flush=True); ok("le départ ne relit rien", not C["lus"] and AL.en_lecture(), C["lus"])
+def verifie(): ok("et tout se vérifie en lisant", C["lus"] > 0 and not AC.en_cours() and AL.en_lecture(), C["lus"]); AC.apercu_fiche.fiche = C["fiche"]
+def cache_(): o = next(o for o in S().objects if o.type not in {"CAMERA", "LIGHT"}); AC.ombre(); C["o"] = o, o.ak_visible; C["cles"] = dict(carte())
+def en_douce():
+    with AC.muet(): C["o"][0].ak_visible = not C["o"][1]
+    AL.joue()
+def vu_(): ok("un changement que Blender n'a pas dit se voit en lisant", AL.en_lecture() and AL._lit["cles"][1] != C["cles"])
+def remet_(): C["o"][0].ak_visible = C["o"][1]
+LOURDE = [va(0), remplis, rien, lourde, part_, quand(lambda: not AC.en_cours(), 1, 100), verifie, stop, rien, rien, cache_, en_douce, quand(lambda: not AC.en_cours() and AL._lit.get("cles") and AL._lit["cles"][1] != C["cles"], 1, 100), vu_, stop, rien, rien, remet_, rien, vide_]
 lance([monte, *[rien] * 5, remplis, joue, *S_(3), lambda: ok("les panneaux savent que ça lit", AL.en_lecture() and au_calme.lecture()), *S_(27), etat("sans son"), stop, rien, rien, reste, aucune, juste("sans son"), va(7), rien, joue, *S_(8), lambda: touche_("ESC"), rien, rien, rien, lambda: ok("Échap revient", S().frame_current == 7 and not AL.en_lecture(), S().frame_current),
        joue, *S_(5), lambda: touche_("SPACE"), rien, rien, rien, lambda: ok("Espace arrête ici", S().frame_current != 7 and not AL.en_lecture(), S().frame_current), joue, *[g for _ in range(12) for g in (souris, suis)], stop, rien, rien, aucune, juste("souris qui bouge"),
+       *BOUTON, *LOURDE, va(0), remplis, rien,
        son, rien, rien, va(0), remplis, joue, *S_(30), etat("avec son"), stop, rien, rien, reste, aucune, juste("avec son", True),
        vide_, va(0), joue, *S_(25), etat("en calculant"), stop, rien, rien, lambda: vite("tout s'est calculé en passant", AL.dernier["calculees"] > 20 and AL.dernier["sautees"] == 0, AL.dernier), 
        petite, vide_, va(5), joue, *S_(25), etat("petite mémoire"), lambda: ok("sous la limite", AG.RESERVE.total <= AG.RESERVE.limite, (AG.RESERVE.total, AG.RESERVE.limite)), stop, rien, rien, lambda: ok("lit ce qui tient, à partir de la tête", AL.dernier["a"] == 5 and 5 < AL.dernier["b"] < 49, AL.dernier), grande,

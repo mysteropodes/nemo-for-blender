@@ -9,6 +9,7 @@ from .units import T, gesture, in_comp
 RESERVE = Reserve(1 << 30)
 REPOS, SOIN, TOUR, TOT = .6, 2.5, .04, 1.2                        # secondes sans geste avant de remplir, puis avant d'affiner ; avant d'ouvrir une compo lourde au moteur 2D : TOT ; durée d'un passage : au-delà, la main revient à Blender
 VITE = ((.06, None), (.12, 4), (9e9, 1))                # une image qui prend plus que ça se fait d'abord en moins d'échantillons : 1, c'est la qualité de la lecture de Blender
+FILE = .12                                              # secondes : entre deux mouvements d'une souris qui ne s'arrête pas
 PAUSE = .006                                            # entre deux morceaux de relecture : la main passe à Blender
 MOI = "NEMO_KIT_OT_apercu"                              # nos propres gestes : ils ne nous arrêtent pas
 A_COTE = []                                             # (le veut-on dans cette compo ? ; en calculer un de plus) : ce qui se garde en plus du cadre, une fois celui-ci prêt (hors_cadre_garde.py)
@@ -59,6 +60,15 @@ def su(scene):
     q = apercu_image.permis(scene)
     c = q and apercu_cles.sue(scene, q[0][0].view_layer, q[1])
     return (q[0], c[2], c[0], c[1]) if c and c[:2] == zone(scene) else None
+
+
+def vite(scene):
+    """Le plan pour lire tout de suite : celui qu'on sait, ou relu au plus court. Le reste se vérifie pendant la lecture"""
+    p = su(scene)
+    if p is None:
+        with apercu_cles.au_plus_court():
+            p = plan(scene)
+    return p
 
 
 def pretes(scene):
@@ -145,11 +155,13 @@ def suivante(scene, p, soigne, tete):
 
 
 # ---------------------------------------------------------------- pendant un temps mort
-def geste():
-    """La souris ou le clavier vient de servir"""
-    _vie["geste"], _vie["couvre"] = time.perf_counter(), None
+def geste(souris=False):
+    """La souris ou le clavier vient de servir. souris : elle a seulement bougé ; tant qu'elle n'arrête pas, aucun clic n'a pu se glisser entre deux mouvements, et ce qui est relu le reste"""
+    t = time.perf_counter()
+    suite = souris and t - _vie["geste"] < FILE
+    _vie["geste"], _vie["couvre"] = t, None
     apercu_course.coupe()
-    if not _vie["lit"]:                                 # pendant la lecture, un clic l'arrête ; la souris qui passe ne change rien
+    if not _vie["lit"] and not suite:                                 # pendant la lecture, un clic l'arrête ; la souris qui passe ne change rien
         apercu_cles.ombre()
 
 
@@ -168,10 +180,10 @@ def libre():
     return not gesture() and not any(w.screen.is_animation_playing for w in wm.windows) and not bpy.app.is_job_running("RENDER")
 
 
-def _relit(scene):
+def _relit(scene, budget=.02):
     """Un morceau de la relecture. Ce qu'elle trouve elle-même de changé n'est pas un nouveau geste : sans cela, elle recommencerait tout"""
     v = apercu_cles.version()
-    p = plan(scene, .02)
+    p = plan(scene, budget)
     if apercu_cles.version() != v:
         _vie.update(su=(scene.session_uid, scene.frame_current, apercu_cles.version()), couvre=None)
     return p
@@ -189,6 +201,9 @@ def _tour():
         return .3
     depuis = _bouge(s)
     if depuis < REPOS:
+        if depuis <= .1 and apercu_cles.en_cours():     # la main bouge encore : par tout petits morceaux
+            _relit(s, .008)
+            return .02
         if depuis > .1 and (apercu_cles.derniere(s) is None or apercu_cles.en_cours()):       # la barre dit vite ce qui reste bon, et tout est relu quand le repos commence
             avant = apercu_cles.derniere(s)
             _relit(s)

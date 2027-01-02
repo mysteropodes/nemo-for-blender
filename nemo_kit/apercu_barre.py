@@ -59,7 +59,7 @@ class AK_OT_apercu_guet(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def invoke(self, context, event):
-        apercu_garde.geste()
+        apercu_garde.geste(event.type == "MOUSEMOVE")
         if event.value == "PRESS" and event.type in {"LEFTMOUSE", "RIGHTMOUSE"}:
             apercu_cles.touche()
         return {"PASS_THROUGH"}
