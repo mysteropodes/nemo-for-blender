@@ -12,6 +12,7 @@ _fiches, _sales, _leves, _doutes = {}, set(), {}, {}
 _legeres = {}                                           # {matière, décor ou arbre de nœuds: ce qui peut y changer sans que Blender signale un nœud}
 NOEUDS = bpy.types.Material, bpy.types.NodeTree, bpy.types.World
 _passagers = {}                                         # {élément: ce dont on doutait avant} : un calque animé déplacé sans clé. Changer d'image le remet en place, et le doute s'en va
+_suspects = []                                          # ce que Blender a signalé juste après un changement d'image, paquet par paquet : sans doute rien, mais une retouche a pu s'y glisser
 _numeros = itertools.count(1)                           # un doute n'a jamais le numéro d'un autre : ses images ne servent qu'à lui
 _etat = {"muet": 0, "version": 0, "tout": True, "image": None, "plage": None, "ombre": True, "arbres": True, "yeux": None, "sauve": 0.0, "saut": 0, "quand": 0.0, "retouche": 0}
 SUITE, ATTENTE = 2, .6                                   # passages du minuteur, une fois ces secondes passées : ce que Blender signale d'ici là après un changement d'image vient de lui
@@ -21,7 +22,7 @@ _carte = {}                                             # la dernière rendue : 
 
 def oublie():
     """Autre projet, ou kit éteint : rien ne reste"""
-    for x in (_fiches, _sales, _leves, _doutes, _passagers, _carte, _legeres):
+    for x in (_suspects, _fiches, _sales, _leves, _doutes, _passagers, _carte, _legeres):
         x.clear()
     _etat.update(version=_etat["version"] + 1, tout=True, arbres=True, image=None, muet=0, sauve=0.0)       # un calcul coupé en plein milieu laisserait tout muet : plus aucun changement ne se verrait
 
@@ -64,17 +65,19 @@ def _change(scene, dg=None):
     doute = yeux == _etat["yeux"] and time.perf_counter() > _etat["sauve"]       # montrer ou cacher un calque, régler la barre sous la compo, fait tout recalculer à Blender : une raison connue
     _etat["yeux"] = yeux
     seule = len(dg.updates) == 1                        # une scène est signalée avec chacun de ses calques : le doute, s'il y en a un, porte sur eux
+    dits = set()
     for u in dg.updates:
         x = u.id.original
         if x.name.startswith((fusion_ordre.NAME, film_marques.PRISE)):       # l'écran des modes de fusion, l'image d'une compo filmée : ils montrent, ils ne changent rien
             continue
         if x.is_embedded_data:
             p = x.as_pointer()
-            _sales.update(k for k, f in _fiches.items() if p in f.greffes)
+            dits.update(k for k, f in _fiches.items() if p in f.greffes)
         elif isinstance(x, bpy.types.Action):
             _sales.update(k for k, f in _fiches.items() if f.table is not None)
+            dits.add(x.session_uid)
         else:
-            _sales.add(x.session_uid)
+            dits.add(x.session_uid)
             # une scène ou un calque sans rien de recalculé : une sélection, un œil, un réglage d'interface. Sa fiche se relit, et décidera seule
             if u.is_updated_geometry or u.is_updated_transform or u.is_updated_shading and not isinstance(x, bpy.types.Object):
                 if doute and (seule or not isinstance(x, bpy.types.Scene)) and not isinstance(x, bpy.types.GreasePencil) and getattr(x, "type", "") != "GREASEPENCIL":      # un dessin se lit en entier : rien n'y échappe
@@ -82,9 +85,11 @@ def _change(scene, dg=None):
             elif isinstance(x, (bpy.types.Object, bpy.types.Scene)):
                 continue
         sur = True
+    _sales.update(dits)
     if sur:
         _etat["version"] += 1
         _etat["retouche"] += not _etat["saut"]
+        _suspects.append(dits)
 
 
 @bpy.app.handlers.persistent
@@ -336,21 +341,26 @@ def carte(scene, vl, a, b, vue, budget=None):
     quoi = scene.session_uid, vl.name, a, b, vue
     _rassure(scene)
     if _carte.get("quoi") == (*quoi, _etat["version"]) and not _sales and not _etat["ombre"]:
-        _carte["retouche"] = _etat["retouche"]
-        return _carte["cles"]
+        return _confirme()
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
     if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
         return None
     yeux = apercu_yeux.releve(scene, vl)
     if _carte.get("quoi") == (*quoi, _etat["version"]) and _carte["yeux"] == yeux:       # tout est relu, et rien n'a changé
-        _carte["retouche"] = _etat["retouche"]
-        return _carte["cles"]
+        return _confirme()
     films = {}
     cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue, films=films)
     if cles != _carte.get("cles"):
         _etat["version"] += 1
-    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films, yeux=yeux, retouche=_etat["retouche"])
-    return cles
+    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films, yeux=yeux)
+    return _confirme()
+
+
+def _confirme():
+    """La carte est vraie maintenant : ce qui a été signalé avant ne compte plus"""
+    _carte["retouche"] = _etat["retouche"]
+    _suspects.clear()
+    return _carte["cles"]
 
 
 def filmee(scene, k, f):
@@ -382,7 +392,7 @@ def sue(scene, vl, vue):
     q = _carte.get("quoi")
     if not q or not _carte["cles"] or (q[0], q[1], q[4]) != (scene.session_uid, vl.name, vue) or _etat["tout"] or _etat.get("neuf") or _carte["retouche"] != _etat["retouche"]:
         return None
-    return (*q[2:4], _carte["cles"]) if _carte["yeux"] == apercu_yeux.releve(scene, vl) else None
+    return (*q[2:4], _carte["cles"]) if _carte["yeux"] == apercu_yeux.releve(scene, vl) and apercu_yeux.pareils(_suspects, _fiches, _etat["plage"]) else None
 
 
 def en_cours():
