@@ -3,10 +3,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from apercu_projets import *
 from apercu_aide import *
 from bl_ext.user_default.nemo_kit import comp_layer as cl, comp_lien, film_marques, film_vue, filmed
-N, K = 16, {}
+N, K = 16, {}; L = 480 if logiciel() else 1920      # une image gardée n'est jamais plus grande que sa compo : trop petite pour la fenêtre, elle serait agrandie, et ses bords plus doux que ceux de la vue
 def noeud(x, t): return next(n for n in x.node_tree.nodes if n.type == t)
 def neuve(n, mode):
-    with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT", preset="CUSTOM", width=480, height=270, fps=25, seconds=1, color=(.1, .1, .12), mode=mode, comp_name=n)
+    with vue(): bpy.ops.nemo_kit.comp_new("EXEC_DEFAULT", preset="CUSTOM", width=L, height=L * 9 // 16, fps=25, seconds=1, color=(.1, .1, .12), mode=mode, comp_name=n)
     K[n] = S(); S().eevee.taa_samples = 8
 def origine():
     """Un cube qui tourne et avance sous une lampe"""
