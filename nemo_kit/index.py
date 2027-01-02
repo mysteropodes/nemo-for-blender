@@ -185,6 +185,19 @@ def plan(k, z):
     return low(k, z) if posee_3d(k) else 0
 
 
+def tenue(o):
+    """L'échelle en profondeur de ce calque quand il est à sa taille : celle qu'il garde le plus longtemps. Celle de l'image où l'on est changerait le rang de ses enfants à chaque passage de la tête de lecture, et le fausserait ailleurs"""
+    c = next((c for c in T().curves_of(o) if c.data_path == "scale" and c.array_index == 2), None) if o.animation_data else None
+    if c is None or len(c.keyframe_points) < 2:
+        return o.scale.z
+    a, b = c.keyframe_points[0].co.x, c.keyframe_points[-1].co.x
+    n = b - a                                           # autant d'images avant et après ses clés : il y reste immobile
+    V = [round(c.evaluate(a - n + 3 * n * i / 240), 3) for i in range(241)]
+    grand = max(map(abs, V))
+    V = [v for v in V if abs(v) > grand / 10]           # presque invisible : son rang n'importe pas
+    return max(set(V), key=lambda v: (V.count(v), v)) if V else o.scale.z
+
+
 def lift(o, z):
     """La profondeur à donner au calque pour qu'il soit à z dans la compo : un parent qui change de rang n'emporte pas ses enfants. z(x) : celle d'un calque empilé, ou None"""
     p = o.parent
@@ -200,12 +213,12 @@ def lift(o, z):
         return z(o)
     q = p
     while q is not None:
-        s *= q.scale.z * (q.matrix_parent_inverse[2][2] if q.parent else 1.0)
+        s *= tenue(q) * (q.matrix_parent_inverse[2][2] if q.parent else 1.0)
         q = q.parent
     here = z(p)
     for q in reversed(chain):
         here += s * q.matrix_parent_inverse[2][3]
-        s *= q.scale.z * q.matrix_parent_inverse[2][2]
+        s *= tenue(q) * q.matrix_parent_inverse[2][2]
     m = o.matrix_parent_inverse
     return ((z(o) - here) / s - m[2][3]) / m[2][2] if abs(s) > 1e-6 and abs(m[2][2]) > 1e-6 else z(o)
 

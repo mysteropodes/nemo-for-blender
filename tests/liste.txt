@@ -267,6 +267,7 @@ f ancrage_ecran
 l t_ancrage_rendu
 l t_cadences
 l t_calques
+l t_rang_enfant
 f colonnes
 l t_contours_bruts
 l t_copie_effet

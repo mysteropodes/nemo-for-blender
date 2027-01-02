@@ -41,6 +41,12 @@ def decor():
     w = bpy.data.worlds.new("Vert"); w.use_nodes = True; noeud(w, "BACKGROUND").inputs[0].default_value = (0, .5, 0, 1); K["Origine"].world = w
 def decor2(): noeud(K["Origine"].world, "BACKGROUND").inputs[0].default_value = (.5, .5, 0, 1)
 def cube(): reflet(K["cube"]).scale = (1, 2, 1)
+def compte_films():
+    f = film_vue.expose; C["filmees"] = []; film_vue.expose = lambda *a: (C["filmees"].append(1), f(*a))[1]
+def dessous(): bpy.data.objects["Derriere"].location.y = 1; W().view_layer.update(); AG.geste()
+def resservie():
+    """On n'a touché qu'au reste du film : la compo filmée ressert telle quelle, et l'image est juste"""
+    C["filmees"].clear(); n = remplis(8, [0, 5, 9]); ok("seul le fond a bougé : la compo filmée n'est pas refaite", n == N and not C["filmees"], (n, len(C["filmees"]))); verdict("fond déplacé", [0, 5, 9], 8); ok("sans elle en réserve, elle est refilmée", len(C["filmees"]) > 0, len(C["filmees"]))
 def lit(): AL.joue(bpy.context)
 def fini(): d = AL.dernier; ok("la lecture montre ses images", d.get("montrees", 0) > 5, d)
 def seul(): AG.vide(); S().frame_set(6); AG.REPOS = .3
@@ -48,4 +54,4 @@ def vus(): ok("la barre se remplit toute seule", len(AG.pretes(S())) > 3, len(AG
 calme_ = [rien] * 4
 fait = quand(lambda: film_vue._look.get("fine") and not film_vue._look["stale"], 2, 40)
 lance([origine, rien, pose, *calme_, recadre, *calme_, fait, calme, quatre, remplit, *calme_, encore, *comparaison(5, "filmee"), *comparaison(9, "filmee"), *comparaison(14, "sans elle"),
-       *change("lampe", lampe), *change("decor", decor), *change("couleur du decor", decor2), *change("objet", cube), *comparaison(5, "apres"), lit, *[rien] * 8, AL.arrete, rien, rien, fini, seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 120), vus], .25)
+       *change("lampe", lampe), *change("decor", decor), *change("couleur du decor", decor2), *change("objet", cube), *comparaison(5, "apres"), lambda: remplis(8), compte_films, dessous, rien, rien, calme, rien, rien, resservie, lit, *[rien] * 8, AL.arrete, rien, rien, fini, seul, quand(lambda: len(AG.pretes(S())) > 3, 1, 120), vus], .25)

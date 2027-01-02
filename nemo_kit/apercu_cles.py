@@ -257,15 +257,27 @@ def _mot(k, lent):
     return k, _fiches[k].fixe, _doutes.get(k, 0), _fiches[k].entier if lent else 0
 
 
-def calcule(scene, vl, a, b, vue, mot=_mot, rang=int):
-    """rang : le nom d'un élément, qui dit aussi son ordre. mot rend None : ces images-là n'ont pas de clé"""
+def calcule(scene, vl, a, b, vue, mot=_mot, rang=int, films=None):
+    """rang : le nom d'un élément, qui dit aussi son ordre. mot rend None : ces images-là n'ont pas de clé. films : où ranger aussi les clés de chaque compo filmée, seule, {son contrôle: {image: clé}}"""
     objs = visibles(scene, a, b, vl)
     L = sorted(objs, key=lambda o: rang(o.session_uid))
     M = np.stack([objs[o] for o in L]) if L else np.zeros((0, b - a + 1), bool)
-    suites, out = {o: _suite(o.session_uid) for o in L}, {}
+    suites = {o: _suite(o.session_uid) for o in L}
     base, z = set().union(*(_suite(x.session_uid) for x in (scene, *film_marques.mondes(scene)))), a - _etat["plage"][0]
-    groupes = {}
-    for i in range(b - a + 1):
+    out = _nomme(L, M, suites, base, z, a, vue, mot, rang)
+    for k in film_marques.films(scene) if films is not None else ():
+        D = set(dossier.folder_any(k).all_objects) - {k}
+        I = [i for i, o in enumerate(L) if o in D]
+        Q = M[I]
+        Q[[L[i].type == "CAMERA" for i in I]] = True    # l'œil ne se voit pas, et change tout
+        films[k.session_uid] = _nomme([L[i] for i in I], Q, suites, base, z, a, "filmee", mot, rang)
+    return out
+
+
+def _nomme(L, M, suites, base, z, a, vue, mot, rang):
+    """Les clés de ce que montrent ces calques. M : à chaque image, lesquels se voient"""
+    out, groupes = {}, {}
+    for i in range(M.shape[1]):
         groupes.setdefault(M[:, i].tobytes(), []).append(i)
     for I in groupes.values():
         ids, vus = set(base), [rang(o.session_uid) for o, on in zip(L, M[:, I[0]]) if on]
@@ -294,11 +306,17 @@ def carte(scene, vl, a, b, vue, budget=None):
     plage = min(a, scene.frame_start), max(b, scene.frame_end)
     if not _a_jour(scene, vl, plage, budget and time.perf_counter() + budget):
         return None
-    cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue)
+    films = {}
+    cles = {} if any(f.histoire for f in _fiches.values()) else calcule(scene, vl, a, b, vue, films=films)
     if cles != _carte.get("cles"):
         _etat["version"] += 1
-    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles)
+    _carte.update(quoi=(*quoi, _etat["version"]), cles=cles, films=films)
     return cles
+
+
+def filmee(scene, k, f):
+    """La clé de ce que montre, seule, cette compo filmée à l'image f ; None si l'on n'en est plus sûr"""
+    return _carte["films"].get(k.session_uid, {}).get(f) if derniere(scene) is not None else None
 
 
 def connue():

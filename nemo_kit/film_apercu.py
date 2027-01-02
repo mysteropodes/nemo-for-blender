@@ -2,7 +2,7 @@
 elles sont refaites à l'instant demandé, juste avant que la compo se dessine (apercu_image.py). La vue retrouve ensuite les siennes, sans rien avoir à recalculer."""
 import contextlib
 import gpu
-from . import film_marques, film_pile, film_vue, filmed, fusion_tranches, mips
+from . import film_garde, film_marques, film_pile, film_vue, filmed, fusion_tranches, mips
 from .film_marques import SHEET
 
 _vues = {}                                              # {feuille: l'image que la vue y avait laissée}
@@ -47,6 +47,17 @@ def prend(scene, at, n, toiles):
     if not K:
         return
     tailles = {k: _taille(k, scene, at) for k in K}
+    voulu = lambda k: min(n, film_marques.comp_of(k).eevee.taa_samples or 16)
+    cles = {k: film_garde.cle(scene, k, regard(scene), tailles, at) for k in K}
+    vues = [k for k in K if k[SHEET].visible_get(view_layer=at[0].view_layer)]
+    if all(film_garde.prete(cles[k], voulu(k)) and tuple(filmed.picture(k[SHEET]).size) == tailles[k] for k in vues):
+        for k in vues:                                  # déjà filmées telles quelles, pour une autre image ou avant qu'on touche au reste : rien à refaire
+            img = filmed.picture(k[SHEET])
+            _garde(k[SHEET], img, toiles.setdefault("mips", {}))
+            _recopie(film_garde.RESERVE.prend(cles[k]), img, toiles["mips"])
+            k[SHEET].update_tag()
+        at[0].view_layer.update()
+        return
     if not film_vue.ready(scene, K, tailles):
         film_vue.prepare(scene, K, tailles)
     S, fin = film_vue.shots(), n >= (scene.eevee.taa_samples or 16)
@@ -60,7 +71,7 @@ def prend(scene, at, n, toiles):
                 continue
             img = filmed.picture(p)
             _garde(p, img, toiles.setdefault("mips", {}))
-            film_vue.expose(t, img, at[3], at[2], (t.eevee.taa_samples or 16) if fin else n)
+            film_garde.pose(cles[k], film_vue.expose(t, img, at[3], at[2], (t.eevee.taa_samples or 16) if fin else n), voulu(k))
             p.update_tag()
     finally:
         film_vue._look["tex"], film_pile._toiles["off"] = vif, pile

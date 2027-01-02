@@ -2,7 +2,7 @@
 import time
 import traceback
 import bpy
-from . import apercu_cadre, apercu_cles, apercu_course, apercu_image, apercu_moteur, apercu_range
+from . import apercu_cadre, apercu_cles, apercu_course, apercu_image, apercu_moteur, apercu_range, film_garde
 from .apercu_memoire import Reserve, ordre
 from .units import T, gesture, in_comp
 
@@ -32,7 +32,7 @@ def total():
 
 def limite():
     """Ce qu'en ont les images du cadre : le reste va à ce qui se garde à côté"""
-    q, s = total(), bpy.context.scene
+    q, s = total() - film_garde.RESERVE.total, bpy.context.scene
     RESERVE.limite = q * 3 // 4 if s and any(veut(s) for veut, _f in A_COTE) else q
     return RESERVE.limite
 
@@ -250,6 +250,7 @@ def gardee(scene):
 def vide():
     """Libère toutes les images"""
     RESERVE.vide()
+    film_garde.RESERVE.vide()
     apercu_image.rends(RESERVE.partis)
     _vie.update(couvre=None, faute=0, tete=(None, None, None))
     geste()

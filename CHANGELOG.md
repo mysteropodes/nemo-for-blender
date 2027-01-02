@@ -65,6 +65,7 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
   Good to know: exports are still computed by Blender, so an edge or a reflection may differ very slightly between the preview and the film. Glass, materials made of nodes, area lights, and effects or blend modes on a model go through Blender, which takes longer. On Macs with Apple silicon, Windows x64 and Linux x64.
 - **Animated texts and paths are ready sooner** in the preview kept in memory, with the same picture.
 - **Films made of placed comps are previewed by our engines too**: a comp that shows other comps, one after the other or on top of each other, no longer goes entirely through Blender. Only the comps visible at that moment are read, so a long film starts as quickly as a short one. A comp shown through its own camera, or holding a 3D model, is still drawn by Blender, for the time it is on screen only.
+- **A comp shown through its own camera is kept apart in the preview**: change a title over it, move the background, or come back to the same moment, and its picture is used again instead of being filmed again.
 - The preview of a comp with large materials or many effects starts several times sooner.
 
 **Fixed**
@@ -78,6 +79,7 @@ This is the corrected 0.9.0. A first one came out on 2027-01-01 and was withdraw
 - The green preview bar also fills when the comp shows another one through its own camera, and when a layer animated in another comp or outside its duration used to block it.
 - The green preview bar no longer empties when you press play on a comp with effects or pictures: a warning that Blender adds while it plays was taken for a change. It also fills in longer runs when nobody touches the mouse.
 - Large edits: the preview starts again much sooner after each gesture, because hidden materials are no longer read again for nothing.
+- A layer attached to a parent that grows or shrinks keeps its place in the stack: it depended on the frame the playhead was on, could pass in front of its neighbors, and made the green bar lose frames.
 - Only one playhead in the timeline, the blue one: it now follows the preview while it plays and while you drag it, instead of staying behind a second green one.
 - **A drawing layer made only of color fills**, with no line, no longer disappears when its comp is placed in another comp or filmed by its camera.
 - **A duplicated text keeps its own color**: with a variable font or animated letters, a copy (duplicated, pasted, or in a duplicated comp) kept showing the color of the original, whatever color was chosen for it.

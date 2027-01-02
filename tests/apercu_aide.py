@@ -1,7 +1,7 @@
 """Ce que les essais de l'aperçu ont en commun : comparer l'image gardée à la vue, au pixel"""
 from ecran import *
 import numpy as np, gpu, time
-from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_moteur, apercu_peint as AP, apercu_son as SON, canvas, fusion_vue
+from bl_ext.user_default.nemo_kit import apercu_garde as AG, apercu_cles as AC, apercu_image as AI, apercu_lecture as AL, apercu_moteur, apercu_peint as AP, apercu_son as SON, canvas, film_garde, fusion_vue
 C = {}
 AG.reglages().apercu_disque = False                  # chaque essai part de rien ; le disque a les siens : t_apercu_disque.py et t_apercu_rouvre.py
 def recadre():
@@ -108,7 +108,7 @@ def verdict(q, F, n=16):
     """Après un changement : parmi les images encore dites bonnes, une seule qui ne l'est plus est un échec"""
     s = S(); p = AG.plan(s)
     if not p: ok("pas d'aperçu, " + q, True, p); return None
-    K = [f for f in F if p[1].get(f) in AG.RESERVE]; vrai = prises(K, ech(n)) if K else {}; faux = []
+    K = [f for f in F if p[1].get(f) in AG.RESERVE]; film_garde.RESERVE.vide(); vrai = prises(K, ech(n)) if K else {}; faux = []      # à neuf, les compos filmées aussi
     for f in vrai:
         g = pixels(AG.RESERVE.prend(p[1][f])); d = abs(g - vrai[f]).max(2) if g.shape == vrai[f].shape else abs(reduite(g) - reduite(vrai[f])).max(2)      # gardée à un autre zoom
         m = max(24, 255 * 160 / min(g.shape[1], vrai[f].shape[1])) if logiciel() and g.shape != vrai[f].shape else 24      # à un échantillon, un bord tombe sur un point entier : à deux zooms, il peut s'écarter d'un point dans sa case
